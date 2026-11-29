@@ -22,7 +22,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const LOJAS = ['nenem-autos', 'rosa-automoveis', 'v3-automoveis', 'manos-veiculos'] as const;
-const PERIODOS: Periodo[] = ['hoje', 'amanha', 'semana', 'atrasadas'];
+const PERIODOS: Periodo[] = ['hoje', 'amanha', 'semana', 'atrasadas', 'todas'];
 
 /** Visitas do período. A loja só vê as dela; o admin vê todas (e pode filtrar por loja). */
 export async function GET(req: NextRequest) {

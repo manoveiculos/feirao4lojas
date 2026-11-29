@@ -327,7 +327,7 @@ export function editarAgendamento(
 
 // ───────────────────────── Listagem para o painel ─────────────────────────
 
-export type Periodo = 'hoje' | 'amanha' | 'semana' | 'atrasadas';
+export type Periodo = 'hoje' | 'amanha' | 'semana' | 'atrasadas' | 'todas';
 
 export interface ItemAgenda {
   id: string;
@@ -389,16 +389,19 @@ export function listarParaPainel(opts: { escopo: LojaSlug | null; periodo: Perio
     amanha: base.filter((a) => ativo(a) && dentro(a, amanha, amanha)).length,
     semana: base.filter((a) => ativo(a) && dentro(a, hoje, somaDias(hoje, 6)) && Date.parse(a.inicioEm) >= agora - 2 * 3600_000).length,
     atrasadas: atrasadas.length,
+    todas: base.length,
   };
 
   let itens: Agendamento[];
-  if (opts.periodo === 'atrasadas') itens = atrasadas;
+  if (opts.periodo === 'todas') itens = base;
+  else if (opts.periodo === 'atrasadas') itens = atrasadas;
   else if (opts.periodo === 'amanha') itens = base.filter((a) => dentro(a, amanha, amanha));
   else if (opts.periodo === 'semana') itens = base.filter((a) => dentro(a, hoje, somaDias(hoje, 6)));
   else itens = base.filter((a) => dentro(a, hoje, hoje));
-  itens = [...itens].sort((x, y) => x.inicioEm.localeCompare(y.inicioEm));
+  // "todas": dias mais recentes primeiro (hora crescente dentro do dia); os demais, em ordem cronológica
+  itens = [...itens].sort((x, y) => (opts.periodo === 'todas' ? diaBrt(y.inicioEm).localeCompare(diaBrt(x.inicioEm)) : 0) || x.inicioEm.localeCompare(y.inicioEm));
 
-  return { hoje, periodo: opts.periodo, contagem, itens: itens.map((a) => paraItem(a, agora)) };
+  return { hoje, periodo: opts.periodo, contagem, itens: itens.slice(0, 500).map((a) => paraItem(a, agora)) };
 }
 
 // ───────────────────────── Lembretes ─────────────────────────
