@@ -15,10 +15,10 @@ interface Item {
 interface Resp {
   hoje: string;
   periodo: Periodo;
-  contagem: { hoje: number; amanha: number; semana: number; atrasadas: number };
+  contagem: { hoje: number; amanha: number; semana: number; atrasadas: number; todas: number };
   itens: Item[];
 }
-type Periodo = 'hoje' | 'amanha' | 'semana' | 'atrasadas';
+type Periodo = 'hoje' | 'amanha' | 'semana' | 'atrasadas' | 'todas';
 
 const LOJAS: Array<[string, string]> = [
   ['manos-veiculos', 'Manos Veículos'],
@@ -51,7 +51,7 @@ export function Agenda({ admin = true, baseConversas }: { admin?: boolean; baseC
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
-  const periodo = (['hoje', 'amanha', 'semana', 'atrasadas'].includes(sp.get('periodo') ?? '') ? sp.get('periodo') : 'hoje') as Periodo;
+  const periodo = (['hoje', 'amanha', 'semana', 'atrasadas', 'todas'].includes(sp.get('periodo') ?? '') ? sp.get('periodo') : 'hoje') as Periodo;
   const loja = admin ? sp.get('loja') || '' : '';
   const [msg, setMsg] = useState('');
   const [modal, setModal] = useState<{ prefill?: Prefill } | null>(null);
@@ -101,12 +101,13 @@ export function Agenda({ admin = true, baseConversas }: { admin?: boolean; baseC
     ['amanha', 'Amanhã', c?.amanha],
     ['semana', 'Semana', c?.semana],
     ['atrasadas', 'Atrasadas', c?.atrasadas],
+    ['todas', 'Todas', c?.todas],
   ];
 
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {ABAS.map(([v, l, n]) => (
+        {ABAS.filter(([v]) => v !== 'todas').map(([v, l, n]) => (
           <button key={v} onClick={() => mudar({ periodo: v === 'hoje' ? '' : v })} className="text-left cursor-pointer" aria-pressed={periodo === v}>
             <Kpi label={l} valor={n ?? '—'} destaque={periodo === v} sub={v === 'atrasadas' ? 'sem "veio" ou "faltou"' : 'visitas em aberto'} />
           </button>
@@ -142,7 +143,7 @@ export function Agenda({ admin = true, baseConversas }: { admin?: boolean; baseC
         {!data && <p className="py-6 text-center text-sm text-slate-400">Carregando…</p>}
         {data && data.itens.length === 0 && (
           <p className="py-8 text-center text-sm text-slate-400">
-            {periodo === 'atrasadas' ? 'Nenhuma visita esperando "veio" ou "faltou". 👏' : 'Nenhuma visita neste período.'}
+            {periodo === 'todas' ? 'Nenhuma visita registrada ainda.' : periodo === 'atrasadas' ? 'Nenhuma visita esperando "veio" ou "faltou". 👏' : 'Nenhuma visita neste período.'}
           </p>
         )}
 
