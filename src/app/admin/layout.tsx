@@ -5,7 +5,7 @@ import { AgentSwitch } from '@/components/painel/AgentSwitch';
 import { Shell } from '@/components/painel/Shell';
 import { COOKIE, lerToken } from '@/lib/auth';
 
-export const metadata: Metadata = { title: 'Admin | Acelera V3', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Admin | Acelera V3', robots: { index: false, follow: false }, appleWebApp: { capable: true, title: 'Acelera Admin', statusBarStyle: 'black-translucent' }, icons: { apple: '/icons/apple-touch-icon.png' } };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

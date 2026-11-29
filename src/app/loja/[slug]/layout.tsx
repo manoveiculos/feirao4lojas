@@ -5,7 +5,7 @@ import { exigirSessao } from '@/lib/auth';
 import { LOJAS_BY_SLUG } from '@/lib/config';
 import type { LojaSlug } from '@/lib/types';
 
-export const metadata: Metadata = { title: 'Painel da loja | Acelera V3', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Painel da loja | Acelera V3', robots: { index: false, follow: false }, appleWebApp: { capable: true, title: 'Acelera Admin', statusBarStyle: 'black-translucent' }, icons: { apple: '/icons/apple-touch-icon.png' } };
 export const dynamic = 'force-dynamic';
 
 export default async function LojaLayout({
