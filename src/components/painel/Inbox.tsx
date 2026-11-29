@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { api, brl, hora, StatusBadge, STATUS_LABEL, TempBadge, tempoRelativo, usePolling } from './ui';
@@ -212,6 +213,15 @@ function Conversa({ id, admin, onVoltar, onMudou }: { id: string; admin: boolean
           <StatusBadge status={lead.status} />
         </div>
         {lead.resumo && <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-700">📝 {lead.resumo}</p>}
+
+        {(admin || lead.lojaSlug) && (
+          <Link
+            href={`${admin ? '/admin/agenda' : `/loja/${lead.lojaSlug}/agenda`}?${new URLSearchParams({ novo: '1', lead: id, nome: lead.nome, tel: lead.telefone, veiculo: p.marca_modelo || '', lojaLead: lead.lojaSlug ?? '' })}`}
+            className="block rounded-lg bg-orange-500 px-3 py-2 text-center text-sm font-extrabold text-white hover:bg-orange-600"
+          >
+            📅 {lead.visita.quando ? 'Marcar outra visita' : 'Agendar visita'}
+          </Link>
+        )}
 
         <label className="block text-[11px] font-bold uppercase text-slate-500">Status
           <select value={lead.status} onChange={(e) => patch({ status: e.target.value })} className="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-sm normal-case">

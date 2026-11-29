@@ -1,6 +1,7 @@
 import { TZDate } from '@date-fns/tz';
 import { CAMPAIGN_TIMEZONE } from '../campaign';
-import { addEvento, getLead, getSettings, listEventos, listLeads, updateLead } from '../db/store';
+import { executarLembretesAgenda } from '../agenda/agenda';
+import { addEvento, getLead, getSettings, listLeads, updateLead } from '../db/store';
 import { sincronizarLead } from '../db/sync';
 import type { Lead } from '../db/types';
 import { loadEstoque } from '../estoque';
@@ -63,8 +64,6 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
   let lembretes = 0;
   if (!s.agenteLigado || !dentroDoHorarioComercial(agora)) return { followups, lembretes };
 
-  const eventos = listEventos();
-
   for (const lead of listLeads()) {
     if (lead.teste || lead.humano || lead.status === 'optout' || !lead.agenteAtivo) continue;
 
@@ -106,24 +105,12 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
       }
     }
 
-    // ── Lembrete de visita: no dia anterior (a partir das 9h) ──
-    const iso = lead.visita.iso;
-    if (iso && lead.visita.confirmada && Date.parse(iso) > agora.getTime()) {
-      const falta = Date.parse(iso) - agora.getTime();
-      const jaLembrou = eventos.some((e) => e.tipo === 'lembrete_visita' && e.leadId === lead.id && e.meta.iso === iso);
-      const horaLocal = new TZDate(agora, CAMPAIGN_TIMEZONE).getHours();
-      if (!jaLembrou && falta <= 26 * 3600_000 && horaLocal >= 9) {
-        const nome = lead.nome ? lead.nome.split(/\s+/)[0] : '';
-        const texto =
-          `${nome ? `Oi, ${nome}!` : 'Oi!'} Passando pra lembrar da sua visita ao ${FEIRAO_CONFIG.nome}: *${lead.visita.quando}*.\n\n` +
-          `📍 ${FEIRAO_CONFIG.localPrincipal.endereco}\n🗺️ ${FEIRAO_CONFIG.localPrincipal.mapsUrl}\n\nTraga seus documentos e, se tiver usado na troca, o documento do carro. Te esperamos! 🚗`;
-        const r = await enviarTexto(lead, texto);
-        if (r.ok) {
-          addEvento({ tipo: 'lembrete_visita', leadId: lead.id, lojaSlug: lead.lojaSlug, meta: { iso } });
-          lembretes++;
-        }
-      }
-    }
   }
+
+  // Lembretes de visita (24h antes, manhã do dia, 2h antes): vêm da agenda (src/lib/agenda/agenda.ts)
+  lembretes += await executarLembretesAgenda(agora).catch((e) => {
+    console.error('[tick] lembretes da agenda', e);
+    return 0;
+  });
   return { followups, lembretes };
 }

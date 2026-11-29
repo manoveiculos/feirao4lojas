@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Clique, EsperaItem, Evento, Lead, Mensagem, Settings } from './types';
+import type { Agendamento, Clique, EsperaItem, Evento, Lead, Mensagem, Settings } from './types';
 import type { LojaSlug } from '../types';
 import { LOJAS } from '../config';
 
@@ -32,6 +32,8 @@ interface Fila {
   settings: Settings | null;
   /** Tabelas novas (av3_lista_espera, av3_lojas): gravadas à parte para que uma falha nelas nunca trave leads/mensagens. */
   espera: Map<string, EsperaItem>;
+  /** Agenda de visitas (av3_agendamentos): também fora do bloco principal. */
+  agenda: Map<string, Agendamento>;
   lojas: Settings['lojaTelefones'] | null;
   falhasExtras?: number;
   timer: NodeJS.Timeout | null;
@@ -41,7 +43,7 @@ interface Fila {
 
 const g = globalThis as unknown as { __feiraoFila?: Fila };
 const fila = (): Fila =>
-  (g.__feiraoFila ??= { leads: new Map(), mensagens: [], eventos: [], cliques: new Map(), settings: null, espera: new Map(), lojas: null, timer: null, enviando: false, falhas: 0 });
+  (g.__feiraoFila ??= { leads: new Map(), mensagens: [], eventos: [], cliques: new Map(), settings: null, espera: new Map(), agenda: new Map(), lojas: null, timer: null, enviando: false, falhas: 0 });
 
 async function rest(
   path: string,
@@ -164,12 +166,17 @@ async function descarregar(): Promise<void> {
 
     // Tabelas novas: falha aqui (ex.: migração ainda não aplicada) não afeta o bloco acima.
     const espera = [...f.espera.values()];
+    const agenda = [...f.agenda.values()];
     const lojas = f.lojas;
     f.espera.clear();
+    f.agenda.clear();
     f.lojas = null;
     try {
       if (espera.length) {
         await exigirOk(await upsert('av3_lista_espera', espera.map(linhaEspera), 'id'), 'lista_espera');
+      }
+      if (agenda.length) {
+        await exigirOk(await upsert('av3_agendamentos', agenda.map(linhaAgenda), 'id'), 'agendamentos');
       }
       if (lojas) {
         // nome e sigla são NOT NULL: o INSERT … ON CONFLICT valida a linha inteira antes de virar UPDATE
@@ -182,9 +189,10 @@ async function descarregar(): Promise<void> {
         }));
         await exigirOk(await upsert('av3_lojas', linhas, 'slug'), 'lojas');
       }
-      if (espera.length || lojas) f.falhasExtras = 0;
+      if (espera.length || agenda.length || lojas) f.falhasExtras = 0;
     } catch (e) {
       for (const x of espera) if (!f.espera.has(x.id)) f.espera.set(x.id, x);
+      for (const x of agenda) if (!f.agenda.has(x.id)) f.agenda.set(x.id, x);
       if (lojas && !f.lojas) f.lojas = lojas;
       f.falhasExtras = (f.falhasExtras ?? 0) + 1;
       // sem backoff infinito barulhento: loga e tenta de novo junto com a próxima escrita
@@ -196,7 +204,7 @@ async function descarregar(): Promise<void> {
     f.enviando = false;
     const f2 = fila();
     if (f2.leads.size || f2.mensagens.length || f2.eventos.length || f2.cliques.size || f2.settings) agendar();
-    else if ((f2.espera.size || f2.lojas) && (f2.falhasExtras ?? 0) < 5) agendar();
+    else if ((f2.espera.size || f2.agenda.size || f2.lojas) && (f2.falhasExtras ?? 0) < 5) agendar();
   }
 }
 
@@ -221,6 +229,27 @@ function linhaEspera(e: EsperaItem) {
     created_at: e.createdAt,
     notified_at: e.notifiedAt,
     atualizado_em: e.atualizadoEm,
+  };
+}
+
+function linhaAgenda(a: Agendamento) {
+  return {
+    id: a.id,
+    lead_id: a.leadId,
+    telefone: a.telefone,
+    nome: a.nome,
+    loja_slug: a.lojaSlug,
+    tipo: a.tipo,
+    endereco: a.endereco,
+    veiculo: a.veiculo,
+    inicio_em: a.inicioEm,
+    status: a.status,
+    observacoes: a.observacoes,
+    origem: a.origem,
+    criado_por: a.criadoPor,
+    lembretes: a.lembretes,
+    criado_em: a.criadoEm,
+    atualizado_em: a.atualizadoEm,
   };
 }
 
@@ -256,6 +285,46 @@ export function espelharEspera(e: EsperaItem): void {
   f.espera.set(e.id, { ...e });
   f.falhasExtras = Math.min(f.falhasExtras ?? 0, 4); // uma escrita nova sempre ganha nova tentativa
   agendar();
+}
+
+export function espelharAgenda(a: Agendamento): void {
+  if (!bancoConfigurado() || a.teste) return;
+  const f = fila();
+  f.agenda.set(a.id, { ...a, lembretes: { ...a.lembretes } });
+  f.falhasExtras = Math.min(f.falhasExtras ?? 0, 4);
+  agendar();
+}
+
+export async function carregarAgendaDoBanco(desde?: string): Promise<Agendamento[]> {
+  if (!bancoConfigurado()) return [];
+  type Linha = ReturnType<typeof linhaAgenda>;
+  const filtro = desde ? `&atualizado_em=gte.${encodeURIComponent(desde)}` : '';
+  const linhas = await lerTudo<Linha>(`av3_agendamentos?select=*${filtro}&order=inicio_em.asc`);
+  return linhas.map((r) => ({
+    id: r.id,
+    leadId: r.lead_id,
+    telefone: r.telefone,
+    nome: r.nome ?? '',
+    lojaSlug: r.loja_slug,
+    tipo: r.tipo,
+    endereco: r.endereco,
+    veiculo: r.veiculo ?? '',
+    inicioEm: new Date(r.inicio_em).toISOString(),
+    status: r.status,
+    observacoes: r.observacoes ?? '',
+    origem: r.origem,
+    criadoPor: r.criado_por ?? '',
+    lembretes: r.lembretes ?? {},
+    criadoEm: r.criado_em,
+    atualizadoEm: r.atualizado_em,
+  }));
+}
+
+export const lerAgendaAlterada = (desde: string): Promise<Agendamento[]> => carregarAgendaDoBanco(desde);
+
+/** Lead excluído (LGPD): tira da fila de escrita o que ainda não subiu (senão a FK do lead derrubaria o lote). O banco apaga o resto por cascata. */
+export function descartarAgendaDaFila(ids: string[]): void {
+  for (const id of ids) fila().agenda.delete(id);
 }
 
 export async function removerEsperaDoBanco(ids: string[]): Promise<void> {

@@ -1,6 +1,7 @@
 import {
   getLead,
   getMensagens,
+  incorporarAgenda,
   incorporarEspera,
   incorporarEventos,
   incorporarLead,
@@ -12,6 +13,7 @@ import {
   INSTANCIA,
   bancoConfigurado,
   batimentoELider,
+  lerAgendaAlterada,
   lerEsperaAlterada,
   lerEventosDesde,
   lerLeadPorId,
@@ -75,6 +77,7 @@ export async function puxarDoBanco(): Promise<{ leads: number; mensagens: number
     const nEvs = incorporarEventos(evs);
     const nSettings = incorporarSettings(settings);
     const nEspera = await lerEsperaAlterada(marco).then(incorporarEspera).catch(() => 0);
+    await lerAgendaAlterada(marco).then(incorporarAgenda).catch(() => 0);
     s.ultimaLeitura = inicio;
     return { leads: nLeads, mensagens: nMsgs, eventos: nEvs, espera: nEspera, settings: nSettings };
   } finally {

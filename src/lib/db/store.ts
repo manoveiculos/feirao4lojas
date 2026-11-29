@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
+  type Agendamento,
   type Clique,
   type EsperaControle,
   type EsperaItem,
@@ -15,9 +16,12 @@ import {
 } from './types';
 import {
   bancoConfigurado,
+  carregarAgendaDoBanco,
   carregarDoBanco,
   carregarEsperaDoBanco,
   carregarLojasDoBanco,
+  descartarAgendaDaFila,
+  espelharAgenda,
   espelharClique,
   espelharEspera,
   espelharEvento,
@@ -48,6 +52,7 @@ interface State {
   settings: Settings;
   espera: Map<string, EsperaItem>;
   esperaControle: EsperaControle;
+  agenda: Map<string, Agendamento>;
   timers: Record<string, NodeJS.Timeout | undefined>;
 }
 
@@ -147,18 +152,20 @@ function state(): State {
     settings: { ...SETTINGS_PADRAO, ...readJson<Partial<Settings>>('settings.json', {}) },
     espera: new Map(readJson<EsperaItem[]>('lista_espera.json', []).map((e) => [e.id, e])),
     esperaControle: readJson<EsperaControle>('espera_controle.json', { conhecidos: [], pendentes: [], ultimaVerificacao: null }),
+    agenda: new Map(readJson<Agendamento[]>('agendamentos.json', []).map((a) => [a.id, a])),
     timers: {},
   };
   return g.__feiraoStore;
 }
 
-function schedule(key: 'leads' | 'cliques' | 'espera'): void {
+function schedule(key: 'leads' | 'cliques' | 'espera' | 'agenda'): void {
   const s = state();
   if (s.timers[key]) return;
   s.timers[key] = setTimeout(() => {
     s.timers[key] = undefined;
     try {
       if (key === 'leads') writeAtomic('leads.json', [...s.leads.values()]);
+      else if (key === 'agenda') writeAtomic('agendamentos.json', [...s.agenda.values()]);
       else if (key === 'espera') {
         writeAtomic('lista_espera.json', [...s.espera.values()]);
         writeAtomic('espera_controle.json', s.esperaControle);
@@ -279,8 +286,10 @@ export function deleteLeadTeste(id: string): void {
   s.porTelefone.delete(l.telefone);
   s.mensagens.delete(id);
   for (const e of [...s.espera.values()]) if (e.leadId === id) s.espera.delete(e.id);
+  for (const a of [...s.agenda.values()]) if (a.leadId === id) s.agenda.delete(a.id);
   schedule('leads');
   schedule('espera');
+  schedule('agenda');
 }
 
 /**
@@ -298,10 +307,14 @@ export async function excluirLeadDefinitivo(id: string): Promise<boolean> {
   s.eventos = s.eventos.filter((e) => e.leadId !== id);
   const esperaDoLead = [...s.espera.values()].filter((e) => e.leadId === id);
   for (const e of esperaDoLead) s.espera.delete(e.id);
+  const agendaDoLead = [...s.agenda.values()].filter((a) => a.leadId === id);
+  for (const a of agendaDoLead) s.agenda.delete(a.id);
+  descartarAgendaDaFila(agendaDoLead.map((a) => a.id));
 
   // reescreve os arquivos sem os dados do lead
   writeAtomic('leads.json', [...s.leads.values()]);
   writeAtomic('lista_espera.json', [...s.espera.values()]);
+  writeAtomic('agendamentos.json', [...s.agenda.values()]);
   // fotos e áudios do cliente
   fs.rmSync(path.join(DATA_DIR, 'midia', id.replace(/[^a-zA-Z0-9-]/g, '')), { recursive: true, force: true });
   const todasMsgs = [...s.mensagens.values()].flat().sort((a, b) => a.ts.localeCompare(b.ts));
@@ -369,6 +382,37 @@ export function saveEsperaControle(patch: Partial<EsperaControle>): EsperaContro
   s.esperaControle = { ...s.esperaControle, ...patch };
   schedule('espera');
   return s.esperaControle;
+}
+
+// ───────────────────────── Agenda de visitas ─────────────────────────
+
+export function listAgenda(): Agendamento[] {
+  return [...state().agenda.values()];
+}
+
+export function getAgendamento(id: string): Agendamento | undefined {
+  return state().agenda.get(id);
+}
+
+export function addAgendamento(
+  input: Omit<Agendamento, 'id' | 'criadoEm' | 'atualizadoEm' | 'lembretes' | 'status'> & Partial<Pick<Agendamento, 'status' | 'lembretes'>>
+): Agendamento {
+  const s = state();
+  const ts = nowIso();
+  const item: Agendamento = { id: randomUUID(), status: 'agendado', lembretes: {}, criadoEm: ts, atualizadoEm: ts, ...input };
+  s.agenda.set(item.id, item);
+  schedule('agenda');
+  espelharAgenda(item);
+  return item;
+}
+
+export function updateAgendamento(id: string, patch: Partial<Agendamento>): Agendamento | undefined {
+  const item = state().agenda.get(id);
+  if (!item) return undefined;
+  Object.assign(item, patch, { atualizadoEm: nowIso() });
+  schedule('agenda');
+  espelharAgenda(item);
+  return item;
 }
 
 // ───────────────────────── Mensagens ─────────────────────────
@@ -564,6 +608,20 @@ export function incorporarEspera(itens: EsperaItem[]): number {
   return n;
 }
 
+export function incorporarAgenda(itens: Agendamento[]): number {
+  const s = state();
+  let n = 0;
+  for (const a of itens) {
+    if (!s.leads.has(a.leadId)) continue;
+    const local = s.agenda.get(a.id);
+    if (local && ts(a.atualizadoEm) <= ts(local.atualizadoEm)) continue;
+    s.agenda.set(a.id, a);
+    n++;
+  }
+  if (n) schedule('agenda');
+  return n;
+}
+
 /** Configurações salvas por outra instância (ex.: agente ligado/desligado no topo do admin). */
 export function incorporarSettings(remoto: Settings | null): boolean {
   if (!remoto) return false;
@@ -641,6 +699,18 @@ async function hidratarExtrasDoBanco(): Promise<void> {
     }
   } catch (e) {
     console.warn('[supabase] lista de espera não carregada do banco (migração aplicada?):', e instanceof Error ? e.message : e);
+  }
+  try {
+    const visitas = await carregarAgendaDoBanco();
+    if (visitas.length) {
+      s.agenda.clear();
+      for (const a of visitas) if (s.leads.has(a.leadId)) s.agenda.set(a.id, a);
+      schedule('agenda');
+    } else {
+      for (const a of s.agenda.values()) if (!a.teste) espelharAgenda(a);
+    }
+  } catch (e) {
+    console.warn('[supabase] agenda não carregada do banco (migração aplicada?):', e instanceof Error ? e.message : e);
   }
   try {
     const lojas = await carregarLojasDoBanco();
