@@ -283,9 +283,12 @@ async function main() {
     const { executarTick, textoFollowup } = await import('../src/lib/agent/followup');
     const { detectarRecusa, podeReceberFollowup, primeiroNome } = await import('../src/lib/agent/respeito');
     const { executarTool } = await import('../src/lib/agent/engine');
-    const agoraTick = new Date('2026-11-28T15:00:00Z'); // 12h em Brasília
+    // Próxima quarta-feira às 12h de Brasília (dentro do horário comercial), sempre no futuro:
+    // uma data fixa vira "passado" com o tempo e o follow-up deixa de vencer.
+    const agoraTick = new Date(); agoraTick.setUTCHours(15, 0, 0, 0);
+    do { agoraTick.setUTCDate(agoraTick.getUTCDate() + 1); } while (agoraTick.getUTCDay() !== 3);
     const aguardarTodos = () => { for (const l of store.listLeads()) store.updateLead(l.id, { proximoFollowupEm: null }); };
-    const vencido = new Date(Date.now() - 60_000).toISOString();
+    const vencido = new Date(agoraTick.getTime() - 60_000).toISOString();
 
     ok(detectarRecusa('nao quero essa ja te disse').naoPerturbar && detectarRecusa('nao quero essa ja te disse').descartarUltimoCarro, 'detecta "não quero essa, já te disse"');
     ok(detectarRecusa('so me chame se entrar uma mais nova').naoPerturbar, 'detecta "só me chame se entrar uma mais nova"');
@@ -341,7 +344,7 @@ async function main() {
     ok(fu4.length === 1 && fu4[0].texto.includes('Strada'), 'follow-up da IA retoma a pergunta pendente');
     const a4 = store.getLead(l4.id)!;
     ok(a4.followupsTotal === 1 && Boolean(a4.ultimoFollowupEm), 'follow-up contado e registrado');
-    ok(!a4.proximoFollowupEm || Date.parse(a4.proximoFollowupEm) >= Date.now() + 19 * 3600_000, 'próximo follow-up só depois de 20 h (acabou o ciclo de 2 em 2 h)');
+    ok(!a4.proximoFollowupEm || Date.parse(a4.proximoFollowupEm) >= agoraTick.getTime() + 19 * 3600_000, 'próximo follow-up só depois de 20 h (acabou o ciclo de 2 em 2 h)');
 
     // e) a IA pode decidir pelo silêncio
     const t5 = tel();
