@@ -28,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: '/admin', label: 'Visão geral' },
         { href: '/admin/leads', label: 'Leads' },
         { href: '/admin/conversas', label: 'Conversas' },
+        { href: '/admin/agenda', label: 'Agenda' },
         { href: '/admin/espera', label: 'Lista de Espera' },
         { href: '/admin/campanhas', label: 'Campanhas' },
         { href: '/admin/acessos', label: 'Acessos' },

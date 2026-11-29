@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AgendaStrip } from './AgendaStrip';
 import { Barras, Card, Kpi, tempoRelativo, usePolling } from './ui';
 
 interface Stats {
@@ -43,6 +44,7 @@ export function Dashboard({ baseConversas, escopoLoja }: { baseConversas: string
 
   return (
     <div className="space-y-4">
+      <AgendaStrip hrefAgenda={baseConversas.replace(/\/conversas$/, '/agenda')} />
       <div className="flex items-center gap-2 text-xs text-slate-500">
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />

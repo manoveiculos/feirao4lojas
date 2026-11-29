@@ -21,6 +21,7 @@ import {
 import { imagemParaClaude } from '../whatsapp/midia';
 import { descartarVeiculo, marcarNaoPerturbar, primeiroNome } from './respeito';
 import { usoDaAnthropic } from '../custos/medidor';
+import { agendarPeloAgente } from '../agenda/agenda';
 import { avisarVisita, criteriosMinimos, reavaliarLead } from './qualificacao';
 import { avisarAdminHumano, notificarLoja, rotearLead } from './roteador';
 import { cadastrarEspera, marcarEsperaEmAtendimento } from '../espera/espera';
@@ -480,8 +481,15 @@ export async function executarTool(
       } else if (final && !ctx.simulado && !final.teste && jaNotificado) {
         await avisarVisita(final);
       }
+      // entra na agenda de visitas (a loja vê no painel e os lembretes saem sozinhos). Visita já marcada é remarcada, não duplicada.
+      let aviso: string | undefined;
+      if (!ctx.simulado) {
+        const atual = getLead(lead.id)!;
+        const ag = agendarPeloAgente(atual, { iso: valido, lojaSlug: lojaVisita, descricao: String(input.descricao ?? '') });
+        if (valido && !ag && !atual.teste) aviso = 'Esse horário já passou ou não é válido: combine outro dia/horário com o cliente e chame agendar_visita de novo.';
+      }
       marcarProximoFollowup(getLead(lead.id)!);
-      return { ok: true, score: final?.score, loja: final?.lojaSlug ? LOJAS_BY_SLUG[final.lojaSlug].nome : null };
+      return { ok: true, score: final?.score, loja: final?.lojaSlug ? LOJAS_BY_SLUG[final.lojaSlug].nome : null, ...(aviso ? { aviso } : {}) };
     }
 
     case 'transferir_para_humano': {

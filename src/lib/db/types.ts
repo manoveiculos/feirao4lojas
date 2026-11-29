@@ -139,7 +139,8 @@ export type EventoTipo =
   | 'lead_status'
   | 'roteado'
   | 'espera_cadastro'
-  | 'espera_match';
+  | 'espera_match'
+  | 'agenda_status';
 
 export interface Evento {
   id: string;
@@ -235,6 +236,38 @@ export interface EsperaControle {
   /** Veículos novos detectados e ainda não cruzados (ex.: chegaram fora do horário comercial). */
   pendentes: Array<{ id: string; detectadoEm: string }>;
   ultimaVerificacao: string | null;
+}
+
+// ───────────────────────── Agenda de visitas ─────────────────────────
+
+export type AgendaTipo = 'loja' | 'externa';
+export type AgendaStatus = 'agendado' | 'confirmado' | 'compareceu' | 'nao_compareceu' | 'cancelado';
+/** Lembretes automáticos de cada visita: 24h antes, manhã do dia (a partir das 8h) e 2h antes. */
+export type AgendaLembrete = 'h24' | 'no_dia' | 'h2';
+
+/** Visita marcada (tabela av3_agendamentos). Um lead pode ter várias ao longo do tempo. */
+export interface Agendamento {
+  id: string;
+  leadId: string;
+  telefone: string;
+  nome: string;
+  lojaSlug: LojaSlug;
+  /** loja = cliente vai até a loja · externa = vendedor vai até o cliente (exige endereço) */
+  tipo: AgendaTipo;
+  endereco: string | null;
+  /** Carro de interesse (texto livre ou "Marca Modelo Ano") */
+  veiculo: string;
+  /** Início, em ISO UTC (exibido sempre no horário de Brasília) */
+  inicioEm: string;
+  status: AgendaStatus;
+  observacoes: string;
+  origem: 'agente' | 'painel';
+  criadoPor: string;
+  /** Quando cada lembrete saiu. Ausente = ainda não enviado (a falha de envio não grava, então tenta de novo). */
+  lembretes: Partial<Record<AgendaLembrete, string>>;
+  criadoEm: string;
+  atualizadoEm: string;
+  teste?: boolean;
 }
 
 export const SETTINGS_PADRAO: Settings = {
