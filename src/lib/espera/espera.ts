@@ -25,6 +25,8 @@ import { enviarAvisoInterno, enviarImagem, enviarTexto, marcarProximoFollowup } 
  */
 
 export const TOLERANCIA_PRECO = 1.08;
+/** Máximo de carros avisados por pedido (depois disso o pedido para de receber avisos). */
+const MAX_AVISOS_POR_PEDIDO = 5;
 /** Veículo novo detectado fora do horário fica pendente por até 7 dias. */
 const VALIDADE_PENDENTE_MS = 7 * 86400_000;
 
@@ -135,7 +137,9 @@ async function avisarMatch(item: EsperaItem, v: Veiculo, lead: Lead): Promise<bo
         )
       : false;
   } else {
-    const abertura = `${nome ? `Oi, ${nome}!` : 'Oi!'} Lembra que você pediu pra eu te avisar quando entrasse ${item.modelo ? `um *${item.modelo}*` : `um ${item.categoria}`} no estoque? Acabou de chegar 🚗`;
+    const abertura = item.veiculosAvisados.length
+      ? `${nome ? `Oi, ${nome}!` : 'Oi!'} Entrou mais um ${item.modelo ? `*${item.modelo}*` : item.categoria} que combina com o que você procura 🚗`
+      : `${nome ? `Oi, ${nome}!` : 'Oi!'} Lembra que você pediu pra eu te avisar quando entrasse ${item.modelo ? `um *${item.modelo}*` : `um ${item.categoria}`} no estoque? Acabou de chegar 🚗`;
     const r1 = await enviarTexto(lead, abertura);
     if (!r1.ok) return false;
     const foto = v.fotos[0];
@@ -198,7 +202,11 @@ async function executar(opts: { forcarTodos?: boolean; veiculoIds?: string[]; ig
   const estoque = loadEstoque().veiculos;
   const porId = new Map(estoque.map((v) => [v.id, v]));
   const controle = getEsperaControle();
-  const aguardando = listEspera().filter((e) => e.status === 'aguardando' && !e.teste);
+  // "notificado" continua ativo: se outro carro compatível entrar, o cliente recebe novo aviso (até o limite).
+  // em_atendimento (cliente aceitou) e encerrado ficam de fora.
+  const aguardando = listEspera().filter(
+    (e) => (e.status === 'aguardando' || (e.status === 'notificado' && e.veiculosAvisados.length < MAX_AVISOS_POR_PEDIDO)) && !e.teste
+  );
   const base: ResultadoMatch = { status: 'ok', novosDetectados: 0, veiculosAnalisados: 0, aguardando: aguardando.length, notificados: [], falhas: 0 };
 
   // 1) Detecta veículos novos (id que não existia na última verificação)
