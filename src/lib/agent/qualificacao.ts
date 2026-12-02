@@ -2,6 +2,7 @@ import { FEIRAO_CONFIG, LOJAS_BY_SLUG } from '../config';
 import { getSettings, updateLead } from '../db/store';
 import type { Lead, Temperatura } from '../db/types';
 import { enviarAvisoInterno } from '../whatsapp/outbound';
+import { nomeVeiculo } from '../estoque';
 import { rotearLead } from './roteador';
 
 /**
@@ -76,7 +77,7 @@ function brl(n: number | null): string {
 
 export function fichaDoLead(lead: Lead): string {
   const p = lead.perfil;
-  const carros = p.veiculosInteresse.length ? p.veiculosInteresse.join(', ') : p.marca_modelo || p.categoria || 'a definir';
+  const carros = p.veiculosInteresse.length ? p.veiculosInteresse.map(nomeVeiculo).join(', ') : p.marca_modelo || p.categoria || 'a definir';
   const linhas = [
     `👤 *${lead.nome || 'Cliente'}* — ${lead.telefone}`,
     `🚗 Interesse: ${carros}`,

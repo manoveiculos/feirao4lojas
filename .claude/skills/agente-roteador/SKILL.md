@@ -22,7 +22,7 @@ Código: `src/lib/agent/roteador.ts` → `decidirLoja()`, `rotearLead()`, `notif
 - Grava `lojaSlug` (coluna `loja_slug` = *loja_responsavel*), `roteadoEm`, `roteamentoMotivo`, `qualificadoEm` (se vazio) e status `qualificado`/`visita_agendada`.
 - A partir daí o lead aparece no painel da loja (`liberadoParaLoja()` em `src/lib/stats.ts`; no banco, política RLS `av3_leads_leitura`).
 - Eventos `roteado` e `qualificado` (+ Conversions API da Meta).
-- **Idempotente**: lead já roteado não troca de loja sozinho (só o admin troca, via `lojaForcada`).
+- **Idempotente**: lead já roteado só troca de loja pelo admin (`lojaForcada`) ou quando o cliente escolhe um carro de outra loja (`codigo_veiculo` em `aprovar_para_roteamento`/`transferir_para_humano` → `mudariaDeLoja()`). Atribuição do admin e leads que visitaram/compraram não mudam. A loja nova é avisada.
 
 ## Aviso no WhatsApp da loja (`notificarLoja`)
 

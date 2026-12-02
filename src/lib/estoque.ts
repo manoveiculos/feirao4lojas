@@ -41,7 +41,50 @@ function carimbarEntrada(db: EstoqueDatabase): void {
   }
 }
 
+/**
+ * Código FIXO por carro: o scraper numera pela posição na lista, que muda quando entra/sai carro,
+ * e o código fica gravado na ficha dos leads. Quem já existia mantém o código; carro novo recebe o
+ * próximo número da loja (`metadata.ultimoCodigo` impede reaproveitar o de um carro vendido).
+ */
+export function fixarCodigos(db: EstoqueDatabase, anterior: EstoqueDatabase | null): void {
+  if (!anterior?.veiculos?.length) return;
+  const porId = new Map(anterior.veiculos.map((v) => [v.id, v.codigo]));
+  const porUrl = new Map(anterior.veiculos.filter((v) => v.urlOriginal).map((v) => [v.urlOriginal, v.codigo]));
+  const ultimo: Record<string, number> = { ...anterior.metadata?.ultimoCodigo };
+  for (const v of anterior.veiculos) {
+    const [sigla, n] = v.codigo.split('-');
+    ultimo[sigla] = Math.max(ultimo[sigla] ?? 0, Number(n) || 0);
+  }
+  const usados = new Set<string>();
+  const novos = db.veiculos.filter((v) => {
+    const antigo = porId.get(v.id) ?? porUrl.get(v.urlOriginal);
+    if (!antigo || usados.has(antigo)) return true;
+    v.codigo = antigo;
+    usados.add(antigo);
+    return false;
+  });
+  for (const v of novos) {
+    const sigla = v.codigo.split('-')[0];
+    ultimo[sigla] = (ultimo[sigla] ?? 0) + 1;
+    v.codigo = `${sigla}-${String(ultimo[sigla]).padStart(3, '0')}`;
+  }
+  db.metadata.ultimoCodigo = ultimo;
+}
+
+/** "NA-013" → "Toyota Yaris … 2022", para telas e avisos. */
+export function nomeVeiculo(codigo: string): string {
+  const v = loadEstoque().veiculos.find((x) => x.codigo.toLowerCase() === codigo.trim().toLowerCase());
+  return v ? `${v.titulo} ${v.anoTexto}` : `carro fora do estoque (${codigo})`;
+}
+
 export function saveEstoque(db: EstoqueDatabase): void {
+  let anterior: EstoqueDatabase | null = null;
+  try {
+    if (fs.existsSync(DATA_FILE_PATH)) anterior = JSON.parse(fs.readFileSync(DATA_FILE_PATH, 'utf8')) as EstoqueDatabase;
+  } catch {
+    anterior = null;
+  }
+  fixarCodigos(db, anterior);
   carimbarEntrada(db);
   fs.mkdirSync(path.dirname(DATA_FILE_PATH), { recursive: true });
   fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(db, null, 2), 'utf8');

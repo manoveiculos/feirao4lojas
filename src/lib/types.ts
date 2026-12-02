@@ -66,6 +66,8 @@ export interface EstoqueMetadata {
   totalVeiculos: number;
   porLoja: Record<LojaSlug, number>;
   erros: string[];
+  /** Maior número de código já usado por sigla de loja */
+  ultimoCodigo?: Record<string, number>;
 }
 
 export interface EstoqueDatabase {

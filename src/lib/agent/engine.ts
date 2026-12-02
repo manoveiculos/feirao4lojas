@@ -23,7 +23,7 @@ import { descartarVeiculo, marcarNaoPerturbar, primeiroNome } from './respeito';
 import { usoDaAnthropic } from '../custos/medidor';
 import { agendarPeloAgente } from '../agenda/agenda';
 import { avisarVisita, criteriosMinimos, reavaliarLead } from './qualificacao';
-import { avisarAdminHumano, notificarLoja, rotearLead } from './roteador';
+import { avisarAdminHumano, mudariaDeLoja, notificarLoja, rotearLead } from './roteador';
 import { cadastrarEspera, marcarEsperaEmAtendimento } from '../espera/espera';
 import { LOJAS_BY_SLUG } from '../config';
 import { promptBase, promptLead } from './prompt';
@@ -175,7 +175,10 @@ const TOOLS = [
       'Passa a conversa para um consultor humano e pausa o agente. Use quando o cliente pedir, quiser fechar/negociar, reclamar ou você não souber responder com segurança. O lead é roteado para uma loja (se ainda não foi) e a loja é avisada.',
     input_schema: {
       type: 'object',
-      properties: { motivo: { type: 'string', description: 'Motivo em uma frase' } },
+      properties: {
+        motivo: { type: 'string', description: 'Motivo em uma frase' },
+        codigo_veiculo: { type: 'string', description: 'Código do carro que o cliente quer AGORA, se houver (pegue em consultar_estoque). Garante que vá para a loja dona do carro.' },
+      },
       required: ['motivo'],
     },
   },
@@ -189,6 +192,14 @@ interface Ctx {
 }
 
 const lead_ = (c: Ctx) => getLead(c.leadId)!;
+
+/** O carro citado por último vai para o fim da lista (é o que o roteador considera o atual). */
+const comInteresse = (lista: string[], codigos: string[]) => [...lista.filter((c) => !codigos.includes(c)), ...new Set(codigos)].slice(-5);
+
+function registrarEscolha(leadId: string, codigo: string): void {
+  const p = getLead(leadId)!.perfil;
+  updateLead(leadId, { perfil: { ...p, veiculosInteresse: comInteresse(p.veiculosInteresse, [codigo]) } });
+}
 
 function compacto(v: Veiculo) {
   return {
@@ -306,11 +317,7 @@ export async function executarTool(
         if (r.ok) enviadas++;
       }
       const atual = lead_(ctx);
-      if (!atual.perfil.veiculosInteresse.includes(v.codigo)) {
-        updateLead(atual.id, {
-          perfil: { ...atual.perfil, veiculosInteresse: [...atual.perfil.veiculosInteresse, v.codigo].slice(-5) },
-        });
-      }
+      updateLead(atual.id, { perfil: { ...atual.perfil, veiculosInteresse: comInteresse(atual.perfil.veiculosInteresse, [v.codigo]) } });
       if (!ctx.simulado) addEvento({ tipo: 'fotos_enviadas', leadId: atual.id, lojaSlug: v.lojaSlug, meta: { codigo: v.codigo, qtd: enviadas } });
       await reavaliarLead(atual.id, getLead, { simulado: ctx.simulado });
       return enviadas ? { ok: true, enviadas } : { ok: false, erro: 'Falha no envio das fotos pelo WhatsApp.' };
@@ -345,7 +352,7 @@ export async function executarTool(
       if (a.marca_modelo) p.marca_modelo = a.marca_modelo;
       if (a.veiculos_interesse?.length) {
         const validos = a.veiculos_interesse.map((c) => achar(c)?.codigo).filter(Boolean) as string[];
-        p.veiculosInteresse = [...new Set([...p.veiculosInteresse, ...validos])].slice(-5);
+        p.veiculosInteresse = comInteresse(p.veiculosInteresse, validos);
       }
       if (a.orcamento !== undefined) p.orcamento = a.orcamento;
       if (a.entrada !== undefined) p.entrada = a.entrada;
@@ -428,11 +435,9 @@ export async function executarTool(
       const lead = lead_(ctx);
       if (a.resumo) updateLead(lead.id, { resumo: a.resumo });
       const codigo = a.codigo_veiculo ? achar(a.codigo_veiculo)?.codigo : undefined;
-      if (codigo && !lead.perfil.veiculosInteresse.includes(codigo)) {
-        updateLead(lead.id, { perfil: { ...lead.perfil, veiculosInteresse: [...lead.perfil.veiculosInteresse, codigo].slice(-5) } });
-      }
+      if (codigo) registrarEscolha(lead.id, codigo);
       const atual = (await reavaliarLead(lead.id, getLead, { simulado: ctx.simulado }))!;
-      if (atual.roteadoEm && atual.lojaSlug) {
+      if (atual.roteadoEm && atual.lojaSlug && !mudariaDeLoja(atual, codigo)) {
         return { ok: true, jaRoteado: true, loja: LOJAS_BY_SLUG[atual.lojaSlug].nome };
       }
       const crit = criteriosMinimos(atual, Boolean(a.pedido_explicito));
@@ -495,6 +500,8 @@ export async function executarTool(
     case 'transferir_para_humano': {
       const lead = lead_(ctx);
       const motivo = String(input.motivo ?? '');
+      const codigo = input.codigo_veiculo ? achar(String(input.codigo_veiculo))?.codigo : undefined;
+      if (codigo) registrarEscolha(lead.id, codigo);
       updateLead(lead.id, { humano: true, humanoMotivo: motivo, proximoFollowupEm: null });
       if (!ctx.simulado) addEvento({ tipo: 'handoff_humano', leadId: lead.id, lojaSlug: lead.lojaSlug, meta: { motivo } });
 
@@ -503,8 +510,11 @@ export async function executarTool(
         // pedir atendente é pedido explícito; o roteador escolhe a loja e já avisa
         if (atual.totalMensagensLead > 0) {
           if (!atual.resumo) updateLead(lead.id, { resumo: `Pediu atendimento humano: ${motivo}` });
-          await rotearLead(lead.id, { motivoAprovacao: `atendimento humano: ${motivo}`, simulado: ctx.simulado, semGerente: true });
+          await rotearLead(lead.id, { motivoAprovacao: `atendimento humano: ${motivo}`, codigoPreferido: codigo, simulado: ctx.simulado, semGerente: true });
         }
+      } else if (mudariaDeLoja(atual, codigo)) {
+        // escolheu carro de outra loja: o roteador troca e avisa a loja dona
+        await rotearLead(lead.id, { motivoAprovacao: `trocou de carro: ${motivo}`, codigoPreferido: codigo, simulado: ctx.simulado, semGerente: true });
       } else if (!ctx.simulado && !atual.teste) {
         // já roteado: avisa a loja responsável que o cliente aguarda uma pessoa
         await notificarLoja(atual.id, { veiculo: null, motivo: 'veiculo' }, {

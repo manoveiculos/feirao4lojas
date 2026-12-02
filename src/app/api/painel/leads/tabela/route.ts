@@ -1,3 +1,4 @@
+import { nomeVeiculo } from '@/lib/estoque';
 import { NextRequest, NextResponse } from 'next/server';
 import { LOJAS_BY_SLUG } from '@/lib/config';
 import type { Lead } from '@/lib/db/types';
@@ -17,7 +18,7 @@ function inicioDia(d: string | null): number | null {
 
 function interesseDe(l: Lead): string {
   const p = l.perfil;
-  return [p.veiculosInteresse.join(', '), p.marca_modelo, p.categoria].filter(Boolean).join(' · ');
+  return [p.veiculosInteresse.map(nomeVeiculo).join(', '), p.marca_modelo, p.categoria].filter(Boolean).join(' · ');
 }
 
 function linha(l: Lead) {
