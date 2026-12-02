@@ -1,3 +1,4 @@
+import { nomeVeiculo } from '@/lib/estoque';
 import { NextRequest, NextResponse } from 'next/server';
 import { normalizeSearch } from '@/lib/filters';
 import { escopoDe, exigirApi } from '@/lib/painel';
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
         lojaSlug: l.lojaSlug,
         lojaSugerida: l.lojaSugerida ?? null,
         roteado: Boolean(l.roteadoEm),
-        carro: l.perfil.marca_modelo || l.perfil.veiculosInteresse.slice(-1)[0] || l.perfil.categoria || '',
+        carro: l.perfil.marca_modelo || l.perfil.veiculosInteresse.slice(-1).map(nomeVeiculo)[0] || l.perfil.categoria || '',
       })),
     },
     { headers: { 'Cache-Control': 'no-store' } }

@@ -153,6 +153,40 @@ async function main() {
     ok(destinoAviso('(47) 99999-0000') === '47999990000', 'número só com dígitos');
   }
 
+  logOriginal('\n8)Cliente roteado escolhe carro de outra loja → troca e avisa a dona do carro');
+  {
+    const yaris = estoque[0];
+    const palio = estoque.find((v) => v.lojaSlug !== yaris.lojaSlug)!;
+    const l = novoLead();
+    falar(l.id, 'financiamento');
+    await executarTool('aprovar_para_roteamento', { motivo: 'teste', resumo: 'x', codigo_veiculo: yaris.codigo, pedido_explicito: true }, ctx(l.id));
+    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug, 'primeiro vai para a loja do 1º carro');
+    await executarTool('atualizar_ficha_lead', { veiculos_interesse: [palio.codigo] }, ctx(l.id));
+    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug, 'só olhar outro carro não troca de loja');
+    const antes = enviados.length;
+    await executarTool('transferir_para_humano', { motivo: 'quer simulação', codigo_veiculo: palio.codigo }, ctx(l.id));
+    ok(store.getLead(l.id)!.lojaSlug === palio.lojaSlug, 'pediu simulação do outro carro → loja dona');
+    ok(enviados.length > antes && Boolean(store.getLead(l.id)!.lojaNotificadaEm), 'loja nova avisada');
+    ok(enviados.slice(antes).some((e) => e.includes(palio.titulo)), 'aviso traz o nome do carro');
+
+    store.updateLead(l.id, { roteamentoMotivo: 'admin' });
+    await executarTool('aprovar_para_roteamento', { motivo: 'teste', resumo: 'x', codigo_veiculo: yaris.codigo }, ctx(l.id));
+    ok(store.getLead(l.id)!.lojaSlug === palio.lojaSlug, 'atribuição do admin não é desfeita');
+  }
+
+  logOriginal('\n9)Código do carro não muda quando o estoque é atualizado');
+  {
+    const { fixarCodigos } = await import('../src/lib/estoque');
+    const base = loadEstoque();
+    const [a, b, c] = base.veiculos.filter((v) => v.lojaSlug === 'v3-automoveis');
+    const anterior = { ...base, veiculos: [a, b] };
+    // "a" foi vendido, entrou "c" na frente e o scraper renumerou por posição
+    const novo = { ...base, metadata: { ...base.metadata }, veiculos: [{ ...c, codigo: a.codigo }, { ...b, codigo: 'V3-002' }] };
+    fixarCodigos(novo, anterior);
+    ok(novo.veiculos[1].codigo === b.codigo, 'carro que ficou mantém o código');
+    ok(![a.codigo, b.codigo].includes(novo.veiculos[0].codigo), 'carro novo não herda código antigo');
+  }
+
   logOriginal(falhas ? `\n❌ ${falhas} verificação(ões) falharam` : '\n✅ Tudo certo');
   fs.rmSync(process.env.DATA_DIR!, { recursive: true, force: true });
   process.exit(falhas ? 1 : 0);

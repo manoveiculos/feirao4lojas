@@ -116,7 +116,7 @@ export function Inbox({ admin, lojaFixa }: { admin: boolean; lojaFixa?: string }
 }
 
 function Conversa({ id, admin, onVoltar, onMudou }: { id: string; admin: boolean; onVoltar: () => void; onMudou: () => void }) {
-  const { data, recarregar } = usePolling<{ lead: LeadDet; mensagens: Msg[] }>(`/api/painel/leads/${id}?ler=1`, 3000);
+  const { data, recarregar } = usePolling<{ lead: LeadDet; mensagens: Msg[]; interesse: string[] }>(`/api/painel/leads/${id}?ler=1`, 3000);
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -126,7 +126,7 @@ function Conversa({ id, admin, onVoltar, onMudou }: { id: string; admin: boolean
   useEffect(() => { fim.current?.scrollIntoView({ block: 'end' }); }, [total]);
 
   if (!data) return <p className="m-auto p-6 text-sm text-slate-400">Carregando…</p>;
-  const { lead, mensagens } = data;
+  const { lead, mensagens, interesse } = data;
   const p = lead.perfil;
 
   async function patch(body: Record<string, unknown>) {
@@ -249,7 +249,7 @@ function Conversa({ id, admin, onVoltar, onMudou }: { id: string; admin: boolean
         )}
 
         <dl className="space-y-1 text-xs">
-          <Linha k="Interesse" v={p.veiculosInteresse.join(', ') || p.marca_modelo || p.categoria} />
+          <Linha k="Interesse" v={interesse.join(', ') || p.marca_modelo || p.categoria} />
           <Linha k="Orçamento" v={p.orcamento ? brl(p.orcamento) : null} />
           <Linha k="Entrada" v={p.entrada !== null ? brl(p.entrada) : null} />
           <Linha k="Parcela" v={p.parcelaDesejada ? brl(p.parcelaDesejada) : null} />

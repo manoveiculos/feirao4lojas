@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { marcarProximoFollowup } from '@/lib/whatsapp/outbound';
 import { rotearLead } from '@/lib/agent/roteador';
 import { addEvento, excluirLeadDefinitivo, getLead, getMensagens, updateLead } from '@/lib/db/store';
+import { nomeVeiculo } from '@/lib/estoque';
 import { exigirApi, leadAcessivel } from '@/lib/painel';
 import { sincronizarLead } from '@/lib/db/sync';
 
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   if (req.nextUrl.searchParams.get('ler') === '1' && lead.naoLidas > 0) updateLead(id, { naoLidas: 0 });
 
   return NextResponse.json(
-    { lead: { ...lead, naoLidas: req.nextUrl.searchParams.get('ler') === '1' ? 0 : lead.naoLidas }, mensagens: getMensagens(id) },
+    { lead: { ...lead, naoLidas: req.nextUrl.searchParams.get('ler') === '1' ? 0 : lead.naoLidas }, mensagens: getMensagens(id), interesse: lead.perfil.veiculosInteresse.map(nomeVeiculo) },
     { headers: { 'Cache-Control': 'no-store' } }
   );
 }

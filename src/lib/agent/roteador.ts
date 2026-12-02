@@ -3,7 +3,7 @@ import { sincronizarLead } from '../db/sync';
 import { FEIRAO_CONFIG, LOJAS, LOJAS_BY_SLUG, getSiglaFromCodigo } from '../config';
 import { addEvento, getLead, getMensagens, getSettings, listLeads, updateLead } from '../db/store';
 import type { Lead } from '../db/types';
-import { loadEstoque } from '../estoque';
+import { loadEstoque, nomeVeiculo } from '../estoque';
 import { filterVeiculos } from '../filters';
 import type { LojaSlug, Veiculo } from '../types';
 import { enviarAvisoInterno } from '../whatsapp/outbound';
@@ -157,7 +157,7 @@ export function textoAvisoLoja(lead: Lead, d: Pick<DecisaoRoteamento, 'veiculo' 
   const carro = d.veiculo
     ? `${d.veiculo.titulo} ${d.veiculo.anoTexto} — ${d.veiculo.precoFormatado} (cód. ${d.veiculo.codigo})`
     : p.veiculosInteresse.length
-      ? p.veiculosInteresse.join(', ')
+      ? p.veiculosInteresse.map(nomeVeiculo).join(', ')
       : [p.marca_modelo, p.categoria].filter(Boolean).join(' · ') || 'a definir';
   const troca = p.temTroca === null ? '—' : p.temTroca ? [p.trocaModelo, p.trocaAno, p.trocaKm].filter(Boolean).join(' ') || 'sim' : 'não';
   const cab =
@@ -267,6 +267,17 @@ export interface ResultadoRoteamento {
 }
 
 /**
+ * Lead já roteado deve ir para outra loja? Só com um carro do estoque, de outra loja, escolhido agora.
+ * Nunca desfaz atribuição manual do admin nem mexe em quem já visitou/comprou.
+ */
+export function mudariaDeLoja(lead: Lead, codigo: string | undefined): boolean {
+  if (!codigo || !lead.roteadoEm || !lead.lojaSlug) return false;
+  if (lead.roteamentoMotivo === 'admin' || ['visitou', 'comprou'].includes(lead.status)) return false;
+  const v = veiculoPorCodigo(codigo);
+  return Boolean(v && v.lojaSlug !== lead.lojaSlug);
+}
+
+/**
  * Roteia o lead aprovado pelo SDR: decide a loja, grava loja_responsavel e avisa a loja.
  * Chamado por aprovar_para_roteamento (Agente 1), pelo match da lista de espera e pelo admin.
  */
@@ -278,8 +289,8 @@ export async function rotearLead(
   const lead = getLead(leadId);
   if (!lead) return { ok: false, erro: 'lead inexistente' };
 
-  // Idempotência: lead já roteado não troca de loja sozinho (troca só pelo admin)
-  if (lead.roteadoEm && lead.lojaSlug && !opts.lojaForcada) {
+  // Idempotência: lead já roteado só muda de loja pelo admin ou quando o cliente ESCOLHE um carro de outra loja
+  if (lead.roteadoEm && lead.lojaSlug && !opts.lojaForcada && !mudariaDeLoja(lead, opts.codigoPreferido)) {
     const r = lead.lojaNotificadaEm ? null : await notificarLoja(lead.id, { veiculo: null, motivo: (lead.roteamentoMotivo as MotivoRoteamento) || 'veiculo' }, { semGerente: opts.semGerente });
     return { ok: true, jaRoteado: true, loja: lead.lojaSlug, lojaNome: LOJAS_BY_SLUG[lead.lojaSlug].nome, notificado: Boolean(lead.lojaNotificadaEm || r?.enviado) };
   }
@@ -296,7 +307,7 @@ export async function rotearLead(
     qualificadoEm: lead.qualificadoEm ?? agora,
     status: lead.visita.quando ? 'visita_agendada' : ['novo', 'em_atendimento'].includes(lead.status) ? 'qualificado' : lead.status,
     // a loja nova ainda não foi avisada deste lead
-    ...(opts.lojaForcada && lead.lojaSlug !== d.loja ? { lojaNotificadaEm: null } : {}),
+    ...(lead.lojaSlug && lead.lojaSlug !== d.loja ? { lojaNotificadaEm: null } : {}),
   });
 
   if (opts.simulado || lead.teste) {

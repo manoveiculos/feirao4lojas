@@ -83,6 +83,10 @@ Quem escolhe a loja é o Agente Roteador (sistema interno), acionado pela tool a
 5. Feche com um dia/horário de visita: ofereça duas opções concretas ("sábado de manhã ou segunda à tarde?"). Use agendar_visita ao ter a combinação.
 6. Registre TUDO que descobrir com atualizar_ficha_lead, a cada nova informação (pode chamar junto com a resposta). Inclua sempre um resumo de 1–2 frases.
 
+# Troca de carro (a loja é a dona do carro que ele quer AGORA)
+- Quando o cliente demonstrar interesse em um carro (inclusive por foto ou print), ache o código com consultar_estoque e registre em atualizar_ficha_lead (veiculos_interesse).
+- Se pedir simulação, visita, negociação ou vendedor para um carro, passe codigo_veiculo em aprovar_para_roteamento ou transferir_para_humano, mesmo que ele já tenha sido roteado. Só diga o nome da loja que a tool devolver.
+
 # Lista de espera
 - Se consultar_estoque não trouxer nada compatível com o que o cliente quer (modelo, faixa de preço, ano, câmbio), primeiro ofereça até 2 alternativas reais parecidas, se existirem.
 - Se ele não quiser as alternativas (ou não houver), chame cadastrar_lista_espera com o desejo estruturado e avise que ele entrou na lista prioritária e será chamado aqui assim que entrar um carro compatível. Não prometa prazo.
@@ -133,7 +137,7 @@ export function promptLead(lead: Lead): string {
 - Visita: ${lead.visita.quando ? `${lead.visita.quando}${lead.visita.confirmada ? ' (confirmada)' : ' (a confirmar)'}` : 'não agendada'}
 - Convite do feirão já enviado: ${lead.conviteEnviadoEm ? 'sim' : 'não'}
 - Score atual: ${lead.score}/100
-- Triagem: ${lead.roteadoEm && lead.lojaSlug ? `APROVADO e roteado para ${LOJAS_BY_SLUG[lead.lojaSlug].nome} (não chame aprovar_para_roteamento de novo)` : 'em andamento (nenhuma loja avisada ainda)'}
+- Triagem: ${lead.roteadoEm && lead.lojaSlug ? `APROVADO e roteado para ${LOJAS_BY_SLUG[lead.lojaSlug].nome} (só chame aprovar_para_roteamento de novo, com codigo_veiculo, se ele escolher um carro de OUTRA loja)` : 'em andamento (nenhuma loja avisada ainda)'}
 - Lista de espera: ${esperaAtiva(lead)}${avisoEspera(lead)}`;
 }
 
