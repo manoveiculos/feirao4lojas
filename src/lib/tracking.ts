@@ -225,7 +225,7 @@ export function trackViewContent(veiculo: Veiculo): void {
     window.fbq?.('track', 'ViewContent', {
       content_name: veiculo.titulo,
       content_ids: [veiculo.codigo],
-      content_type: 'vehicle',
+      content_type: 'product', // catálogo de Comércio: a Meta só casa com 'product'
       value: veiculo.preco || 0,
       currency: 'BRL',
       loja: veiculo.lojaNome,

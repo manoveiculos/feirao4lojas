@@ -24,7 +24,7 @@ function itemComercio(v: Veiculo): string {
     .join('\n');
   return `    <item>
       <g:id>${e(v.codigo)}</g:id>
-      <g:title>${e(`${v.titulo} ${v.anoTexto}`.slice(0, 150))}</g:title>
+      <g:title>${e([`${v.titulo} ${v.anoTexto}`, v.kmFormatado].filter(Boolean).join(' • ').slice(0, 150))}</g:title>
       <g:description>${e(descricaoVeiculo(v))}</g:description>
       <g:link>${e(linkVeiculo(v))}</g:link>
       <g:image_link>${e(fotoJpeg(v.fotoCapa))}</g:image_link>
