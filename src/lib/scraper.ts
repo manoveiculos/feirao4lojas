@@ -303,6 +303,19 @@ function parseJsonLd($: cheerio.CheerioAPI): Record<string, unknown>[] {
   return items;
 }
 
+/**
+ * A página do anúncio também traz fotos de "Veículos semelhantes" (de outros carros e lojas).
+ * Só valem as que estão na mesma pasta das fotos declaradas no JSON-LD do próprio carro;
+ * sem foto declarada ("Aguardando fotos"), o carro fica sem foto.
+ */
+export function extrairFotosDoAnuncio(html: string, imagensLd: unknown): string[] {
+  const pasta = (u: string) => u.match(/fotos\.altovaleveiculos\.com\.br\/v\/([^/]+)\//)?.[1];
+  const proprias = new Set([imagensLd].flat().map((u) => (typeof u === 'string' ? pasta(u) : undefined)));
+  proprias.delete(undefined);
+  const todas = html.match(/https:\/\/fotos\.altovaleveiculos\.com\.br\/v\/[^"'\s\\<>]+\/800\.webp/g) ?? [];
+  return [...new Set(todas)].filter((u) => proprias.has(pasta(u)));
+}
+
 // =========================================================================
 // SCRAPER 1: Alto Vale Veículos & V3 Automóveis (mesmo motor Next.js)
 // =========================================================================
@@ -466,13 +479,7 @@ async function extractAltoValeLikeStore(
         portas
       );
 
-      // Photos: extract all unique 800.webp photos from fotos.altovaleveiculos.com.br
-      const photoMatches = [
-        ...html.matchAll(
-          /https:\/\/fotos\.altovaleveiculos\.com\.br\/v\/[^"'\s\\<>]+\/800\.webp/g
-        ),
-      ].map((m) => m[0]);
-      const fotos = [...new Set(photoMatches)];
+      const fotos = extrairFotosDoAnuncio(html, vehicleLd?.image);
 
       // Slug ID
       const lastSeg = url.split('/').filter(Boolean).pop() || String(idx);

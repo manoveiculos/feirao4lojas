@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOJAS } from './config';
-import type { EstoqueDatabase } from './types';
+import { getSettings } from './db/store';
+import type { AjusteVeiculo } from './db/types';
+import type { EstoqueDatabase, Veiculo } from './types';
 
 export {
   filterVeiculos,
@@ -90,7 +92,40 @@ export function saveEstoque(db: EstoqueDatabase): void {
   fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(db, null, 2), 'utf8');
 }
 
+/** Aplica a correção manual do admin sobre o carro como veio do site da loja. */
+export function aplicarAjuste(v: Veiculo, a: AjusteVeiculo | undefined): Veiculo {
+  if (!a) return v;
+  const { excluido: _excluido, fotosOcultas, fotoCapa, ...campos } = a;
+  const r: Veiculo = { ...v, ...campos };
+  if (campos.preco !== undefined) {
+    r.precoFormatado = campos.preco
+      ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(campos.preco)
+      : 'Consulte';
+  }
+  if (campos.km !== undefined) {
+    r.kmFormatado = campos.km === null ? 'Consulte' : `${new Intl.NumberFormat('pt-BR').format(campos.km)} km`;
+  }
+  const fotos = v.fotos.filter((f) => !fotosOcultas?.includes(f));
+  r.fotoCapa = fotoCapa && fotos.includes(fotoCapa) ? fotoCapa : fotos.includes(v.fotoCapa) ? v.fotoCapa : fotos[0] || '';
+  r.fotos = r.fotoCapa ? [r.fotoCapa, ...fotos.filter((f) => f !== r.fotoCapa)] : fotos;
+  return r;
+}
+
+/** Estoque em uso no site, feeds e agente: o dos sites das lojas + as correções manuais. */
 export function loadEstoque(): EstoqueDatabase {
+  const db = loadEstoqueBruto();
+  const ajustes = getSettings().estoqueAjustes ?? {};
+  if (!Object.keys(ajustes).length) return db;
+  const veiculos = db.veiculos.filter((v) => !ajustes[v.urlOriginal]?.excluido).map((v) => aplicarAjuste(v, ajustes[v.urlOriginal]));
+  const porLoja = { ...db.metadata.porLoja };
+  for (const slug of Object.keys(porLoja) as Array<keyof typeof porLoja>) {
+    porLoja[slug] = veiculos.filter((v) => v.lojaSlug === slug).length;
+  }
+  return { ...db, veiculos, metadata: { ...db.metadata, totalVeiculos: veiculos.length, porLoja } };
+}
+
+/** Só o que veio dos sites, sem correções: é a base de comparação da sincronização. */
+export function loadEstoqueBruto(): EstoqueDatabase {
   if (!fs.existsSync(DATA_FILE_PATH)) {
     return {
       metadata: {

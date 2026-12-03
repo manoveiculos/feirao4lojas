@@ -1,11 +1,11 @@
-import { loadEstoque, saveEstoque } from './estoque';
+import { loadEstoqueBruto, saveEstoque } from './estoque';
 import { syncAllStores } from './scraper';
 
 let rodando: Promise<Awaited<ReturnType<typeof executar>>> | null = null;
 
 async function executar() {
   const inicio = Date.now();
-  const antes = loadEstoque().metadata.totalVeiculos;
+  const antes = loadEstoqueBruto().metadata.totalVeiculos;
   const db = await syncAllStores();
   // Segurança: não substitui um estoque bom por um vazio (site fora do ar / bloqueio)
   if (antes > 10 && db.veiculos.length < antes * 0.5) {

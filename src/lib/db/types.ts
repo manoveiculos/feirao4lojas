@@ -179,7 +179,28 @@ export interface ConfigCustos {
   fixos: Array<{ nome: string; valorMensalBrl: number }>;
 }
 
+/**
+ * Correção manual de um carro do estoque (painel admin). Fica nas configurações, e não no
+ * data/estoque.json, para sobreviver às sincronizações com os sites das lojas e aos deploys.
+ */
+export interface AjusteVeiculo {
+  excluido?: boolean;
+  titulo?: string;
+  preco?: number | null;
+  km?: number | null;
+  anoTexto?: string;
+  cambio?: string;
+  combustivel?: string;
+  cor?: string;
+  categoria?: string;
+  descricao?: string;
+  fotoCapa?: string;
+  fotosOcultas?: string[];
+}
+
 export interface Settings {
+  /** Por urlOriginal (o id se repete em anúncios de título longo). */
+  estoqueAjustes?: Record<string, AjusteVeiculo>;
   custos?: ConfigCustos;
   agenteLigado: boolean;
   /** Mensagem proativa para quem deixa o WhatsApp no site */
