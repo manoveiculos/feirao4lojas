@@ -41,6 +41,7 @@ function aplicarRef(lead: Lead, ref: string): Partial<Lead> {
   const patch: Partial<Lead> = {};
   if (m) {
     const codigo = m[1];
+    if (!lead.roteadoEm) patch.veiculoEscolhido = codigo; // veio do link do carro: escolha explícita
     if (!lead.perfil.veiculosInteresse.includes(codigo)) {
       patch.perfil = { ...lead.perfil, veiculosInteresse: [...lead.perfil.veiculosInteresse, codigo].slice(-5) };
     }
@@ -160,6 +161,7 @@ async function processarMensagemCliente(
     }
   }
   if (!lead.nome && e.nome) patch.nome = e.nome;
+  if (lead.arquivadoEm) patch.arquivadoEm = null; // cliente voltou a falar: sai do arquivo
   if (lead.status === 'perdido') patch.status = 'em_atendimento';
   // cliente voltou a falar: zera a cadência de follow-up
   patch.followupsEnviados = 0;

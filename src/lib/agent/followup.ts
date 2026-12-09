@@ -65,7 +65,7 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
   if (!s.agenteLigado || !dentroDoHorarioComercial(agora)) return { followups, lembretes };
 
   for (const lead of listLeads()) {
-    if (lead.teste || lead.humano || lead.status === 'optout' || !lead.agenteAtivo) continue;
+    if (lead.teste || lead.humano || lead.arquivadoEm || lead.status === 'optout' || !lead.agenteAtivo) continue;
 
     // ── Follow-up ──
     if (
@@ -78,7 +78,7 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
       // o cliente pode ter respondido (ou um humano assumido) em outra instância
       await sincronizarLead(lead.id);
       const fresco = getLead(lead.id);
-      if (!fresco || fresco.humano || fresco.status === 'optout' || !fresco.proximoFollowupEm || Date.parse(fresco.proximoFollowupEm) > agora.getTime() || fresco.followupsEnviados !== lead.followupsEnviados) continue;
+      if (!fresco || fresco.humano || fresco.arquivadoEm || fresco.status === 'optout' || !fresco.proximoFollowupEm || Date.parse(fresco.proximoFollowupEm) > agora.getTime() || fresco.followupsEnviados !== lead.followupsEnviados) continue;
       // regras de respeito: quem recusou, pediu espaço, está na lista de espera ou já tem consultor não recebe
       const pode = podeReceberFollowup(fresco);
       if (!pode.ok) {

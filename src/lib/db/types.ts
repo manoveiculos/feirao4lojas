@@ -108,6 +108,12 @@ export interface Lead {
   /** Controle de cadência: quando saiu o último follow-up e quantos já saíram no total. */
   ultimoFollowupEm?: string | null;
   followupsTotal?: number;
+  /** Conversa arquivada no painel (não interessa): fora da lista padrão, sem follow-up. Volta sozinha se o cliente escrever. */
+  arquivadoEm?: string | null;
+  /** Cliente quer só VENDER o carro dele: fica em triagem (sem loja) para o admin decidir. Nunca roteado automaticamente. */
+  somenteVendaEm?: string | null;
+  /** Carro que o cliente ESCOLHEU de fato (pediu visita/simulação/vendedor ou veio do link do carro). Só ele decide a loja. */
+  veiculoEscolhido?: string | null;
 }
 
 export type MensagemAutor = 'lead' | 'agente' | 'humano' | 'sistema';

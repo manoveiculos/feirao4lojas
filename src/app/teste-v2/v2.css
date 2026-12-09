@@ -1,0 +1,69 @@
+/* Estilos isolados do Teste V2 (padrão editorial RACCAR/Avantgarde + identidade Acelera V3)
+ * Escopado em .v2-root para garantir zero impacto na V1.
+ */
+
+.v2-root {
+  --v2-studio: #ffffff;
+  --v2-studio-soft: #f4f6f8;
+  --v2-petrol: #051f29;
+  --v2-petrol-mid: #082e3d;
+  --v2-charcoal: #16191f;
+  --v2-charcoal-soft: #1e222b;
+  --v2-black: #090b0e;
+  --v2-accent: #f97316;
+  --v2-accent-hover: #ea580c;
+  --v2-text-dark: #090b0e;
+  --v2-text-muted: #5b6472;
+}
+
+.v2-font-display {
+  font-family: var(--font-v2-barlow), system-ui, sans-serif;
+}
+
+.v2-font-mono {
+  font-family: var(--font-v2-mono), monospace;
+}
+
+/* Botão chanfrado assinatura */
+.v2-btn-chamfer {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 0.22s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.v2-btn-chamfer:hover {
+  transform: translateY(-1px);
+}
+
+.v2-btn-chamfer-sm {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+/* Aba superior chanfrada para bloco institucional */
+.v2-tab-chamfer-top {
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+}
+
+/* Pulso WhatsApp */
+@keyframes v2_whatsapp_pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 18px rgba(34, 197, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.v2-wa-pulse {
+  animation: v2_whatsapp_pulse 2.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-wa-pulse {
+    animation: none;
+  }
+}

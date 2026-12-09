@@ -259,6 +259,8 @@ export function createLead(input: Partial<Lead> & { telefone: string }): Lead {
     naoPerturbar: null,
     ultimoFollowupEm: null,
     followupsTotal: 0,
+    arquivadoEm: null,
+    veiculoEscolhido: null,
     ...resto,
   };
   s.leads.set(lead.id, lead);

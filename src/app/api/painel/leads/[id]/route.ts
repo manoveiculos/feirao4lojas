@@ -34,6 +34,7 @@ const patchSchema = z.object({
   nome: z.string().max(120).optional(),
   humano: z.boolean().optional(),
   agenteAtivo: z.boolean().optional(),
+  arquivado: z.boolean().optional(),
   lojaSlug: z.enum(['nenem-autos', 'rosa-automoveis', 'v3-automoveis', 'manos-veiculos']).nullable().optional(),
 });
 
@@ -54,8 +55,12 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     return NextResponse.json({ erro: 'apenas o admin pode trocar a loja' }, { status: 403 });
   }
 
-  const { lojaSlug: novaLoja, ...resto } = d;
+  const { lojaSlug: novaLoja, arquivado, ...resto } = d;
   const patch: Record<string, unknown> = { ...resto };
+  if (arquivado !== undefined) {
+    patch.arquivadoEm = arquivado ? new Date().toISOString() : null;
+    if (arquivado) patch.proximoFollowupEm = null;
+  }
   if (d.humano === false) patch.humanoMotivo = '';
   if (d.humano === true) patch.proximoFollowupEm = null;
   if (d.status === 'optout') {
@@ -79,7 +84,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (d.status && d.status !== lead.status) {
     addEvento({ tipo: 'lead_status', leadId: id, lojaSlug: novo.lojaSlug, meta: { de: lead.status, para: d.status, por: a.sessao.papel === 'admin' ? 'admin' : (a.sessao.loja ?? '') } });
   }
-  if (d.humano === false) marcarProximoFollowup(novo);
+  if (d.humano === false || arquivado === false) marcarProximoFollowup(getLead(id) ?? novo);
   return NextResponse.json({ ok: true, lead: novo });
 }
 

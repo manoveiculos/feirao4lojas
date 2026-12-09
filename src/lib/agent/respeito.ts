@@ -42,6 +42,7 @@ export function descartarVeiculo(leadId: string, codigo: string): boolean {
   desc.add(c);
   updateLead(leadId, {
     veiculosDescartados: [...desc].slice(-20),
+    ...(lead.veiculoEscolhido?.toUpperCase() === c ? { veiculoEscolhido: null } : {}),
     perfil: { ...lead.perfil, veiculosInteresse: lead.perfil.veiculosInteresse.filter((x) => x.toUpperCase() !== c) },
   });
   return true;

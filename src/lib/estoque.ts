@@ -151,7 +151,8 @@ export function loadEstoqueBruto(): EstoqueDatabase {
     lojas: LOJAS,
     veiculos: (parsed.veiculos || []).map((v) => ({
       ...v,
-      pronta_entrega: Boolean(v.pronta_entrega),
+      // Regra do feirão: todo carro anunciado no site é pronta-entrega.
+      pronta_entrega: true,
     })),
   };
 }

@@ -7,7 +7,7 @@ import { api, brl, hora, StatusBadge, STATUS_LABEL, TempBadge, tempoRelativo, us
 
 interface ItemLista {
   id: string; nome: string; telefone: string; status: string; score: number; temperatura: string;
-  lojaSlug: string | null; humano: boolean; naoLidas: number; qualificado: boolean; resumo: string;
+  lojaSlug: string | null; humano: boolean; arquivado: boolean; naoLidas: number; qualificado: boolean; resumo: string;
   canal: string; campanha: string; criadoEm: string;
   ultimaMensagem: { autor: string; texto: string; ts: string } | null;
 }
@@ -20,7 +20,7 @@ interface Perfil {
 }
 interface LeadDet {
   id: string; nome: string; telefone: string; status: string; score: number; temperatura: string; lojaSlug: string | null;
-  humano: boolean; humanoMotivo: string; agenteAtivo: boolean; notas: string; resumo: string; perfil: Perfil;
+  humano: boolean; humanoMotivo: string; agenteAtivo: boolean; arquivadoEm?: string | null; notas: string; resumo: string; perfil: Perfil;
   visita: { quando: string | null; confirmada: boolean }; origem: { canal: string; ref: string; utm_source: string; utm_campaign: string; ad_headline: string };
   qualificadoEm: string | null; followupsEnviados: number; criadoEm: string;
   lojaSugerida?: string | null; roteamentoMotivo?: string; lojaNotificadaEm: string | null;
@@ -54,7 +54,7 @@ export function Inbox({ admin, lojaFixa }: { admin: boolean; lojaFixa?: string }
   }
 
   const FILTROS: Array<[string, string]> = [
-    ['', 'Todos'], ['qualificados', 'Qualificados'], ['quentes', '🔥 Quentes'], ['humano', 'Atendimento humano'], ['naolidas', 'Não lidas'],
+    ['', 'Todos'], ['ia', '🤖 IA atendendo'], ['humano', '🙋 Precisa de humano'], ['qualificados', 'Qualificados'], ['quentes', '🔥 Quentes'], ['naolidas', 'Não lidas'], ['arquivados', '🗄 Arquivadas'],
   ];
 
   return (
@@ -96,7 +96,9 @@ export function Inbox({ admin, lojaFixa }: { admin: boolean; lojaFixa?: string }
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <TempBadge t={l.temperatura} score={l.score} />
                   <StatusBadge status={l.status} />
-                  {l.humano && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">humano</span>}
+                  {l.humano
+                    ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">humano</span>
+                    : <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-800">🤖 IA</span>}
                 </div>
               </button>
             </li>
@@ -155,6 +157,11 @@ function Conversa({ id, admin, onVoltar, onMudou }: { id: string; admin: boolean
             <div className="truncate font-extrabold text-slate-900">{lead.nome || `+${lead.telefone}`}</div>
             <div className="text-xs text-slate-500">+{lead.telefone}</div>
           </div>
+          <button type="button" onClick={() => patch({ arquivado: !lead.arquivadoEm })}
+            title={lead.arquivadoEm ? 'Voltar para a lista' : 'Tirar da lista: conversa que não interessa'}
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+            {lead.arquivadoEm ? '↩ Desarquivar' : '🗄 Arquivar'}
+          </button>
           <a href={`https://wa.me/${lead.telefone}`} target="_blank" rel="noopener noreferrer"
             className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700">Abrir no WhatsApp</a>
         </header>
