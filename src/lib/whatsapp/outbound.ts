@@ -150,7 +150,7 @@ export async function enviarAvisoInterno(telefone: string, texto: string): Promi
 
 export function marcarProximoFollowup(lead: Lead): void {
   const s = getSettings();
-  if (!s.followupsAtivos || lead.humano || lead.status === 'optout') {
+  if (!s.followupsAtivos || lead.humano || lead.arquivadoEm || lead.status === 'optout') {
     updateLead(lead.id, { proximoFollowupEm: null });
     return;
   }

@@ -36,6 +36,7 @@ function ok(cond: unknown, msg: string) {
 
 async function main() {
   const store = await import('../src/lib/db/store');
+  const { perfilVazio } = await import('../src/lib/db/types');
   const { executarTool } = await import('../src/lib/agent/engine');
   const { decidirLoja, lojasCompativeis } = await import('../src/lib/agent/roteador');
   const { leadsVisiveis } = await import('../src/lib/stats');
@@ -185,6 +186,38 @@ async function main() {
     fixarCodigos(novo, anterior);
     ok(novo.veiculos[1].codigo === b.codigo, 'carro que ficou mantém o código');
     ok(![a.codigo, b.codigo].includes(novo.veiculos[0].codigo), 'carro novo não herda código antigo');
+  }
+
+  logOriginal('99) Loja errada: carro só visto não decide a loja; arquivar não gera follow-up');
+  {
+    const nenem = estoque.find((v) => v.lojaSlug === 'nenem-autos')!;
+    const manos = estoque.find((v) => v.lojaSlug === 'manos-veiculos')!;
+    const v3 = estoque.find((v) => v.lojaSlug === 'v3-automoveis')!;
+    const perfil = (cods: string[]) => ({ ...perfilVazio(), veiculosInteresse: cods });
+    // viu carros de 2 lojas (o último é da Manos), sem escolher: não vai "pelo último"
+    const a = novoLead({ perfil: perfil([nenem.codigo, manos.codigo]) });
+    const da = decidirLoja(a);
+    ok(da.motivo === 'rodizio' && da.candidatas.length === 2, 'viu 2 lojas sem escolher → rodízio só entre elas');
+    // escolha explícita vence a ordem da lista
+    const b = novoLead({ veiculoEscolhido: v3.codigo, perfil: perfil([v3.codigo, manos.codigo]) });
+    ok(decidirLoja(b).loja === 'v3-automoveis', 'carro escolhido decide, mesmo com outro carro visto depois');
+    const c = novoLead({ perfil: perfil([manos.codigo]) });
+    ok(decidirLoja(c).loja === 'manos-veiculos', 'um só carro de interesse → loja dele');
+    const d = novoLead({ lojaSugerida: 'nenem-autos', perfil: perfil([nenem.codigo, manos.codigo]) });
+    ok(decidirLoja(d).loja === 'nenem-autos', 'loja do contato entre as vistas → fica nela');
+    // quer só vender: continua em triagem, sem loja e sem aviso de loja
+    const f = novoLead();
+    falar(f.id, 'quero vender meu Kicks');
+    const avisosAntes = enviados.length;
+    await executarTool('transferir_para_humano', { motivo: 'quer vender o Kicks', somente_venda: true }, ctx(f.id));
+    const lf = store.getLead(f.id)!;
+    ok(!lf.lojaSlug && !lf.roteadoEm && Boolean(lf.somenteVendaEm) && lf.humano, 'só vender → fica em triagem, sem loja');
+    ok(enviados.length === avisosAntes, 'só vender → nenhuma loja avisada');
+    const e = novoLead({ arquivadoEm: new Date().toISOString() });
+    falar(e.id, 'oi');
+    const { marcarProximoFollowup } = await import('../src/lib/whatsapp/outbound');
+    marcarProximoFollowup(store.getLead(e.id)!);
+    ok(store.getLead(e.id)!.proximoFollowupEm === null, 'conversa arquivada não agenda follow-up');
   }
 
   logOriginal(falhas ? `\n❌ ${falhas} verificação(ões) falharam` : '\n✅ Tudo certo');

@@ -12,15 +12,18 @@ export async function GET(req: NextRequest) {
 
   const sp = req.nextUrl.searchParams;
   const status = sp.get('status');
-  const filtro = sp.get('filtro'); // qualificados | humano | naolidas | quentes
+  const filtro = sp.get('filtro'); // qualificados | humano | ia | naolidas | quentes | arquivados
   const loja = sp.get('loja');
   const q = (sp.get('q') || '').toLowerCase().trim();
 
   let leads = leadsVisiveis(escopoDe(a.sessao));
   if (a.sessao.papel === 'admin' && loja) leads = leads.filter((l) => (loja === 'sem-loja' ? !l.lojaSlug : l.lojaSlug === loja));
   if (status) leads = leads.filter((l) => l.status === status);
+  // arquivadas só aparecem no filtro próprio; nos demais ficam fora da lista
+  leads = leads.filter((l) => (filtro === 'arquivados' ? Boolean(l.arquivadoEm) : !l.arquivadoEm));
   if (filtro === 'qualificados') leads = leads.filter((l) => l.qualificadoEm);
   if (filtro === 'humano') leads = leads.filter((l) => l.humano);
+  if (filtro === 'ia') leads = leads.filter((l) => !l.humano && l.agenteAtivo && l.status !== 'optout');
   if (filtro === 'naolidas') leads = leads.filter((l) => l.naoLidas > 0);
   if (filtro === 'quentes') leads = leads.filter((l) => l.temperatura === 'quente');
   if (q) leads = leads.filter((l) => l.nome.toLowerCase().includes(q) || l.telefone.includes(q.replace(/\D/g, '') || '§'));
@@ -43,6 +46,7 @@ export async function GET(req: NextRequest) {
           temperatura: l.temperatura,
           lojaSlug: l.lojaSlug,
           humano: l.humano,
+          arquivado: Boolean(l.arquivadoEm),
           naoLidas: l.naoLidas,
           qualificado: Boolean(l.qualificadoEm),
           resumo: l.resumo,

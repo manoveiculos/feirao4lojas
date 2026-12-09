@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { DATA_FILE_PATH, loadEstoque, saveEstoque } from '../src/lib/estoque';
+import { DATA_FILE_PATH, loadEstoqueBruto, saveEstoque } from '../src/lib/estoque';
 import { mergeAndNormalizeSync } from '../src/lib/normalize';
 import { syncAllStores } from '../src/lib/scraper';
 
@@ -7,7 +7,7 @@ async function main() {
   console.log('🚗 Iniciando sincronização automática das 4 lojas do ACELERA V3...');
   const start = Date.now();
 
-  const previousDb = fs.existsSync(DATA_FILE_PATH) ? loadEstoque() : null;
+  const previousDb = fs.existsSync(DATA_FILE_PATH) ? loadEstoqueBruto() : null;
   const freshDb = await syncAllStores();
   const { db, diff } = mergeAndNormalizeSync(previousDb, freshDb);
 

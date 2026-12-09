@@ -111,7 +111,7 @@ export async function reavaliarLead(
   if (atual.status === 'novo' && atual.totalMensagensLead > 0) patch.status = 'em_atendimento';
   const lead = updateLead(leadId, patch)!;
 
-  if (!lead.roteadoEm && lead.totalMensagensLead > 0 && estaQualificado(lead) && criteriosMinimos(lead, false).ok) {
+  if (!lead.roteadoEm && !lead.somenteVendaEm && lead.totalMensagensLead > 0 && estaQualificado(lead) && criteriosMinimos(lead, false).ok) {
     await rotearLead(leadId, { motivoAprovacao: `rede de segurança: score ${lead.score}`, simulado: opts.simulado });
   }
   return get(leadId);

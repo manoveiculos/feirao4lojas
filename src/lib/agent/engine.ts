@@ -178,6 +178,7 @@ const TOOLS = [
       properties: {
         motivo: { type: 'string', description: 'Motivo em uma frase' },
         codigo_veiculo: { type: 'string', description: 'Código do carro que o cliente quer AGORA, se houver (pegue em consultar_estoque). Garante que vá para a loja dona do carro.' },
+        somente_venda: { type: 'boolean', description: 'true quando o cliente quer apenas VENDER o carro dele (não comprar). Fica sem loja, em triagem; só o admin é avisado.' },
       },
       required: ['motivo'],
     },
@@ -196,9 +197,19 @@ const lead_ = (c: Ctx) => getLead(c.leadId)!;
 /** O carro citado por último vai para o fim da lista (é o que o roteador considera o atual). */
 const comInteresse = (lista: string[], codigos: string[]) => [...lista.filter((c) => !codigos.includes(c)), ...new Set(codigos)].slice(-5);
 
+/**
+ * Pedido explícito (simulação/visita/vendedor) sem codigo_veiculo: o carro em pauta é o último de interesse que ele não recusou.
+ * Evita mandar para a loja do carro ANTIGO quando o cliente já está falando de outro (caso Julia: Yaris da Neném → pediu simulação do Palio da V3).
+ */
+function codigoEmPauta(leadId: string): string | undefined {
+  const l = getLead(leadId)!;
+  const desc = new Set((l.veiculosDescartados ?? []).map((c) => c.toUpperCase()));
+  return [...l.perfil.veiculosInteresse].reverse().find((c) => !desc.has(c.toUpperCase()));
+}
+
 function registrarEscolha(leadId: string, codigo: string): void {
   const p = getLead(leadId)!.perfil;
-  updateLead(leadId, { perfil: { ...p, veiculosInteresse: comInteresse(p.veiculosInteresse, [codigo]) } });
+  updateLead(leadId, { veiculoEscolhido: codigo, perfil: { ...p, veiculosInteresse: comInteresse(p.veiculosInteresse, [codigo]) } });
 }
 
 function compacto(v: Veiculo) {
@@ -434,7 +445,8 @@ export async function executarTool(
       const a = aprovarSchema.parse(input);
       const lead = lead_(ctx);
       if (a.resumo) updateLead(lead.id, { resumo: a.resumo });
-      const codigo = a.codigo_veiculo ? achar(a.codigo_veiculo)?.codigo : undefined;
+      let codigo = a.codigo_veiculo ? achar(a.codigo_veiculo)?.codigo : undefined;
+      if (!codigo && lead.roteadoEm && mudariaDeLoja(lead, codigoEmPauta(lead.id))) codigo = codigoEmPauta(lead.id);
       if (codigo) registrarEscolha(lead.id, codigo);
       const atual = (await reavaliarLead(lead.id, getLead, { simulado: ctx.simulado }))!;
       if (atual.roteadoEm && atual.lojaSlug && !mudariaDeLoja(atual, codigo)) {
@@ -500,13 +512,18 @@ export async function executarTool(
     case 'transferir_para_humano': {
       const lead = lead_(ctx);
       const motivo = String(input.motivo ?? '');
-      const codigo = input.codigo_veiculo ? achar(String(input.codigo_veiculo))?.codigo : undefined;
+      let codigo = input.codigo_veiculo ? achar(String(input.codigo_veiculo))?.codigo : undefined;
+      if (!codigo && lead.roteadoEm && mudariaDeLoja(lead, codigoEmPauta(lead.id))) codigo = codigoEmPauta(lead.id);
       if (codigo) registrarEscolha(lead.id, codigo);
-      updateLead(lead.id, { humano: true, humanoMotivo: motivo, proximoFollowupEm: null });
+      const somenteVenda = input.somente_venda === true && !lead.roteadoEm;
+      updateLead(lead.id, { humano: true, humanoMotivo: motivo, proximoFollowupEm: null, ...(somenteVenda ? { somenteVendaEm: new Date().toISOString() } : {}) });
       if (!ctx.simulado) addEvento({ tipo: 'handoff_humano', leadId: lead.id, lojaSlug: lead.lojaSlug, meta: { motivo } });
 
       const atual = getLead(lead.id)!;
-      if (!atual.roteadoEm) {
+      if (somenteVenda) {
+        // quer só vender: nenhuma loja é escolhida nem avisada; o admin decide quem avalia
+        if (!atual.resumo) updateLead(lead.id, { resumo: `Quer apenas VENDER o carro: ${motivo}` });
+      } else if (!atual.roteadoEm) {
         // pedir atendente é pedido explícito; o roteador escolhe a loja e já avisa
         if (atual.totalMensagensLead > 0) {
           if (!atual.resumo) updateLead(lead.id, { resumo: `Pediu atendimento humano: ${motivo}` });

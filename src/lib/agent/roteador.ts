@@ -83,10 +83,24 @@ export function lojasCompativeis(lead: Lead): LojaSlug[] {
   return [...new Set(compat.map((v) => v.lojaSlug))];
 }
 
+/** Carros de interesse que o cliente ainda quer (nunca os que recusou). */
+function interessesAtivos(lead: Lead): string[] {
+  const desc = new Set((lead.veiculosDescartados ?? []).map((c) => c.toUpperCase()));
+  return lead.perfil.veiculosInteresse.filter((c) => !desc.has(c.toUpperCase()));
+}
+
 /** Decide a loja (não grava nada). */
 export function decidirLoja(lead: Lead, opts: { codigoPreferido?: string } = {}): DecisaoRoteamento {
-  // 1) Veículo específico: a loja dona do carro (o mais recente que o cliente escolheu)
-  const codigos = [opts.codigoPreferido, ...[...lead.perfil.veiculosInteresse].reverse()].filter(Boolean) as string[];
+  // 1) Carro ESCOLHIDO de fato (passado agora pelo agente, ou escolha registrada): a loja dona dele.
+  //    Carro só visto/oferecido (fotos, alerta da lista de espera) NÃO decide a loja.
+  const ativos = interessesAtivos(lead);
+  const escolhido = lead.veiculoEscolhido && !(lead.veiculosDescartados ?? []).some((c) => c.toUpperCase() === lead.veiculoEscolhido!.toUpperCase()) ? lead.veiculoEscolhido : undefined;
+  const codigos = [opts.codigoPreferido, escolhido].filter(Boolean) as string[];
+  // sem escolha explícita: só vale se TODOS os carros de interesse forem da mesma loja
+  if (!codigos.length) {
+    const lojasDosCarros = [...new Set(ativos.map(lojaPorCodigo).filter(Boolean))] as LojaSlug[];
+    if (lojasDosCarros.length === 1) codigos.push(ativos[ativos.length - 1]);
+  }
   for (const codigo of codigos) {
     const loja = lojaPorCodigo(codigo);
     if (!loja) continue;
@@ -97,6 +111,19 @@ export function decidirLoja(lead: Lead, opts: { codigoPreferido?: string } = {})
       veiculo: v,
       candidatas: [loja],
       explicacao: `Interesse no veículo ${codigo}${v ? ` (${v.titulo})` : ''}, da ${LOJAS_BY_SLUG[loja].nome}.`,
+    };
+  }
+
+  // 1a) Viu carros de lojas diferentes e não escolheu nenhum: respeita a loja do contato; senão sorteia só entre essas lojas
+  const lojasVistas = [...new Set(ativos.map(lojaPorCodigo).filter(Boolean))] as LojaSlug[];
+  if (lojasVistas.length > 1 && !(lead.lojaSugerida && lojasVistas.includes(lead.lojaSugerida))) {
+    const loja = rodizio(lojasVistas);
+    return {
+      loja,
+      motivo: 'rodizio',
+      veiculo: null,
+      candidatas: lojasVistas,
+      explicacao: `Viu carros de ${lojasVistas.length} lojas sem escolher um; rodízio só entre elas.`,
     };
   }
 

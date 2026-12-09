@@ -108,6 +108,12 @@ export interface Lead {
   /** Controle de cadência: quando saiu o último follow-up e quantos já saíram no total. */
   ultimoFollowupEm?: string | null;
   followupsTotal?: number;
+  /** Conversa arquivada no painel (não interessa): fora da lista padrão, sem follow-up. Volta sozinha se o cliente escrever. */
+  arquivadoEm?: string | null;
+  /** Cliente quer só VENDER o carro dele: fica em triagem (sem loja) para o admin decidir. Nunca roteado automaticamente. */
+  somenteVendaEm?: string | null;
+  /** Carro que o cliente ESCOLHEU de fato (pediu visita/simulação/vendedor ou veio do link do carro). Só ele decide a loja. */
+  veiculoEscolhido?: string | null;
 }
 
 export type MensagemAutor = 'lead' | 'agente' | 'humano' | 'sistema';
@@ -179,7 +185,28 @@ export interface ConfigCustos {
   fixos: Array<{ nome: string; valorMensalBrl: number }>;
 }
 
+/**
+ * Correção manual de um carro do estoque (painel admin). Fica nas configurações, e não no
+ * data/estoque.json, para sobreviver às sincronizações com os sites das lojas e aos deploys.
+ */
+export interface AjusteVeiculo {
+  excluido?: boolean;
+  titulo?: string;
+  preco?: number | null;
+  km?: number | null;
+  anoTexto?: string;
+  cambio?: string;
+  combustivel?: string;
+  cor?: string;
+  categoria?: string;
+  descricao?: string;
+  fotoCapa?: string;
+  fotosOcultas?: string[];
+}
+
 export interface Settings {
+  /** Por urlOriginal (o id se repete em anúncios de título longo). */
+  estoqueAjustes?: Record<string, AjusteVeiculo>;
   custos?: ConfigCustos;
   agenteLigado: boolean;
   /** Mensagem proativa para quem deixa o WhatsApp no site */

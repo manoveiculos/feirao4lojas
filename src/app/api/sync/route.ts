@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { jsonError, jsonOk, optionsResponse } from '@/lib/api-helpers';
-import { loadEstoque, saveEstoque } from '@/lib/estoque';
+import { loadEstoque, loadEstoqueBruto, saveEstoque } from '@/lib/estoque';
 import { mergeAndNormalizeSync } from '@/lib/normalize';
 import { syncAllStores } from '@/lib/scraper';
 
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   }
 
   const start = Date.now();
-  const previousDb = loadEstoque();
+  const previousDb = loadEstoqueBruto();
   const freshDb = await syncAllStores();
   const { db, diff } = mergeAndNormalizeSync(
     previousDb.veiculos.length > 0 ? previousDb : null,
