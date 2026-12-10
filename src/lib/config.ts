@@ -48,6 +48,15 @@ function resolverSiteUrl(): string {
   return bruta;
 }
 
+/** Imagem usada em todo carro sem foto (ou com foto que não carrega). */
+export const FOTO_EM_BREVE = '/foto-em-breve.svg';
+
+/** onError de <img>: foto quebrada no site da loja vira "Novidade chegando — fotos em breve". */
+export function usarFotoEmBreve(e: { currentTarget: HTMLImageElement }) {
+  const img = e.currentTarget;
+  if (!img.src.endsWith(FOTO_EM_BREVE)) img.src = FOTO_EM_BREVE;
+}
+
 export const FEIRAO_CONFIG = {
   nome: 'ACELERA V3',
   cidade: 'Rio do Sul/SC',

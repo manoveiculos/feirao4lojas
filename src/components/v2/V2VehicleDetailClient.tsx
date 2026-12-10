@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 import { useLeadCapture } from '@/components/lead/LeadCaptureProvider';
 import { WhatsappIcon } from '@/components/WhatsappIcon';
 import { CAMPAIGN_COPY } from '@/lib/campaign';
-import { FEIRAO_CONFIG, getSiglaFromCodigo } from '@/lib/config';
+import { FEIRAO_CONFIG, FOTO_EM_BREVE, getSiglaFromCodigo, usarFotoEmBreve } from '@/lib/config';
 import { formatKmDisplay } from '@/lib/filters';
 import { trackViewContent } from '@/lib/tracking';
 import type { Veiculo } from '@/lib/types';
@@ -351,6 +351,7 @@ export function V2VehicleDetailClient({
                   <div className="group relative aspect-[16/10] w-full overflow-hidden border border-[#090b0e]/10 bg-[#f4f6f8]">
                     <img
                       src={photos[activeSlide]}
+                      onError={usarFotoEmBreve}
                       alt={`${vehicle.titulo} — foto ${activeSlide + 1}`}
                       onClick={() => setLightboxIdx(activeSlide)}
                       className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-[1.015]"
@@ -402,6 +403,7 @@ export function V2VehicleDetailClient({
                         >
                           <img
                             src={src}
+                            onError={usarFotoEmBreve}
                             alt={`Miniatura ${idx + 1}`}
                             loading="lazy"
                             className="h-full w-full object-cover"
@@ -412,9 +414,11 @@ export function V2VehicleDetailClient({
                   )}
                 </>
               ) : (
-                <div className="flex aspect-[16/10] w-full items-center justify-center bg-[#f4f6f8] text-sm text-[#5b6472]">
-                  Fotos em atualização
-                </div>
+                <img
+                  src={FOTO_EM_BREVE}
+                  alt={`${vehicle.titulo} — novidade chegando, fotos em breve`}
+                  className="aspect-[16/10] w-full object-cover"
+                />
               )}
             </div>
           </div>
@@ -521,6 +525,7 @@ export function V2VehicleDetailClient({
                   >
                     <img
                       src={photos[activeSlide]}
+                      onError={usarFotoEmBreve}
                       alt={`${vehicle.titulo} — foto ${activeSlide + 1}`}
                       className="h-full w-full object-cover"
                     />
@@ -534,6 +539,7 @@ export function V2VehicleDetailClient({
                     >
                       <img
                         src={photos[(activeSlide + 1) % photos.length]}
+                        onError={usarFotoEmBreve}
                         alt="Próxima foto"
                         className="h-full w-full object-cover"
                       />
@@ -850,6 +856,7 @@ export function V2VehicleDetailClient({
           >
             <img
               src={photos[lightboxIdx]}
+              onError={usarFotoEmBreve}
               alt={`${vehicle.titulo} — foto ${lightboxIdx + 1}`}
               className="max-h-[82vh] w-auto max-w-full object-contain"
             />

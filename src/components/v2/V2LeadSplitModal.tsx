@@ -10,6 +10,8 @@ import {
   buildVehicleWhatsappMessage,
   FEIRAO_CONFIG,
   getSiglaFromCodigo,
+  FOTO_EM_BREVE,
+  usarFotoEmBreve,
 } from '@/lib/config';
 import {
   lerContatoSalvo,
@@ -108,7 +110,7 @@ export function V2LeadSplitModal({
     setEnviado(true);
   }
 
-  const heroImg = vehicle?.fotoCapa || FEIRAO_CONFIG.campaignImage;
+  const heroImg = vehicle ? vehicle.fotoCapa || FOTO_EM_BREVE : FEIRAO_CONFIG.campaignImage;
 
   return (
     <div
@@ -135,6 +137,7 @@ export function V2LeadSplitModal({
         <div className="relative hidden overflow-hidden bg-[#051f29] md:col-span-5 md:block">
           <img
             src={heroImg}
+            onError={usarFotoEmBreve}
             alt={vehicle ? vehicle.titulo : 'Feirão Acelera V3'}
             className="h-full w-full object-cover"
           />
@@ -202,13 +205,12 @@ export function V2LeadSplitModal({
 
               {vehicle && (
                 <div className="flex items-center gap-3 border border-white/10 bg-white/5 p-3 md:hidden">
-                  {vehicle.fotoCapa && (
-                    <img
-                      src={vehicle.fotoCapa}
-                      alt={vehicle.titulo}
-                      className="h-12 w-16 shrink-0 object-cover"
-                    />
-                  )}
+                  <img
+                    src={vehicle.fotoCapa || FOTO_EM_BREVE}
+                    alt={vehicle.titulo}
+                    onError={usarFotoEmBreve}
+                    className="h-12 w-16 shrink-0 object-cover"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-xs font-bold uppercase text-white">
                       {vehicle.marca} {vehicle.modelo}

@@ -37,6 +37,7 @@ import {
   buildVehicleWhatsappMessage,
   FEIRAO_CONFIG,
   getSiglaFromCodigo,
+  FOTO_EM_BREVE,
 } from '@/lib/config';
 import { filterVeiculos, formatKmDisplay } from '@/lib/filters';
 import { registrarAcao } from '@/lib/acessos/cliente';
@@ -1557,6 +1558,7 @@ function VehicleCard({
   onWhatsappClick: () => void;
 }) {
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [fotoFalhou, setFotoFalhou] = useState(false);
   const showOfferBadge = campaignMode !== 'encerrado' && Boolean(veiculo.pronta_entrega);
   const kmLabel = formatKmDisplay(veiculo.km, veiculo.kmFormatado);
   const tags = [veiculo.anoTexto, kmLabel, veiculo.cambio].filter(Boolean);
@@ -1570,29 +1572,25 @@ function VehicleCard({
         aria-label={`Ver fotos de ${veiculo.titulo}`}
         className="relative block aspect-[4/3] w-full overflow-hidden bg-slate-200 cursor-pointer"
       >
-        {veiculo.fotoCapa ? (
-          <>
-            {!imgLoaded && (
-              <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-slate-200" />
-            )}
-            <Image
-              src={veiculo.fotoCapa}
-              alt={`${veiculo.titulo} ${veiculo.anoTexto} — ${veiculo.lojaNome}`}
-              fill
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
-              priority={priority}
-              onLoad={() => setImgLoaded(true)}
-              className={`object-cover transition duration-500 group-hover:scale-[1.03] ${
-                imgLoaded ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          </>
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1.5 bg-slate-900 text-slate-400">
-            <Car className="h-10 w-10 opacity-40" />
-            <span className="text-xs font-medium">Fotos sob consulta</span>
-          </div>
+        {!imgLoaded && (
+          <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-slate-200" />
         )}
+        <Image
+          src={fotoFalhou || !veiculo.fotoCapa ? FOTO_EM_BREVE : veiculo.fotoCapa}
+          alt={
+            fotoFalhou || !veiculo.fotoCapa
+              ? `${veiculo.titulo} — novidade chegando, fotos em breve`
+              : `${veiculo.titulo} ${veiculo.anoTexto} — ${veiculo.lojaNome}`
+          }
+          fill
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
+          priority={priority}
+          onLoad={() => setImgLoaded(true)}
+          onError={() => setFotoFalhou(true)}
+          className={`object-cover transition duration-500 group-hover:scale-[1.03] ${
+            imgLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
         {showOfferBadge && (
           <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-lg bg-orange-500 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-sm">
             <Zap className="h-3 w-3" />
