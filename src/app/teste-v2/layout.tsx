@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
-import { Barlow_Condensed, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import { LeadCaptureProvider } from '@/components/lead/LeadCaptureProvider';
 import './v2.css';
 
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
+const barlowCondensed = localFont({
+  src: [
+    { path: '../fonts/barlow-condensed-500.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/barlow-condensed-600.woff2', weight: '600', style: 'normal' },
+    { path: '../fonts/barlow-condensed-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-v2-barlow',
   adjustFontFallback: false,
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const jetbrainsMono = localFont({
+  src: '../fonts/jetbrains-mono.woff2',
+  weight: '400 600',
   variable: '--font-v2-mono',
   adjustFontFallback: false,
 });
