@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "atualizadoEm": "2026-12-08T21:42:04.960Z",
-    "totalVeiculos": 90,
+    "atualizadoEm": "2026-12-10T00:32:02.986Z",
+    "totalVeiculos": 92,
     "porLoja": {
       "nenem-autos": 17,
       "rosa-automoveis": 9,
-      "v3-automoveis": 25,
+      "v3-automoveis": 27,
       "manos-veiculos": 39
     },
     "erros": [],
     "ultimoCodigo": {
       "NA": 17,
-      "V3": 29,
-      "MV": 54,
-      "RA": 9
+      "V3": 31,
+      "MV": 55,
+      "RA": 10
     }
   },
   "lojas": [
@@ -142,8 +142,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a2337c-01b4-7463-a3e6-778ea4570e74/13fa1862-f473-4dd4-b454-acd2931009ca/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/byd-dolphin-mini-gs-eletrico-2027-rio-do-sul-01a2337c-01b4-7463-a3e6-778ea4570e74",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-02T07:30:41.103Z"
     },
     {
@@ -228,8 +228,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1cc76-bcf9-7896-ad2a-afac8d76c71b/cfbe65ff-a894-4982-92d5-1550b93eeea0/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/byd-dolphin-ev-gs-eletrico-2027-rio-do-sul-01a1cc76-bcf9-7896-ad2a-afac8d76c71b",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -312,8 +312,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/eade8725-d8b4-465d-98e4-cb8d8ae325dd/5a3b1c83347440228e138a33112c85ea_1796648741317.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/renault-duster-dynamique-4x4-2-0-hi-flex-16v-mec-branca-2014-2015/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-07T23:31:48.059Z"
     },
     {
@@ -394,8 +394,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019f7285-d000-7de8-8ae5-2581eeb2679f/016f5e66-e800-7ffb-8ad5-eb393249a6bc/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/hyundai-hb20-sedan-comfort-1-0-turbo-automatico-2025-rio-do-sul-176652",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -476,8 +476,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019fca11-ec00-7a8d-bbb1-c662b6093207/016f5e66-e800-7def-b34e-760d66903b59/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/volkswagen-t-cross-extreme-1-4-tsi-automatica-2026-rio-do-sul-177295",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -567,8 +567,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1e972-a14f-7526-a5a9-fd7f2e776c4b/1ace59d7-6ea3-4df7-81c2-cdb29f769810/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/gac-aion-y-premium-eletrico-2026-rio-do-sul-01a1e972-a14f-7526-a5a9-fd7f2e776c4b",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -625,8 +625,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/03a4517c-5467-45a5-a68c-62ebebe7bd01/82a9cfe6edb6481b8d7d4e78412e5798_1796648066081.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/fiat-mobi-trekking-1-0-flex-5p-branca-2025-2026/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-07T23:31:48.059Z"
     },
     {
@@ -699,8 +699,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1dc00-c07b-7aaf-bfbc-731ae3f5b71c/77cad2dd-6613-44d4-9135-545a7ea71fb2/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/fiat-strada-freedom-1-3-flex-8v-cs-plus-2025-rio-do-sul-01a1dc00-c07b-7aaf-bfbc-731ae3f5b71c",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -777,8 +777,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a0f9e9-2000-7dd2-95c2-f20187004e77/016f5e66-e800-78de-9862-c81242c44c8b/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/honda-city-hatch-exl-1-5-automatico-2025-rio-do-sul-179181",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -858,8 +858,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1f07d-55e8-79b2-932f-8ac230890f50/d7911564-bd4e-4aa0-ab7d-88759a58116e/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-virtus-highline-200-tsi-1-0-flex-12v-aut-2026-rio-do-sul-01a1f07d-55e8-79b2-932f-8ac230890f50",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -939,8 +939,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/c8caff93-fd32-4884-bed6-819187aa1eaf/b0c79bf1babe46b7a9bce957ca260213_1796412789780.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/honda-civic-sedan-lxr-2-0-flexone-16v-aut-4p-branca-2013-2014/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-05T02:12:59.446Z"
     },
     {
@@ -998,11 +998,43 @@
         "Vidros Elétricos",
         "Volante Escamoteável"
       ],
-      "fotoCapa": "",
-      "fotos": [],
+      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/e7482a5e-0002-4604-92a2-86546b6cca9e/800.webp",
+      "fotos": [
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/e7482a5e-0002-4604-92a2-86546b6cca9e/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/d591f2a1-d359-4a1f-a174-1bf931d45821/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/981b534f-d66e-4349-9646-2efa56f99fcd/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/5a512b76-75e0-4b2a-8f0e-31bb0f1fb1c4/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/e402b58e-b1f1-45b9-8b34-e503c706e0a4/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/2c99628b-2862-40d0-8e06-c92521c5d4a9/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/44718518-3540-46cd-adaa-007d936f0fb1/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/d6bfb203-de67-4981-8291-e8194a8e4567/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/583c68da-9ec0-4838-a989-f29fe8ff91da/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/d174514f-a9aa-4c27-8c9d-6c2db2bc7858/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/227d1abe-9b34-4ac3-8fa2-624f1df5031e/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/9df9d8d6-971d-44aa-b564-02e010cf79ac/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/16b20851-bd93-4977-ad65-2a980a558f2a/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/9aebf7da-156c-4068-81e2-d3efaa57ed1d/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/2e95cb67-ad2d-41bf-905a-fef1be06a2fa/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/19b8179b-ccb3-48e5-82e9-118dd314e367/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/7509f79c-0911-4421-b757-93096fdad81f/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/94cb62b8-8867-42ba-ab84-3df28602dd51/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/18df3f20-9e67-4991-8d6a-1d6019a21175/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/959a21c9-4101-4a77-b0f2-a3ecdb8275b5/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/c2f4965a-6355-44eb-9e03-556742696f05/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/49b2cd9d-77d4-4f07-b0c2-8524992b4f01/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/36e07110-09fb-4072-8619-915c32acf193/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/fd3da6e9-4c6f-4c21-acbc-e436430f337e/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/21dc5adb-8e97-4889-97c2-cb7c0c1e7082/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/660c59e6-efd7-415f-84aa-0c5c162a665e/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/36421f48-21cb-4c60-a141-119af979867c/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/319a21cd-a89d-47f6-9810-3c5db7174b1b/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/b895839a-a75b-454a-b9db-35aef8cf192f/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/3ef4ab3c-604b-45e7-9229-1e302483d3e0/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a2389b-75e1-7f39-9d75-a54a78ec4b5e/decbd1c8-04da-4e78-8728-ff9e36eab0bc/800.webp"
+      ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/jeep-compass-lon-nig-eagle-1-3-4x2-flex-aut-2025-rio-do-sul-01a2389b-75e1-7f39-9d75-a54a78ec4b5e",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-03T12:14:35.765Z"
     },
     {
@@ -1056,8 +1088,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a16558-3220-76d6-885a-b2433aeca1a0/46c381fd-9589-4e92-bfa1-81d93bffa186/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/volkswagen-saveiro-robust-1-6-total-flex-16v-2025-rio-do-sul-01a16558-3220-76d6-885a-b2433aeca1a0",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1132,8 +1164,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a21e57-bae1-7b09-9e40-3f9fe9d5ae00/1cbf4ca7-1ff6-49a1-8482-753e01a81ed3/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/geely-ex2-max-2026-rio-do-sul-01a21e57-bae1-7b09-9e40-3f9fe9d5ae00",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1216,8 +1248,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/c4473a96-281e-416b-8558-a7c4801735b7/f9f48f1486304b338e1635c1919bc412_1796410072011.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-gol-track-1-0-mi-total-flex-8v-4p-vermelha-2013-2014/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-05T02:12:59.446Z"
     },
     {
@@ -1232,8 +1264,8 @@
       "anoFabricacao": 2023,
       "anoModelo": 2023,
       "anoTexto": "2023",
-      "preco": 132900,
-      "precoFormatado": "R$ 132.900",
+      "preco": 127900,
+      "precoFormatado": "R$ 127.900",
       "km": 52600,
       "kmFormatado": "52.600 km",
       "cambio": "Automático",
@@ -1300,8 +1332,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a0c143-2c00-743c-9582-4b16174dcf9a/016f5e66-e800-7465-8a2c-6a48a7ddce05/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/toyota-corolla-xei-2-0-flex-16v-aut-2023-rio-do-sul-178894",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1361,8 +1393,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1d444-3327-7861-80fa-ab84c13dac05/88af86c7-eb6a-44bd-a7c0-9e2fded761b4/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/fiat-strada-freedom-1-3-flex-8v-cs-plus-2025-rio-do-sul-01a1d444-3327-7861-80fa-ab84c13dac05",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1424,8 +1456,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019c25f2-e000-709d-bf08-1c52e91a2c10/016f5e66-e800-7ae7-b6da-afe8a307fbe4/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/fiat-strada-freedom-1-3-c-s-2025-rio-do-sul-172498",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1466,8 +1498,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/749660bf-74ab-4151-ac9f-16b83546be8e/0900172b1e264cb59e6ef202aa3c7577_1796156829370.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/geely-ex2-max-cinza-2026-2026-2/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-02T07:30:41.103Z"
     },
     {
@@ -1553,8 +1585,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019f442c-9400-76cb-b1d9-a0e7e2c86544/016f5e66-e800-75d4-9c46-aee6563724b7/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/fiat-strada-cd-1-3-volcano-2022-rio-do-sul-176469",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1635,8 +1667,8 @@
         "https://fotos.altovaleveiculos.com.br/v/0199b6d1-6400-7f95-87ad-caf80a1e599d/016f5e66-e800-7561-8edf-a0f0583c66f8/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/toyota-hilux-srx-2-8-4x4-automatica-2024-rio-do-sul-168950",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1695,8 +1727,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019e6194-c400-7113-b9f1-76990180ecdf/016f5e66-e800-74c9-a3b5-066d854e2f77/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-polo-track-1-0-2025-rio-do-sul-175336",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1776,8 +1808,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/ca423381-f82e-4735-a4e6-0d833c379416/db26eb1ab6834bf1b88ecf02fd770884_1795867696367.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/geely-ex2-max-cinza-2026-2026/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-11-28T17:54:51.867Z"
     },
     {
@@ -1861,8 +1893,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a13c8b-f779-7068-a4b5-eece04ab8247/2ee2abda-08a5-4ce4-8140-c109b7f2cc9d/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/volkswagen-t-cross-comfor-200-tsi-1-0-flex-5p-aut-2021-rio-do-sul-01a13c8b-f779-7068-a4b5-eece04ab8247",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -1939,8 +1971,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1d44b-c4c8-75a1-b638-a7dc3d9e4bde/bb1131a3-093a-44a6-9ac6-7edd80f1910d/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/gwm-haval-h6-gt-1-5-turbo-hibrido-phev-awd-2024-rio-do-sul-01a1d44b-c4c8-75a1-b638-a7dc3d9e4bde",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -2014,8 +2046,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a18884-d812-7a88-a67f-33e640e9f780/c276e87b-7e28-4afb-ab5b-2e7d4300f79a/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/hyundai-hb20-sedan-1-0-turbo-confort-automatico-2025-rio-do-sul-01a18884-d812-7a88-a67f-33e640e9f780",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -2097,88 +2129,92 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/78cfcda8-1dae-4c3e-9bea-9cc350a1b8c6/5df5df0bfd8847bbac101ae7b834aa28_1795866924213.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/nissan-kicks-advance-1-6-16v-flex-aut-branca-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-11-28T17:54:51.867Z"
     },
     {
-      "id": "rosa-automoveis-3-7b14-9bf3-ddc6e8d62b8d",
-      "codigo": "RA-006",
+      "id": "rosa-automoveis-4-7f98-9315-29172a6d5745",
+      "codigo": "RA-007",
       "lojaSlug": "rosa-automoveis",
       "lojaNome": "Rosa Automóveis",
-      "titulo": "Jeep Renegade 1.8 4x2 Flex 16V Automático",
-      "marca": "Jeep",
-      "modelo": "Renegade",
-      "versao": "1.8 4x2 Flex 16V Automático",
-      "anoFabricacao": 2020,
-      "anoModelo": 2020,
-      "anoTexto": "2020",
-      "preco": 75900,
-      "precoFormatado": "R$ 75.900",
-      "km": 65000,
-      "kmFormatado": "65.000 km",
+      "titulo": "Toyota Corolla XEi 2.0 Flex 16V Automático",
+      "marca": "Toyota",
+      "modelo": "Corolla",
+      "versao": "XEi 2.0 Flex 16V Automático",
+      "anoFabricacao": 2018,
+      "anoModelo": 2018,
+      "anoTexto": "2018",
+      "preco": 99900,
+      "precoFormatado": "R$ 99.900",
+      "km": 97000,
+      "kmFormatado": "97.000 km",
       "cambio": "Automático",
       "combustivel": "Flex",
       "cor": "Prata",
       "portas": 4,
-      "categoria": "SUV",
-      "finalPlaca": "6",
+      "categoria": "Sedan",
+      "finalPlaca": "7",
       "cidade": "Rio do Sul",
       "descricao": "",
       "opcionais": [
-        "Ar Condicionado",
+        "Air Bag",
+        "Ar Condicionado Digital",
+        "Ar Quente",
+        "Bancos em Couro",
+        "Botão Start/Stop",
         "Câmbio Automático",
+        "Câmbio Borboleta",
         "Câmera de Ré",
+        "CD Player",
+        "Computador de Bordo",
+        "Controle de Som no Volante",
+        "Controle de Tração",
         "Desembaçador Traseiro",
-        "Direção Elétrica",
+        "Direção Hidráulica",
         "Espelhos Elétricos",
         "Farol de Neblina",
+        "Freio a Disco",
         "Freio ABS",
-        "Limpador Traseiro",
         "Piloto Automático",
         "Rodas de Liga Leve",
-        "Sensor de Estacionamento",
         "Travas Elétricas",
         "Vidros Elétricos",
         "Volante Escamoteável"
       ],
-      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/eecd95cd-6314-4006-998b-0d43dbdebfc0/800.webp",
+      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/101de730-174b-47e9-b33d-efe516d1db39/800.webp",
       "fotos": [
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/eecd95cd-6314-4006-998b-0d43dbdebfc0/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/49a2fb45-bfb9-4c43-b16c-40aaf9d225e2/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/b6a6d5f0-0c7a-4729-9b98-78797986ab36/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/266bd0e4-4779-4e67-8b59-e4011e501fda/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/c4f03843-0514-490d-b38c-2f4ff0e1ff1a/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/c15bdcdb-41fc-4022-a1d1-efc625862878/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/5b0302ca-9615-4b8d-bfef-1c88690b9e5e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/f8710010-fba9-4380-b668-806dfa7c1e82/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/44a8215b-1ff3-4858-b135-dbb9287259f9/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/60b0b5e1-81f5-4992-928c-d273b101ccbb/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/f89d63dc-7529-49cc-8873-f4ced8302838/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/4b0e7f4f-43d5-4653-916b-ed650eaf2c2e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/13e6066d-7d7d-41de-8ff6-67283175542e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/7dbd442f-80bf-4859-b802-075e32e8c310/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/7355a6f5-e97f-46d9-8fd2-157e59ad1f1e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/5bbe5307-e06b-4a7a-8a54-5c54a3f14eea/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/088333cd-f80b-4362-857f-80614340d2de/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/b9d65931-950c-468d-8992-619ea09f36ed/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/37690152-f080-4351-93e0-daba47fecdb4/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/09e79738-f08c-4504-865c-238d0ce5a5d1/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/115fb1d8-0aea-4972-9a0d-1ab1c6525ebe/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/ade655b7-e112-48dd-b75b-8406e713e0a3/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/5b48aa38-a862-4b12-a5bc-2570d82ce97a/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/60592e31-8997-4efa-983f-7084fb158fb0/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/fe31cf13-5090-4e24-b286-b63953a88dd2/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/5e8a13c8-045a-4833-8fed-f23dd094b43e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/741354da-8236-4d4e-bc9f-029cb0e4162f/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/54be3b7f-7b93-4c64-92c0-c9e67c61ee22/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/027a294f-0aa3-4c57-b62b-6ceb27b44b2b/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22c85-8773-7b14-9bf3-ddc6e8d62b8d/4a4e9b94-f845-46e5-963c-34ac1b96562d/800.webp"
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/101de730-174b-47e9-b33d-efe516d1db39/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/5786fa3c-fb8e-41f5-aac3-f50197a95b34/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/301cdd45-ead9-4f0b-9d86-69f4c053aafe/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/2a92d41c-6bf5-42c0-8f2b-5d10599c6c70/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/b7c70f9e-e7fd-4a49-a328-2b64489a75b1/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/56f3dc91-b710-4d13-94e7-6d644b117d45/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/3119dc6e-de8e-4c0b-90a7-1eff5589c899/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/4ce9c776-fbf0-457d-960e-a35f920fa728/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/626182d3-f24b-49e4-a856-f9bb3e184341/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/5627e841-a2fa-4392-8bdc-3b5bb8ab8ae8/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/ae3f798f-e962-4cf7-9a59-1fbac6907809/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/d947a24e-d1d9-4e08-8ea8-8836e6823e5b/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/c3bae5ff-fc9f-46bc-b5ae-a75df564924e/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/7c8e9970-7534-4c82-8ebd-81c97294e2b7/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/97456176-599a-417d-93a9-8cf32d5a341a/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/5b71ef86-083c-46c6-b5fa-acec8b29b9c4/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/ea62136c-3f85-40be-843f-e02785acfbd8/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/fe3cc96e-c7af-44ab-832f-c062c490f34b/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/236ce4df-ce39-4e69-88b9-6dcece34407d/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/98692af9-6477-4007-b73d-b4fe14956ca9/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/172e5f13-acd0-436d-8bac-d0de4a827324/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/43c1d535-be73-42c1-affb-0759844cfc55/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/d7f171ca-e070-409f-8f9c-55758f396258/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/f90f3e6b-c06b-4c28-96b0-198320ba4f31/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/85a6b9ac-7607-4390-a26a-0fcea15ab918/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/d41658a7-2bf6-4e66-8e9a-ab7f41a22434/800.webp"
       ],
-      "urlOriginal": "https://altovaleveiculos.com.br/carros/jeep-renegade-1-8-4x2-flex-16v-aut-2020-rio-do-sul-01a22c85-8773-7b14-9bf3-ddc6e8d62b8d",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
-      "entradaEm": "2026-11-30T23:04:23.147Z"
+      "urlOriginal": "https://altovaleveiculos.com.br/carros/toyota-corolla-xei-2-0-flex-16v-aut-2018-rio-do-sul-01a13c80-3084-7f98-9315-29172a6d5745",
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
+      "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
       "id": "nenem-autos-e-7b70-8fd4-9046cc7db595",
@@ -2254,8 +2290,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a23369-bc3e-7b70-8fd4-9046cc7db595/faab5d1a-0644-4d26-9668-67971fa6bc2c/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/volkswagen-nivus-highline-1-0-200-tsi-flex-aut-2024-rio-do-sul-01a23369-bc3e-7b70-8fd4-9046cc7db595",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-02T07:30:41.103Z"
     },
     {
@@ -2341,8 +2377,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a19263-b1f2-7851-a933-7ccf62383a2e/01e2a00d-d939-424a-a1d2-42717a1f4f96/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/gwm-haval-h6-haval-h6-1-5-phev-34-awd-e-traction-2025-rio-do-sul-01a19263-b1f2-7851-a933-7ccf62383a2e",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -2424,92 +2460,73 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/2951ca1f-d9b5-407e-81e1-a983c7622900/126c1bd437794b8db6c65ea117be7169_1795791877657.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-virtus-highline-200-tsi-1-0-flex-12v-aut-preta-2025-2026/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
-      "id": "rosa-automoveis-4-7f98-9315-29172a6d5745",
-      "codigo": "RA-007",
+      "id": "rosa-automoveis-8-7c6c-9426-5cd75b8cf9ef",
+      "codigo": "RA-008",
       "lojaSlug": "rosa-automoveis",
       "lojaNome": "Rosa Automóveis",
-      "titulo": "Toyota Corolla XEi 2.0 Flex 16V Automático",
-      "marca": "Toyota",
-      "modelo": "Corolla",
-      "versao": "XEi 2.0 Flex 16V Automático",
-      "anoFabricacao": 2018,
-      "anoModelo": 2018,
-      "anoTexto": "2018",
-      "preco": 99900,
-      "precoFormatado": "R$ 99.900",
-      "km": 97000,
-      "kmFormatado": "97.000 km",
-      "cambio": "Automático",
+      "titulo": "Chevrolet Onix Hatch LT 1.4 8V FlexPower 5p Mec.",
+      "marca": "Chevrolet",
+      "modelo": "Onix",
+      "versao": "Hatch LT 1.4 8V FlexPower 5p Mec.",
+      "anoFabricacao": 2013,
+      "anoModelo": 2013,
+      "anoTexto": "2013",
+      "preco": 49900,
+      "precoFormatado": "R$ 49.900",
+      "km": 115000,
+      "kmFormatado": "115.000 km",
+      "cambio": "Manual",
       "combustivel": "Flex",
-      "cor": "Prata",
-      "portas": 4,
-      "categoria": "Sedan",
-      "finalPlaca": "7",
+      "cor": "Branca",
+      "portas": 5,
+      "categoria": "Hatch",
+      "finalPlaca": "1",
       "cidade": "Rio do Sul",
       "descricao": "",
       "opcionais": [
         "Air Bag",
-        "Ar Condicionado Digital",
+        "Ar Condicionado",
         "Ar Quente",
-        "Bancos em Couro",
-        "Botão Start/Stop",
-        "Câmbio Automático",
-        "Câmbio Borboleta",
-        "Câmera de Ré",
-        "CD Player",
-        "Computador de Bordo",
-        "Controle de Som no Volante",
-        "Controle de Tração",
         "Desembaçador Traseiro",
+        "Direção Elétrica",
         "Direção Hidráulica",
-        "Espelhos Elétricos",
-        "Farol de Neblina",
-        "Freio a Disco",
         "Freio ABS",
-        "Piloto Automático",
-        "Rodas de Liga Leve",
+        "Limpador Traseiro",
         "Travas Elétricas",
         "Vidros Elétricos",
         "Volante Escamoteável"
       ],
-      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/101de730-174b-47e9-b33d-efe516d1db39/800.webp",
+      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/c3a54a63-ca16-4e28-9da1-acfce2024f62/800.webp",
       "fotos": [
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/101de730-174b-47e9-b33d-efe516d1db39/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/5786fa3c-fb8e-41f5-aac3-f50197a95b34/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/301cdd45-ead9-4f0b-9d86-69f4c053aafe/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/2a92d41c-6bf5-42c0-8f2b-5d10599c6c70/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/b7c70f9e-e7fd-4a49-a328-2b64489a75b1/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/56f3dc91-b710-4d13-94e7-6d644b117d45/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/3119dc6e-de8e-4c0b-90a7-1eff5589c899/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/4ce9c776-fbf0-457d-960e-a35f920fa728/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/626182d3-f24b-49e4-a856-f9bb3e184341/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/5627e841-a2fa-4392-8bdc-3b5bb8ab8ae8/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/ae3f798f-e962-4cf7-9a59-1fbac6907809/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/d947a24e-d1d9-4e08-8ea8-8836e6823e5b/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/c3bae5ff-fc9f-46bc-b5ae-a75df564924e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/7c8e9970-7534-4c82-8ebd-81c97294e2b7/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/97456176-599a-417d-93a9-8cf32d5a341a/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/5b71ef86-083c-46c6-b5fa-acec8b29b9c4/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/ea62136c-3f85-40be-843f-e02785acfbd8/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/fe3cc96e-c7af-44ab-832f-c062c490f34b/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/236ce4df-ce39-4e69-88b9-6dcece34407d/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/98692af9-6477-4007-b73d-b4fe14956ca9/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/172e5f13-acd0-436d-8bac-d0de4a827324/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/43c1d535-be73-42c1-affb-0759844cfc55/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/d7f171ca-e070-409f-8f9c-55758f396258/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/f90f3e6b-c06b-4c28-96b0-198320ba4f31/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/85a6b9ac-7607-4390-a26a-0fcea15ab918/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a13c80-3084-7f98-9315-29172a6d5745/d41658a7-2bf6-4e66-8e9a-ab7f41a22434/800.webp"
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/c3a54a63-ca16-4e28-9da1-acfce2024f62/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/627e3974-66b6-4957-9285-ce3c915bdd05/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/eaedb31a-18d9-4635-8c59-048a76c620ed/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/b8ef4637-a731-4518-b3e5-ed36e7b424ae/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/dbfd9602-aaf0-4424-bbed-d1fedbb5b323/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/0688fe9a-9bb9-45e8-a87f-cb65d9e97c2b/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/16b4aaa3-6078-44f6-b0f5-f69fcd67f927/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/e72d021c-bf6b-400b-b8b3-b4f2fac79514/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/f11d8b1c-36dc-4baf-a261-3ef1389240cd/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/c57a0391-35fe-4c42-971a-0c0a3424bab5/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/eab77101-7ac4-4629-a867-311da255e7c5/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/cb0c26ae-568d-4102-8f3f-5fb6a21bea7d/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/01a985b3-ecbf-499c-bb1c-7b08146e0615/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/96aa4f8a-1393-4457-84f9-7d0773ff604a/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/40c3b17c-5ad7-4064-837f-48d1745e1def/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/dd6b0534-63ce-474f-8639-f585f84572e5/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/67022b96-b4cd-470b-9848-f5b1e1fa37c3/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/864d0a0b-dfa8-468b-a385-8ef9c391973c/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/3c584628-f412-4114-9ce1-15e8ed5df764/800.webp"
       ],
-      "urlOriginal": "https://altovaleveiculos.com.br/carros/toyota-corolla-xei-2-0-flex-16v-aut-2018-rio-do-sul-01a13c80-3084-7f98-9315-29172a6d5745",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
-      "entradaEm": "2000-01-01T00:00:00.000Z"
+      "urlOriginal": "https://altovaleveiculos.com.br/carros/chevrolet-onix-hatch-lt-1-4-8v-flexpower-5p-mec-2013-rio-do-sul-01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef",
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
+      "entradaEm": "2026-11-30T23:04:23.147Z"
     },
     {
       "id": "nenem-autos-e-776f-aff9-af776e623ea2",
@@ -2588,8 +2605,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a2336f-c47e-776f-aff9-af776e623ea2/7f818a1f-eedb-4da0-94a7-6c81c6d281e4/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/honda-civic-touring-2-0-advance-hybrid-2024-rio-do-sul-01a2336f-c47e-776f-aff9-af776e623ea2",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-02T07:30:41.103Z"
     },
     {
@@ -2666,8 +2683,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a2388a-4d66-792a-9c8b-31218ca2ad66/0fcb93c5-be82-48af-93fd-e96911ab83b9/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/jeep-compass-long-t270-1-3-tb-4x2-flex-aut-2025-rio-do-sul-01a2388a-4d66-792a-9c8b-31218ca2ad66",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-03T12:14:35.765Z"
     },
     {
@@ -2750,73 +2767,54 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/966437f3-0b79-4ecd-93e1-9645da7a02ae/8872b65c89284d94ac443a848b049905_1795791503719.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/chevrolet-onix-hatch-ltz-1-4-8v-flexpower-5p-aut-branca-2019-2019/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
-      "id": "rosa-automoveis-8-7c6c-9426-5cd75b8cf9ef",
-      "codigo": "RA-008",
+      "id": "rosa-automoveis-0-7d07-aa78-0d2efb93643b",
+      "codigo": "RA-010",
       "lojaSlug": "rosa-automoveis",
       "lojaNome": "Rosa Automóveis",
-      "titulo": "Chevrolet Onix Hatch LT 1.4 8V FlexPower 5p Mec.",
-      "marca": "Chevrolet",
-      "modelo": "Onix",
-      "versao": "Hatch LT 1.4 8V FlexPower 5p Mec.",
-      "anoFabricacao": 2013,
-      "anoModelo": 2013,
-      "anoTexto": "2013",
-      "preco": 49900,
-      "precoFormatado": "R$ 49.900",
-      "km": 115000,
-      "kmFormatado": "115.000 km",
+      "titulo": "Volkswagen Fox 1.0 Mi Total Flex 8V 5p",
+      "marca": "Volkswagen",
+      "modelo": "Fox",
+      "versao": "1.0 Mi Total Flex 8V 5p",
+      "anoFabricacao": 2011,
+      "anoModelo": 2012,
+      "anoTexto": "2011/2012",
+      "preco": 41900,
+      "precoFormatado": "R$ 41.900",
+      "km": 125000,
+      "kmFormatado": "125.000 km",
       "cambio": "Manual",
       "combustivel": "Flex",
-      "cor": "Branca",
+      "cor": "Prata",
       "portas": 5,
       "categoria": "Hatch",
-      "finalPlaca": "1",
+      "finalPlaca": "2",
       "cidade": "Rio do Sul",
       "descricao": "",
       "opcionais": [
-        "Air Bag",
         "Ar Condicionado",
         "Ar Quente",
+        "Câmera de Ré",
+        "Computador de Bordo",
         "Desembaçador Traseiro",
-        "Direção Elétrica",
         "Direção Hidráulica",
-        "Freio ABS",
+        "Espelhos Elétricos",
+        "Farol de Neblina",
         "Limpador Traseiro",
+        "Rodas de Liga Leve",
         "Travas Elétricas",
-        "Vidros Elétricos",
-        "Volante Escamoteável"
+        "Vidros Elétricos"
       ],
-      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/c3a54a63-ca16-4e28-9da1-acfce2024f62/800.webp",
-      "fotos": [
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/c3a54a63-ca16-4e28-9da1-acfce2024f62/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/627e3974-66b6-4957-9285-ce3c915bdd05/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/eaedb31a-18d9-4635-8c59-048a76c620ed/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/b8ef4637-a731-4518-b3e5-ed36e7b424ae/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/dbfd9602-aaf0-4424-bbed-d1fedbb5b323/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/0688fe9a-9bb9-45e8-a87f-cb65d9e97c2b/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/16b4aaa3-6078-44f6-b0f5-f69fcd67f927/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/e72d021c-bf6b-400b-b8b3-b4f2fac79514/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/f11d8b1c-36dc-4baf-a261-3ef1389240cd/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/c57a0391-35fe-4c42-971a-0c0a3424bab5/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/eab77101-7ac4-4629-a867-311da255e7c5/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/cb0c26ae-568d-4102-8f3f-5fb6a21bea7d/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/01a985b3-ecbf-499c-bb1c-7b08146e0615/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/96aa4f8a-1393-4457-84f9-7d0773ff604a/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/40c3b17c-5ad7-4064-837f-48d1745e1def/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/dd6b0534-63ce-474f-8639-f585f84572e5/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/67022b96-b4cd-470b-9848-f5b1e1fa37c3/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/864d0a0b-dfa8-468b-a385-8ef9c391973c/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef/3c584628-f412-4114-9ce1-15e8ed5df764/800.webp"
-      ],
-      "urlOriginal": "https://altovaleveiculos.com.br/carros/chevrolet-onix-hatch-lt-1-4-8v-flexpower-5p-mec-2013-rio-do-sul-01a22d8b-69e8-7c6c-9426-5cd75b8cf9ef",
-      "atualizadoEm": "2026-12-08T21:41:56.637Z",
-      "pronta_entrega": false,
-      "entradaEm": "2026-11-30T23:04:23.147Z"
+      "fotoCapa": "",
+      "fotos": [],
+      "urlOriginal": "https://altovaleveiculos.com.br/carros/volkswagen-fox-1-0-mi-total-flex-8v-5p-2012-rio-do-sul-01a25817-d5a0-7d07-aa78-0d2efb93643b",
+      "atualizadoEm": "2026-12-10T00:31:54.762Z",
+      "pronta_entrega": true,
+      "entradaEm": "2026-12-10T00:32:02.990Z"
     },
     {
       "id": "nenem-autos-o-2023-rio-do-sul-178694",
@@ -2895,8 +2893,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a09d36-a800-7cce-9348-58ffedf867eb/016f5e66-e800-7047-b426-e68b4f318678/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/jeep-compass-longitude-1-3-t270-automatico-2023-rio-do-sul-178694",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -2970,8 +2968,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a24639-4a28-7511-aead-06bee11b2d79/14525b81-052f-4f10-aa9c-92a546d791ac/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/suzuki-jimny-sierra-4you-allgrip-1-5-16v-aut-2025-rio-do-sul-01a24639-4a28-7511-aead-06bee11b2d79",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-05T18:35:51.768Z"
     },
     {
@@ -3054,8 +3052,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/da39ebae-0f21-4f56-8184-57cc1349d89b/af0dd04d9ad64cd8935dbffa7b3a2f76_1795268150209.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/jeep-renegade-long-t270-1-3-tb-4x2-flex-aut-cinza-2022-2022/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3117,8 +3115,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a0f9e9-2000-7965-90c1-bcb0ba100ed4/016f5e66-e800-75cd-969b-2e33f1aae0ba/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/fiat-argo-1-0-2023-rio-do-sul-179182",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3200,8 +3198,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a16b36-5203-77a0-8657-ef9e26b3cb30/5f6efd1a-1eff-437d-9dc9-32033066b77a/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/gwm-haval-h6-gt-1-5-awd-hibrido-2024-rio-do-sul-01a16b36-5203-77a0-8657-ef9e26b3cb30",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3288,8 +3286,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/79e43f1e-71e9-40ba-87d0-647778e85a44/718b0cab05504a9c916fdf7bc5665ae6_1794945865586.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/gac-motors-aion-y-premium-cinza-2025-2026/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3358,8 +3356,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019f4952-f000-7d7b-85bb-30e7f3502c76/016f5e66-e800-73af-a13e-303f33d6d2b6/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/toyota-yaris-xl-plus-connect-1-5-at-2022-rio-do-sul-176498",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3432,8 +3430,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a17eed-ddf4-7ed5-9a29-de36da31dd73/d9a5d8b8-d9e3-4dbe-b6ca-1420588b730f/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-nivus-highline-1-0-200-tsi-flex-aut-2024-rio-do-sul-01a17eed-ddf4-7ed5-9a29-de36da31dd73",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3517,8 +3515,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/74e1e4e1-ab46-46af-a481-ff6254471606/93eff3fac9eb4506879e0035d259176d_1794944754655.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/byd-seal-eletrico-preta-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3589,8 +3587,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1655b-0b98-77b9-8739-979119164dea/2d0b7e79-c772-4f7d-a461-6f8d15f3c6d4/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/chevrolet-tracker-lt-1-0-turbo-12v-flex-aut-2022-rio-do-sul-01a1655b-0b98-77b9-8739-979119164dea",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3667,8 +3665,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1cc13-81d2-78ab-a0f4-f8b126dade33/7243bb14-48df-4a0d-a15a-50986a4c6035/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/toyota-corolla-cross-xrx-1-8-hibrido-automatico-2024-rio-do-sul-01a1cc13-81d2-78ab-a0f4-f8b126dade33",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3719,8 +3717,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/8bd05bf0-5241-4272-be9c-3466565c4dec/bbde4507208c4c29968ac2ce66065762_1794341037093.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/fiat-strada-working-hard-1-4-fire-flex-8v-cd-branca-2017-2017/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3799,8 +3797,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a23364-812e-75f3-8b42-8a288eca9976/93421116-1977-454d-82c1-2724e808a91b/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/jeep-compass-long-t270-1-3-tb-4x2-flex-aut-2022-rio-do-sul-01a23364-812e-75f3-8b42-8a288eca9976",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-02T07:30:41.103Z"
     },
     {
@@ -3876,8 +3874,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a21df5-60e2-72b3-9e7f-22d4cf4b8530/768cb102-0dfd-43e9-bbd8-b5e0ac4e323f/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/nissan-kicks-advance-1-6-16v-flex-aut-2024-rio-do-sul-01a21df5-60e2-72b3-9e7f-22d4cf4b8530",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -3965,8 +3963,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/cf723943-f4cf-42d1-90ed-8a20a58d598b/d7f31e052da5452384e786d0eaf29752_1794340457211.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/gwm-haval-h6-34-1-5-awd-hibrido-preta-2024-2025/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4036,8 +4034,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a137cf-2bf0-7467-b0b7-49777ca50e4c/59475344-5c8a-42d6-a110-9a49f2d98c54/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/nissan-kicks-ucl-1-6-automatico-2019-rio-do-sul-01a137cf-2bf0-7467-b0b7-49777ca50e4c",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4098,13 +4096,13 @@
       "fotoCapa": "",
       "fotos": [],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/chevrolet-equinox-premier-1-5-turbo-172cv-aut-2024-rio-do-sul-01a25732-8dd0-7aac-a0c7-0255194b4fcc",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2026-12-08T21:42:04.964Z"
     },
     {
       "id": "manos-veiculos-volkswagen-nivus-highline-1-0-200-tsi-flex-aut-b",
-      "codigo": "MV-053",
+      "codigo": "MV-054",
       "lojaSlug": "manos-veiculos",
       "lojaNome": "Manos Veículos",
       "titulo": "Volkswagen Nivus Highline 1.0 200 TSI Flex Aut.",
@@ -4181,8 +4179,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/e7519041-a7c9-4225-a0ca-1eef5cbb8d91/1cc0925c90ad4211bc7546c13b788a3f_1793280993656.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-nivus-highline-1-0-200-tsi-flex-aut-branca-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4241,8 +4239,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a09d36-a800-7a5e-9bd6-b39a2e8eb109/016f5e66-e800-7597-b1d5-864220b69697/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/ford-fiesta-se-1-6-2017-rio-do-sul-178689",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4318,8 +4316,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1f07f-a6ad-72f7-aa7d-1b87cec64812/4a35744f-82e4-4534-9960-dc8a1fd5ab2f/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/jeep-renegade-long-t270-1-3-tb-4x2-flex-aut-2022-rio-do-sul-01a1f07f-a6ad-72f7-aa7d-1b87cec64812",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4362,8 +4360,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/cc3ab4be-296d-4830-a496-098075a5fd6d/475abefdd24d4929b5d499956b34f08f_1793280669149.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/dafra-nh-190-dafra-branca-2022-2023/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4426,8 +4424,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019ce47e-2c00-7638-bc04-7f0c1ee77cf5/016f5e66-e800-707b-8c24-d2d8b73473f2/800.webp"
       ],
       "urlOriginal": "https://altovaleveiculos.com.br/carros/honda-fit-lx-1-4-2013-rio-do-sul-173477",
-      "atualizadoEm": "2026-12-08T21:41:56.708Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:55.305Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4473,8 +4471,8 @@
       "fotoCapa": "",
       "fotos": [],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/fiat-fiorino-endurance-evo-1-4-flex-8v-2p-2021-rio-do-sul-01a1cc2d-10ee-7137-9645-6ac2df2b59a2",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4517,8 +4515,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/610ff5d7-f6b8-4004-bda1-cc73518a16e8/d79af6b30163477bb7b0b9b64a2acc4a_1793023565453.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/yamaha-fluo-125-abs-preta-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4573,8 +4571,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a17026-d355-7e4f-a0ba-853bda759578/6a087e2c-a48d-4317-b15b-7b6d18e05a73/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/chery-qq-1-0-smile-12v-flex-5p-2019-rio-do-sul-01a17026-d355-7e4f-a0ba-853bda759578",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4629,8 +4627,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/925d4228-ffd2-42ed-bfed-6801f8d668af/44215c48fd2943ac9eacedc99a3534fd_1793022887840.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/fiat-argo-drive-1-0-6v-flex-preta-2020-2020/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4705,8 +4703,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a0d5dc-9c00-7c9a-8d99-934211512119/016f5e66-e800-7eba-b019-f0483ab9940d/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/ford-fusion-titanium-awd-2-0-turbo-2017-rio-do-sul-179018",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4788,8 +4786,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/9d76defd-d510-4543-a9f5-7b7918f34fc1/aea1a35041ab4b19b957af981e331de3_1792507292728.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/honda-civic-sedan-lxr-2-0-flexone-16v-aut-4p-cinza-2014-2014/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4859,8 +4857,8 @@
         "https://fotos.altovaleveiculos.com.br/v/019efc13-8c00-7097-9c95-d27b918462c5/016f5e66-e800-7116-a5db-ac56941f946a/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/kia-soul-kia-soul-ex2-1-6-automatico-couro-2016-rio-do-sul-176005",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -4943,8 +4941,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/20de0584-6582-48b0-874c-9c2872d62607/e0a660045c6c4144a2455e2b8686295e_1792437033888.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-t-cross-vw-t-cross-cl-tsi-ad-branca-2020-2021/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5014,8 +5012,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1ab54-eb68-7e22-8d92-04b8ed716d32/555995e3-cdaa-4f4b-ba95-231595dbec1f/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-gol-trendline-1-0-flex-8v-5p-2015-rio-do-sul-01a1ab54-eb68-7e22-8d92-04b8ed716d32",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5079,8 +5077,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/34414c06ff29413f87a0032a0758397e_1793458712694.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/gwm-haval-h6-gt-1-5-awd-hibrido-cinza-2023-2024-2/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5150,8 +5148,8 @@
         "https://fotos.altovaleveiculos.com.br/v/01a1cc81-b692-7815-a48a-f6dd5c0f5a5d/85ec8400-40a9-4897-8057-7a6b70c6c8e5/800.webp"
       ],
       "urlOriginal": "https://www.v3automoveis.com.br/veiculo/renault-fluence-sed-dynamique-2-0-16v-flex-aut-2014-rio-do-sul-01a1cc81-b692-7815-a48a-f6dd5c0f5a5d",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5225,63 +5223,61 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/e38fa072-3e77-4321-a00e-ab41921f5021/1b35c3c5c8884b0b923dc29ef0378765_1791223604180.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volvo-xc-60-t-5-r-design-2-0-fwd-5p-cinza-2015-2016/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
-      "id": "v3-automoveis-7-7f94-8b0d-136b18aa9638",
-      "codigo": "V3-022",
+      "id": "v3-automoveis-f-79be-81cc-e5d3aca700d7",
+      "codigo": "V3-030",
       "lojaSlug": "v3-automoveis",
       "lojaNome": "V3 Automóveis",
-      "titulo": "Fiat Palio Attractive 1.0 Evo Fire Flex 8V 5p",
-      "marca": "Fiat",
-      "modelo": "Palio",
-      "versao": "Attractive 1.0 Evo Fire Flex 8V 5p",
-      "anoFabricacao": 2013,
-      "anoModelo": 2013,
-      "anoTexto": "2013",
-      "preco": 35900,
-      "precoFormatado": "R$ 35.900",
-      "km": 38212,
-      "kmFormatado": "38.212 km",
-      "cambio": "Manual",
+      "titulo": "Volkswagen SpaceFox Sportline/highline I Motion 1.6",
+      "marca": "Volkswagen",
+      "modelo": "SpaceFox",
+      "versao": "Sportline/highline I Motion 1.6",
+      "anoFabricacao": 2014,
+      "anoModelo": 2014,
+      "anoTexto": "2014",
+      "preco": 46900,
+      "precoFormatado": "R$ 46.900",
+      "km": 136301,
+      "kmFormatado": "136.301 km",
+      "cambio": "Automático",
       "combustivel": "Flex",
-      "cor": "Branca",
-      "portas": 5,
+      "cor": "Preta",
+      "portas": 4,
       "categoria": "Hatch",
-      "finalPlaca": "4",
+      "finalPlaca": "6",
       "cidade": "Rio do Sul",
       "descricao": "",
       "opcionais": [
+        "Air Bag",
+        "Alarme",
+        "Ar Condicionado",
         "Ar Quente",
+        "Bancos em Couro",
+        "CD Player",
         "Computador de Bordo",
+        "Controle de Som no Volante",
         "Desembaçador Traseiro",
         "Direção Hidráulica",
+        "Espelhos Elétricos",
+        "Farol de Neblina",
+        "Freio ABS",
         "Limpador Traseiro",
-        "Partida Elétrica",
+        "MP3",
+        "Rodas de Liga Leve",
         "Travas Elétricas",
-        "Vidros Elétricos"
+        "Vidros Elétricos",
+        "Volante Escamoteável"
       ],
-      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/b2d1b38f-6c6d-479d-91a3-d95fb229bd21/800.webp",
-      "fotos": [
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/b2d1b38f-6c6d-479d-91a3-d95fb229bd21/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/40a1dace-9671-4df3-a37a-2c84f0246926/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/cfcaf53f-3c51-4ec5-99d7-f8136d4da550/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/742463be-fbaa-412b-89d1-9f60559e79d3/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/72b8f868-1107-488f-bd4b-81a467b2f4e5/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/f83a9912-6968-45e2-97b2-1a65b5cbd073/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/f9c7908c-6eac-4883-a39b-3c818a2ec858/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/185acbda-236e-4a84-92d7-69176cb1dfb1/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/9ccedec8-218f-4e50-8b9e-cdc07168c768/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/8d660907-94c1-46f1-8a3a-0f2031f1c59e/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/40395aa5-8998-4c19-86a9-2763e24a7bb6/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/4519713a-1bd2-4173-84d7-6d6248768b1d/800.webp"
-      ],
-      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/fiat-palio-attractive-1-0-evo-fire-flex-8v-5p-2013-rio-do-sul-01a1cc67-7fe7-7f94-8b0d-136b18aa9638",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
-      "entradaEm": "2000-01-01T00:00:00.000Z"
+      "fotoCapa": "",
+      "fotos": [],
+      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-spacefox-sportline-highline-i-motion-1-6-2014-rio-do-sul-01a25c95-957f-79be-81cc-e5d3aca700d7",
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
+      "entradaEm": "2026-12-10T00:32:02.990Z"
     },
     {
       "id": "manos-veiculos-honda-hr-v-ex-1-8-flexone-16v-5p-aut-prata-2020-",
@@ -5337,59 +5333,62 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/25d122f8-e3d6-4948-9a06-37d4a7c034c4/b4f650ac694d40dc9d62744cf2f95a96_1791463197364.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/honda-hr-v-ex-1-8-flexone-16v-5p-aut-prata-2020-2020/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
-      "id": "v3-automoveis-4-2012-rio-do-sul-179345",
-      "codigo": "V3-023",
+      "id": "v3-automoveis-7-7f94-8b0d-136b18aa9638",
+      "codigo": "V3-022",
       "lojaSlug": "v3-automoveis",
       "lojaNome": "V3 Automóveis",
-      "titulo": "Chevrolet Corsa Hatch Maxx 1.4",
-      "marca": "Chevrolet",
-      "modelo": "Corsa",
-      "versao": "Hatch Maxx 1.4",
-      "anoFabricacao": 2012,
-      "anoModelo": 2012,
-      "anoTexto": "2012",
+      "titulo": "Fiat Palio Attractive 1.0 Evo Fire Flex 8V 5p",
+      "marca": "Fiat",
+      "modelo": "Palio",
+      "versao": "Attractive 1.0 Evo Fire Flex 8V 5p",
+      "anoFabricacao": 2013,
+      "anoModelo": 2013,
+      "anoTexto": "2013",
       "preco": 35900,
       "precoFormatado": "R$ 35.900",
-      "km": 79500,
-      "kmFormatado": "79.500 km",
+      "km": 38212,
+      "kmFormatado": "38.212 km",
       "cambio": "Manual",
       "combustivel": "Flex",
       "cor": "Branca",
-      "portas": 4,
+      "portas": 5,
       "categoria": "Hatch",
-      "finalPlaca": null,
+      "finalPlaca": "4",
       "cidade": "Rio do Sul",
-      "descricao": "Único dono Baixa KM",
+      "descricao": "",
       "opcionais": [
         "Ar Quente",
-        "CD Player",
+        "Computador de Bordo",
         "Desembaçador Traseiro",
         "Direção Hidráulica",
         "Limpador Traseiro",
+        "Partida Elétrica",
         "Travas Elétricas",
         "Vidros Elétricos"
       ],
-      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/ad83ffed-e18a-43c0-bc69-a3d34a5c505d/800.webp",
+      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/b2d1b38f-6c6d-479d-91a3-d95fb229bd21/800.webp",
       "fotos": [
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/ad83ffed-e18a-43c0-bc69-a3d34a5c505d/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/1b5b46ca-43d6-4a5c-a8b6-4071699a8f96/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/b6503d8c-9100-426b-aa65-39ea4bc57987/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/dd2c0cc0-e029-4d6c-bf86-26ab8c19e690/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/6837a474-4307-4b8b-9f81-7d2ad6617165/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/751d471a-36c4-44c2-9707-5c791ebab150/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/3235c320-1981-4ac3-870e-ec07d7cd2b5c/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/0d4d8c22-43ec-4789-811f-5b6173e8dd1d/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/283a713d-05f3-47be-9deb-6add0bf213a3/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/cd7f5410-209e-4000-a805-318eeba03e6f/800.webp"
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/b2d1b38f-6c6d-479d-91a3-d95fb229bd21/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/40a1dace-9671-4df3-a37a-2c84f0246926/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/cfcaf53f-3c51-4ec5-99d7-f8136d4da550/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/742463be-fbaa-412b-89d1-9f60559e79d3/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/72b8f868-1107-488f-bd4b-81a467b2f4e5/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/f83a9912-6968-45e2-97b2-1a65b5cbd073/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/f9c7908c-6eac-4883-a39b-3c818a2ec858/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/185acbda-236e-4a84-92d7-69176cb1dfb1/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/9ccedec8-218f-4e50-8b9e-cdc07168c768/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/8d660907-94c1-46f1-8a3a-0f2031f1c59e/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/40395aa5-8998-4c19-86a9-2763e24a7bb6/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a1cc67-7fe7-7f94-8b0d-136b18aa9638/4519713a-1bd2-4173-84d7-6d6248768b1d/800.webp"
       ],
-      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/chevrolet-corsa-hatch-maxx-1-4-2012-rio-do-sul-179345",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
+      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/fiat-palio-attractive-1-0-evo-fire-flex-8v-5p-2013-rio-do-sul-01a1cc67-7fe7-7f94-8b0d-136b18aa9638",
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5474,66 +5473,61 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/9724811d-08fe-4222-baf7-7c58041aada6/ef4fd0d91c4c47a08c0648f60614404d_1791405108594.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-t-cross-hig-250-tsi-1-4-flex-16v-5p-aut-azul-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
-      "id": "v3-automoveis-0-2004-rio-do-sul-179346",
-      "codigo": "V3-025",
+      "id": "v3-automoveis-0-70e9-a3d3-0017bf4a3895",
+      "codigo": "V3-031",
       "lojaSlug": "v3-automoveis",
       "lojaNome": "V3 Automóveis",
-      "titulo": "Volkswagen Fox 1.0",
-      "marca": "Volkswagen",
-      "modelo": "Fox",
-      "versao": "1.0",
-      "anoFabricacao": 2004,
-      "anoModelo": 2004,
-      "anoTexto": "2004",
-      "preco": 19900,
-      "precoFormatado": "R$ 19.900",
-      "km": null,
-      "kmFormatado": "Consulte",
+      "titulo": "Chevrolet Cobalt LTZ 1.4 8V FlexPower/EconoFlex 4p",
+      "marca": "Chevrolet",
+      "modelo": "Cobalt",
+      "versao": "LTZ 1.4 8V FlexPower/EconoFlex 4p",
+      "anoFabricacao": 2013,
+      "anoModelo": 2013,
+      "anoTexto": "2013",
+      "preco": 41500,
+      "precoFormatado": "R$ 41.500",
+      "km": 185793,
+      "kmFormatado": "185.793 km",
       "cambio": "Manual",
       "combustivel": "Flex",
       "cor": "Prata",
       "portas": 4,
-      "categoria": "Hatch",
-      "finalPlaca": null,
+      "categoria": "Sedan",
+      "finalPlaca": "0",
       "cidade": "Rio do Sul",
       "descricao": "",
       "opcionais": [
+        "Air Bag",
         "Alarme",
+        "Ar Condicionado",
         "Ar Quente",
-        "CD Player",
+        "Computador de Bordo",
         "Desembaçador Traseiro",
         "Direção Hidráulica",
+        "Espelhos Elétricos",
         "Farol de Neblina",
-        "Limpador Traseiro",
+        "Freio ABS",
+        "MP3",
         "Rodas de Liga Leve",
-        "Travas Elétricas",
-        "Vidros Elétricos"
+        "Sensor de Estacionamento",
+        "Vidros Elétricos",
+        "Volante Escamoteável"
       ],
-      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/347e97e6-e2ff-4af2-9050-76759608560f/800.webp",
-      "fotos": [
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/347e97e6-e2ff-4af2-9050-76759608560f/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/b15710e4-4d71-43f9-9f06-b30ff90f8ba1/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/5f4142e8-7989-43f2-b127-f0203d0823b9/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/6231e681-eb57-45b5-b06f-ff105881a0f4/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/fa7ae30a-db5e-4163-894e-4d71f77e748b/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/295a6806-2473-4beb-ae88-89cbb97f2765/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/c4c1d79b-f503-452a-b63e-0fd3daffd7a7/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/d49cc2ca-a2f6-46cd-991d-2e1449c085b3/800.webp",
-        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/b5a705a6-597f-4df1-95fe-24c96e2b8bb5/800.webp"
-      ],
-      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-fox-1-0-2004-rio-do-sul-179346",
-      "atualizadoEm": "2026-12-08T21:41:58.315Z",
-      "pronta_entrega": false,
-      "entradaEm": "2000-01-01T00:00:00.000Z"
+      "fotoCapa": "",
+      "fotos": [],
+      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/chevrolet-cobalt-ltz-1-4-8v-flexpower-econoflex-4p-2013-rio-do-sul-01a25c8e-ac40-70e9-a3d3-0017bf4a3895",
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
+      "entradaEm": "2026-12-10T00:32:02.990Z"
     },
     {
       "id": "manos-veiculos-volkswagen-nivus-highline-1-0-200-tsi-flex-aut-b",
-      "codigo": "MV-054",
+      "codigo": "MV-055",
       "lojaSlug": "manos-veiculos",
       "lojaNome": "Manos Veículos",
       "titulo": "Volkswagen Nivus Highline 1.0 200 TSI Flex Aut.",
@@ -5610,8 +5604,59 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/a2cb591a-8e43-470f-9e8e-f1585e9a6922/1e7b376866b842dcb36f7878bfd5ae37_1791311451010.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-nivus-highline-1-0-200-tsi-flex-aut-branca-2020-2021/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
+      "entradaEm": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "v3-automoveis-4-2012-rio-do-sul-179345",
+      "codigo": "V3-023",
+      "lojaSlug": "v3-automoveis",
+      "lojaNome": "V3 Automóveis",
+      "titulo": "Chevrolet Corsa Hatch Maxx 1.4",
+      "marca": "Chevrolet",
+      "modelo": "Corsa",
+      "versao": "Hatch Maxx 1.4",
+      "anoFabricacao": 2012,
+      "anoModelo": 2012,
+      "anoTexto": "2012",
+      "preco": 35900,
+      "precoFormatado": "R$ 35.900",
+      "km": 79500,
+      "kmFormatado": "79.500 km",
+      "cambio": "Manual",
+      "combustivel": "Flex",
+      "cor": "Branca",
+      "portas": 4,
+      "categoria": "Hatch",
+      "finalPlaca": null,
+      "cidade": "Rio do Sul",
+      "descricao": "Único dono Baixa KM",
+      "opcionais": [
+        "Ar Quente",
+        "CD Player",
+        "Desembaçador Traseiro",
+        "Direção Hidráulica",
+        "Limpador Traseiro",
+        "Travas Elétricas",
+        "Vidros Elétricos"
+      ],
+      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/ad83ffed-e18a-43c0-bc69-a3d34a5c505d/800.webp",
+      "fotos": [
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/ad83ffed-e18a-43c0-bc69-a3d34a5c505d/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/1b5b46ca-43d6-4a5c-a8b6-4071699a8f96/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/b6503d8c-9100-426b-aa65-39ea4bc57987/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/dd2c0cc0-e029-4d6c-bf86-26ab8c19e690/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/6837a474-4307-4b8b-9f81-7d2ad6617165/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/751d471a-36c4-44c2-9707-5c791ebab150/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/3235c320-1981-4ac3-870e-ec07d7cd2b5c/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/0d4d8c22-43ec-4789-811f-5b6173e8dd1d/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/283a713d-05f3-47be-9deb-6add0bf213a3/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-79e9-aa1c-b56654b3f036/cd7f5410-209e-4000-a805-318eeba03e6f/800.webp"
+      ],
+      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/chevrolet-corsa-hatch-maxx-1-4-2012-rio-do-sul-179345",
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5693,8 +5738,61 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/563612ad-f7c8-4da2-bfbd-847e2b3d5d20/449d3693bf5b440886fe014a9f4f745b_1791223185869.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/renault-captur-intense-1-6-16v-flex-5p-aut-branca-2019-2019/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
+      "entradaEm": "2000-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "v3-automoveis-0-2004-rio-do-sul-179346",
+      "codigo": "V3-025",
+      "lojaSlug": "v3-automoveis",
+      "lojaNome": "V3 Automóveis",
+      "titulo": "Volkswagen Fox 1.0",
+      "marca": "Volkswagen",
+      "modelo": "Fox",
+      "versao": "1.0",
+      "anoFabricacao": 2004,
+      "anoModelo": 2004,
+      "anoTexto": "2004",
+      "preco": 19900,
+      "precoFormatado": "R$ 19.900",
+      "km": null,
+      "kmFormatado": "Consulte",
+      "cambio": "Manual",
+      "combustivel": "Flex",
+      "cor": "Prata",
+      "portas": 4,
+      "categoria": "Hatch",
+      "finalPlaca": null,
+      "cidade": "Rio do Sul",
+      "descricao": "",
+      "opcionais": [
+        "Alarme",
+        "Ar Quente",
+        "CD Player",
+        "Desembaçador Traseiro",
+        "Direção Hidráulica",
+        "Farol de Neblina",
+        "Limpador Traseiro",
+        "Rodas de Liga Leve",
+        "Travas Elétricas",
+        "Vidros Elétricos"
+      ],
+      "fotoCapa": "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/347e97e6-e2ff-4af2-9050-76759608560f/800.webp",
+      "fotos": [
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/347e97e6-e2ff-4af2-9050-76759608560f/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/b15710e4-4d71-43f9-9f06-b30ff90f8ba1/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/5f4142e8-7989-43f2-b127-f0203d0823b9/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/6231e681-eb57-45b5-b06f-ff105881a0f4/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/fa7ae30a-db5e-4163-894e-4d71f77e748b/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/295a6806-2473-4beb-ae88-89cbb97f2765/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/c4c1d79b-f503-452a-b63e-0fd3daffd7a7/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/d49cc2ca-a2f6-46cd-991d-2e1449c085b3/800.webp",
+        "https://fotos.altovaleveiculos.com.br/v/01a12842-5c00-718e-9749-1b8da7a6e4ff/b5a705a6-597f-4df1-95fe-24c96e2b8bb5/800.webp"
+      ],
+      "urlOriginal": "https://www.v3automoveis.com.br/veiculo/volkswagen-fox-1-0-2004-rio-do-sul-179346",
+      "atualizadoEm": "2026-12-10T00:31:56.420Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5776,8 +5874,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/31e6bd47-559d-48f2-bb87-82a71b002d33/e9f84ec1ee414a6e96ba64fa28e0b781_1790427428832.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/jeep-compass-limited-2-0-4x2-flex-16v-aut-prata-2019-2019/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5857,8 +5955,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/9d40d24c-3961-4043-ae8f-a78fe4b35716/caa4e30cfd144d59b4e715d2f3d72a31_1790362208288.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-polo-highline-200-tsi-1-0-flex-12v-aut-preta-2018-2019/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5899,8 +5997,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/3983e49e8f794d3d8593da48785a42ea_1790079594597.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/honda-biz-125-125-ex-125-ex-flex-branca-2021-2022/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -5942,8 +6040,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/a1fd57f3-16f0-4934-a11e-b3b5cd1973a1/8949bf94324f4d1b8a831dc7870e0610_1790079456593.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/honda-pcx-160-dlx-azul-2023-2023/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6001,8 +6099,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/598d959d-9644-489c-ab38-9765b9e77b69/85ba07fa81d34a25aed92fc7224168ca_1789762576345.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/ford-fusion-2-5l-i-vct-flex-aut-branca-2014-2014/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6055,8 +6153,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/a4290ff1-1ca4-47cf-96b7-e542ad8e02cb/e70e8656ce45470798a15a3249622146_1788550321793.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/chevrolet-onix-hatch-prem-pii-1-0-12v-tb-flex-5p-aut-prata-2024-2025/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6142,8 +6240,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/09701ef1-2170-4864-871d-cc37321b2431/606641ede3a8447881fde829eb2ef417_1795637306772.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/gwm-haval-h6-gt-1-5-awd-hibrido-cinza-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6202,8 +6300,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/555d8ebf-62ec-4a10-ae9c-18fdf26a973e/b94fc0ef20bd43a3a9c95279dcfb552a_1787688656972.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volvo-ex30-e60-plus-eletrico-branca-2024-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6246,8 +6344,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/68ed3f28-902e-4a0c-9418-6c7acaba1966/5c30e6c31b58410ebae1ec0934ba26f5_1786191039651.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/honda-cb-650f-honda-cb-650f-preta-2015-2015/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6338,8 +6436,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/f58aab26-cbaf-4299-b1e3-577a9b1510fe/df9cf1c7c75748d0af70d391b1684e63_1786190116768.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/toyota-corolla-cross-gr-s-2-0-16v-flex-aut-preta-2023-2024/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6392,8 +6490,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/c1736d4964aa419d9d4c618c81deda40_1764249956244.jpeg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/volkswagen-new-beetle-2-0-mi-mec-aut-prata-2007-2008/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6477,8 +6575,8 @@
         "https://s3.amazonaws.com/altimus2.arquivos.prod/62e73fd0-7c20-415c-a30f-5fdaf1af6028/fotos/veiculo/bd7a83284b984e3b8b683e78f9a6a9a1_1783423687726.jpg"
       ],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/kia-soul-1-6-1-6-16v-flex-aut-vermelha-2015-2016/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     },
     {
@@ -6519,8 +6617,8 @@
       "fotoCapa": "",
       "fotos": [],
       "urlOriginal": "https://manosveiculos.com.br/veiculos/chevrolet-s-10-pick-up-rodeio-2-4-mpfi-f-power-cd-preta-2011-2011/",
-      "atualizadoEm": "2026-12-08T21:41:58.499Z",
-      "pronta_entrega": false,
+      "atualizadoEm": "2026-12-10T00:31:56.953Z",
+      "pronta_entrega": true,
       "entradaEm": "2000-01-01T00:00:00.000Z"
     }
   ]
