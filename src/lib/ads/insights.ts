@@ -214,6 +214,8 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
     .sort((a, b) => b.gasto - a.gasto)[0];
   if (doCatalogo && !porNome.has('catalogo')) porNome.set('catalogo', doCatalogo.campanhaId);
 
+  // os totais do topo contam só quem veio de anúncio; o resto fica separado
+  const t = base.totais;
   let semLeads = 0;
   let semQual = 0;
   for (const l of leads) {
@@ -223,7 +225,16 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
       (l.origem.utm_campaign && porNome.get(l.origem.utm_campaign.toLowerCase())) ||
       '';
     const c = idCampanha ? porCampanha.get(idCampanha) : undefined;
-    if (opcoes.comContatos && (c || l.origem.ad_id || l.origem.utm_campaign || l.origem.canal === 'anuncio_ctwa')) {
+    const veioDeAnuncio = Boolean(c || l.origem.ad_id || l.origem.utm_campaign || l.origem.canal === 'anuncio_ctwa');
+    if (veioDeAnuncio) {
+      t.leads++;
+      if (qual) t.qualificados++;
+      if (visitasPorLead.has(l.id)) t.visitas++;
+    } else {
+      semLeads++;
+      if (qual) semQual++;
+    }
+    if (opcoes.comContatos && veioDeAnuncio) {
       base.contatos.push({
         id: l.id,
         nome: l.nome,
@@ -236,11 +247,7 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
         criadoEm: l.criadoEm,
       });
     }
-    if (!c) {
-      semLeads++;
-      if (qual) semQual++;
-      continue;
-    }
+    if (!c) continue;
     c.leads++;
     if (qual) c.qualificados++;
     if (visitasPorLead.has(l.id)) c.visitas++;
@@ -263,12 +270,7 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
   base.campanhas = [...porCampanha.values()]
     .filter((c) => c.ativa || c.gasto > 0 || c.leads > 0)
     .sort((a, b) => b.gasto - a.gasto);
-  const t = base.totais;
-  for (const c of base.campanhas) {
-    t.gasto += c.gasto; t.leads += c.leads; t.qualificados += c.qualificados; t.visitas += c.visitas;
-  }
-  t.leads += semLeads;
-  t.qualificados += semQual;
+  for (const c of base.campanhas) t.gasto += c.gasto;
   t.cpl = t.leads ? t.gasto / t.leads : null;
   t.cpq = t.qualificados ? t.gasto / t.qualificados : null;
   base.semAtribuicao = { leads: semLeads, qualificados: semQual };

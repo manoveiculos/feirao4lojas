@@ -51,10 +51,10 @@ export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <Kpi label="Investido" valor={brl(a.totais.gasto)} />
-            <Kpi label="Leads" valor={a.totais.leads} sub={`CPL ${brl(a.totais.cpl)}`} />
+            <Kpi label="Leads dos anúncios" valor={a.totais.leads} sub={`CPL ${brl(a.totais.cpl)}`} />
             <Kpi label="Qualificados" valor={a.totais.qualificados} sub={`CPQ ${brl(a.totais.cpq)}`} destaque />
             <Kpi label="Visitas agendadas" valor={a.totais.visitas} />
-            <Kpi label="Sem atribuição" valor={a.semAtribuicao.leads} sub="leads sem campanha/anúncio" />
+            <Kpi label="Fora dos anúncios" valor={a.semAtribuicao.leads} sub="não entram no custo" />
           </div>
 
           <Card titulo="Campanhas">
