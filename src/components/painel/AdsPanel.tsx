@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-import { Card, Kpi, brl, usePolling } from './ui';
+import Link from 'next/link';
+import { Fragment, useState } from 'react';
+import { Card, Kpi, TempBadge, brl, hora, usePolling } from './ui';
 
 interface Ads {
   configurado: boolean; erro?: string; periodo: string; atualizadoEm: string;
   campanhas: Array<{
     campanhaId: string; campanha: string; gasto: number; impressoes: number; cliques: number; ctr: number; cpc: number;
     conversasMeta: number; leads: number; qualificados: number; visitas: number; cpl: number | null; cpq: number | null;
-    anuncios: Array<{ adId: string; nome: string; gasto: number; leads: number; qualificados: number }>;
+    ativa: boolean; cliquesLink: number; visitasSite: number;
+    anuncios: Array<{ adId: string; nome: string; ativo: boolean; gasto: number; leads: number; qualificados: number }>;
   }>;
+  contatos: Array<{ id: string; nome: string; telefone: string; campanha: string; anuncio: string; temperatura: string; score: number; qualificado: boolean; criadoEm: string }>;
   totais: { gasto: number; leads: number; qualificados: number; visitas: number; cpl: number | null; cpq: number | null };
   semAtribuicao: { leads: number; qualificados: number };
 }
@@ -50,41 +53,45 @@ export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
             <Kpi label="Investido" valor={brl(a.totais.gasto)} />
             <Kpi label="Leads" valor={a.totais.leads} sub={`CPL ${brl(a.totais.cpl)}`} />
             <Kpi label="Qualificados" valor={a.totais.qualificados} sub={`CPQ ${brl(a.totais.cpq)}`} destaque />
-            <Kpi label="Visitas" valor={a.totais.visitas} />
+            <Kpi label="Visitas agendadas" valor={a.totais.visitas} />
             <Kpi label="Sem atribuição" valor={a.semAtribuicao.leads} sub="leads sem campanha/anúncio" />
           </div>
 
           <Card titulo="Campanhas">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
+              <table className="w-full min-w-[820px] text-sm">
                 <thead className="text-left text-[11px] uppercase text-slate-500">
-                  <tr><th className="py-1">Campanha</th><th>Gasto</th><th>Cliques</th><th>CTR</th><th>Conversas</th><th>Leads</th><th>Qualif.</th><th>CPL</th><th>CPQ</th></tr>
+                  <tr><th className="py-1">Campanha</th><th>Gasto</th><th>Cliques no link</th><th>Visitas ao site</th><th>Conversas</th><th>Leads</th><th>Qualif.</th><th title="Leads ÷ cliques no link">Conversão</th><th>CPL</th><th>CPQ</th></tr>
                 </thead>
                 <tbody>
-                  {a.campanhas.length === 0 && <tr><td colSpan={9} className="py-4 text-slate-400">Nenhum dado no período.</td></tr>}
+                  {a.campanhas.length === 0 && <tr><td colSpan={10} className="py-4 text-slate-400">Nenhuma campanha ativa ou com gasto no período.</td></tr>}
                   {a.campanhas.map((c) => (
-                    <>
-                      <tr key={c.campanhaId} onClick={() => setAberta(aberta === c.campanhaId ? null : c.campanhaId)} className="cursor-pointer border-t border-slate-100 hover:bg-slate-50">
-                        <td className="max-w-[18rem] truncate py-2 font-semibold" title={c.campanha}>{aberta === c.campanhaId ? '▾' : '▸'} {c.campanha}</td>
+                    <Fragment key={c.campanhaId}>
+                      <tr onClick={() => setAberta(aberta === c.campanhaId ? null : c.campanhaId)} className="cursor-pointer border-t border-slate-100 hover:bg-slate-50">
+                        <td className="max-w-[18rem] py-2 font-semibold">
+                          {aberta === c.campanhaId ? '▾' : '▸'} {c.campanha}
+                          <span className={`ml-2 rounded-full px-2 text-[10px] font-bold ${c.ativa ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}`}>{c.ativa ? 'ativa' : 'pausada'}</span>
+                        </td>
                         <td className="tabular-nums">{brl(c.gasto)}</td>
-                        <td className="tabular-nums">{c.cliques}</td>
-                        <td className="tabular-nums">{c.ctr.toFixed(2)}%</td>
+                        <td className="tabular-nums">{c.cliquesLink}</td>
+                        <td className="tabular-nums">{c.visitasSite}</td>
                         <td className="tabular-nums">{c.conversasMeta}</td>
                         <td className="tabular-nums">{c.leads}</td>
                         <td className="tabular-nums font-bold text-emerald-700">{c.qualificados}</td>
+                        <td className="tabular-nums">{c.cliquesLink ? `${((c.leads / c.cliquesLink) * 100).toFixed(1)}%` : '—'}</td>
                         <td className="tabular-nums">{brl(c.cpl)}</td>
                         <td className="tabular-nums font-bold">{brl(c.cpq)}</td>
                       </tr>
                       {aberta === c.campanhaId && c.anuncios.map((ad) => (
                         <tr key={ad.adId} className="bg-slate-50 text-xs text-slate-600">
-                          <td className="max-w-[18rem] truncate py-1.5 pl-6" title={ad.nome}>{ad.nome}</td>
+                          <td className="max-w-[18rem] truncate py-1.5 pl-6" title={ad.nome}>{ad.nome}{!ad.ativo && ' (pausado)'}</td>
                           <td className="tabular-nums">{brl(ad.gasto)}</td><td colSpan={3} />
-                          <td className="tabular-nums">{ad.leads}</td><td className="tabular-nums">{ad.qualificados}</td>
+                          <td className="tabular-nums">{ad.leads}</td><td className="tabular-nums">{ad.qualificados}</td><td />
                           <td className="tabular-nums">{ad.leads ? brl(ad.gasto / ad.leads) : '—'}</td>
                           <td className="tabular-nums">{ad.qualificados ? brl(ad.gasto / ad.qualificados) : '—'}</td>
                         </tr>
                       ))}
-                    </>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>
@@ -94,6 +101,23 @@ export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
               pelo anúncio click-to-WhatsApp ou pelo <code>utm_campaign</code> (use o ID ou o nome exato da campanha).
             </p>
           </Card>
+
+          {admin && (
+            <Card titulo="Quem veio dos anúncios">
+              {a.contatos.length === 0 && <p className="text-sm text-slate-400">Nenhum lead de anúncio no período.</p>}
+              <ul className="divide-y divide-slate-100">
+                {a.contatos.map((l) => (
+                  <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                    <b>{l.nome || `+${l.telefone}`}</b>
+                    <TempBadge t={l.temperatura} score={l.score} />
+                    {l.qualificado && <span className="text-xs font-bold text-emerald-700">✓ qualificado</span>}
+                    <span className="min-w-0 flex-1 text-xs text-slate-500">{l.campanha}{l.anuncio && ` · anúncio "${l.anuncio}"`} · {hora(l.criadoEm)}</span>
+                    <Link href={`/admin/conversas?lead=${l.id}`} className="rounded-lg bg-orange-500 px-3 py-1 text-xs font-bold text-white hover:bg-orange-600">Conversa</Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </>
       )}
 

@@ -40,8 +40,15 @@ export const ACAO_LABEL: Record<Acao, string> = {
   troca: 'Avaliou o usado na troca',
   whatsapp_click: 'Clicou no WhatsApp',
   popup_saida: 'Viu o pedido de contato ao sair',
-  lead_formulario: 'Deixou nome e telefone',
+  lead_formulario: 'Formulário de contato',
 };
+
+/**
+ * "lead_formulario" também é registrado quando a pessoa só ABRE ou FECHA o formulário.
+ * Contato de verdade é só quando ela envia.
+ */
+export const enviouContato = (p: { acao: Acao; detalhe: string | null }) =>
+  p.acao === 'lead_formulario' && /^(Deixou|Entrou)/.test(p.detalhe || '');
 
 export interface EventoAcesso {
   id: string;
@@ -189,12 +196,15 @@ export function calcularTemperatura(passos: EventoAcesso[]): Temperatura {
     score += 14;
     motivos.push('Avaliou carro na troca');
   }
-  if (passos.some((p) => p.acao === 'lead_formulario')) {
+  if (passos.some(enviouContato)) {
     score += 40;
     motivos.push('Deixou nome e telefone');
+  } else if (passos.some((p) => p.acao === 'lead_formulario')) {
+    score += 8;
+    motivos.push('Abriu o formulário e não enviou');
   }
 
-  const converteu = passos.some((p) => p.acao === 'whatsapp_click' || p.acao === 'lead_formulario');
+  const converteu = passos.some((p) => p.acao === 'whatsapp_click' || enviouContato(p));
   if (passos.some((p) => p.acao === 'whatsapp_click')) {
     score += 45;
     motivos.push('Clicou no WhatsApp');

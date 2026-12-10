@@ -144,6 +144,8 @@ export function eventosDesde(desdeMs: number): EventoAcesso[] {
   const zerado = Date.parse(getSettings().zeradoEm ?? '') || 0;
   for (const ev of estado().eventos.values()) {
     if (Date.parse(ev.criado_em) < zerado) continue;
+    // acesso de fora do Brasil num feirão local é robô (a Meta revisa os anúncios a partir dos EUA)
+    if (ev.pais && ev.pais !== 'BR') continue;
     if (Date.parse(ev.criado_em) >= desdeMs || Date.parse(ev.atualizado_em) >= desdeMs) out.push(ev);
   }
   return out;
