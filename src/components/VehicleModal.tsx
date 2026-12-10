@@ -26,6 +26,8 @@ import {
   buildRefCarro,
   buildVehicleWhatsappMessage,
   getSiglaFromCodigo,
+  FOTO_EM_BREVE,
+  usarFotoEmBreve,
 } from '@/lib/config';
 import { formatKmDisplay } from '@/lib/filters';
 import { finalizarVisaoVeiculo, iniciarVisaoVeiculo, registrarInteracaoVeiculo } from '@/lib/acessos/cliente';
@@ -184,6 +186,7 @@ export function VehicleModal({
                                     alt={`${veiculo.titulo} — foto ${idx + 1} de ${fotos.length}`}
                                     loading={idx === 0 ? 'eager' : 'lazy'}
                                     onClick={() => setLightboxOpen(true)}
+                                    onError={usarFotoEmBreve}
                                     className="h-full w-full cursor-zoom-in object-cover"
                                   />
                                 </div>
@@ -191,10 +194,12 @@ export function VehicleModal({
                             </div>
                           </div>
                         ) : (
-                          <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
-                            <Car className="h-14 w-14 opacity-40" />
-                            <span className="text-sm">Fotos disponíveis pelo WhatsApp</span>
-                          </div>
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={FOTO_EM_BREVE}
+                            alt={`${veiculo.titulo} — novidade chegando, fotos em breve`}
+                            className="h-full w-full object-cover"
+                          />
                         )}
 
                         {fotos.length > 0 && (
@@ -258,6 +263,7 @@ export function VehicleModal({
                                 src={url}
                                 alt={`Miniatura ${idx + 1}`}
                                 loading="lazy"
+                                onError={usarFotoEmBreve}
                                 className="h-full w-full object-cover"
                               />
                             </button>

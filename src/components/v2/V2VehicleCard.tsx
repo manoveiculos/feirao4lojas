@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Camera, CheckCircle2, Sparkles } from 'lucide-react';
 import { formatKmDisplay } from '@/lib/filters';
+import { FOTO_EM_BREVE, usarFotoEmBreve } from '@/lib/config';
 import type { Veiculo } from '@/lib/types';
 import { estimateInstallment, formatBrlShort } from './v2-utils';
 
@@ -20,18 +21,13 @@ export function V2VehicleCard({ vehicle }: { vehicle: Veiculo }) {
     >
       {/* Frame fotográfico editorial uniforme — funciona com fotos reais de pátio */}
       <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#090b0e]/[0.08] bg-[#f4f6f8]">
-        {vehicle.fotoCapa ? (
-          <img
-            src={vehicle.fotoCapa}
-            alt={`${vehicle.titulo} ${vehicle.anoTexto}`}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs text-[#5b6472]">
-            Foto em atualização
-          </div>
-        )}
+        <img
+          src={vehicle.fotoCapa || FOTO_EM_BREVE}
+          alt={`${vehicle.titulo} ${vehicle.anoTexto}`}
+          loading="lazy"
+          onError={usarFotoEmBreve}
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+        />
 
         {/* Badges limpos no topo */}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5">

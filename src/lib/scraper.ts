@@ -424,7 +424,9 @@ async function extractAltoValeLikeStore(
           .first()
           .text()
       );
-      const preco = priceFromLd ?? priceFromDom;
+      // Com a ficha estruturada do carro, só o preço dela vale: em anúncio "Sob consulta" o
+      // primeiro "R$" da página é de um carro da lista de semelhantes.
+      const preco = vehicleLd ? priceFromLd : priceFromDom;
 
       // KM
       const km =
