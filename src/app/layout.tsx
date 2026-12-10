@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { Toaster } from 'sonner';
 import { Telemetria } from '@/components/Telemetria';
 import { TrackingScripts } from '@/components/TrackingScripts';
 import { FEIRAO_CONFIG } from '@/lib/config';
 import './globals.css';
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  style: ['normal', 'italic'],
+// Fontes dentro do projeto: o build não depende do Google Fonts (já derrubou uma publicação).
+const plusJakarta = localFont({
+  src: [
+    { path: './fonts/plus-jakarta-sans.woff2', weight: '400 800', style: 'normal' },
+    { path: './fonts/plus-jakarta-sans-italic.woff2', weight: '400 800', style: 'italic' },
+  ],
   variable: '--font-jakarta',
   adjustFontFallback: false,
 });
