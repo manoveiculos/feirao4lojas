@@ -624,11 +624,42 @@ export function incorporarAgenda(itens: Agendamento[]): number {
   return n;
 }
 
+/**
+ * Painel zerado no banco (settings.zeradoEm): descarta da memória e dos arquivos locais tudo o que é
+ * anterior ao corte, senão a cópia do servidor continuaria na tela ou voltaria para o banco.
+ * Quem pediu para não receber mensagem (optout) fica, para o agente não voltar a chamar.
+ */
+export function descartarAnterioresA(corte: string): void {
+  const s = state();
+  const antes = (iso: string) => ts(iso) < ts(corte);
+  for (const l of [...s.leads.values()]) {
+    if (l.status === 'optout' || !antes(l.criadoEm)) continue;
+    for (const m of s.mensagens.get(l.id) ?? []) if (m.waId) s.waIds.delete(m.waId);
+    s.leads.delete(l.id);
+    s.porTelefone.delete(l.telefone);
+    s.mensagens.delete(l.id);
+  }
+  s.eventos = s.eventos.filter((e) => !antes(e.ts));
+  for (const c of [...s.cliques.values()]) if (antes(c.ts)) s.cliques.delete(c.sid);
+  for (const e of [...s.espera.values()]) if (antes(e.createdAt)) s.espera.delete(e.id);
+  for (const a of [...s.agenda.values()]) if (antes(a.criadoEm)) s.agenda.delete(a.id);
+
+  writeAtomic('leads.json', [...s.leads.values()]);
+  writeAtomic('cliques.json', [...s.cliques.values()]);
+  writeAtomic('lista_espera.json', [...s.espera.values()]);
+  writeAtomic('agendamentos.json', [...s.agenda.values()]);
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const jsonl = (nome: string, linhas: unknown[]) => fs.writeFileSync(file(nome), linhas.map((r) => JSON.stringify(r) + '\n').join(''), 'utf8');
+  jsonl('mensagens.jsonl', [...s.mensagens.values()].flat());
+  jsonl('eventos.jsonl', s.eventos);
+}
+
 /** Configurações salvas por outra instância (ex.: agente ligado/desligado no topo do admin). */
 export function incorporarSettings(remoto: Settings | null): boolean {
   if (!remoto) return false;
   const s = state();
   if (ts(remoto.atualizadoEm) <= ts(s.settings.atualizadoEm)) return false;
+  if (remoto.zeradoEm && remoto.zeradoEm !== s.settings.zeradoEm) descartarAnterioresA(remoto.zeradoEm);
   s.settings = { ...SETTINGS_PADRAO, ...remoto };
   writeAtomic('settings.json', s.settings);
   return true;
@@ -646,6 +677,7 @@ export async function hidratarDoBanco(): Promise<{ origem: 'banco' | 'arquivos' 
   const s = state();
   try {
     const d = await carregarDoBanco();
+    if (d.settings?.zeradoEm) descartarAnterioresA(d.settings.zeradoEm);
     if (d.leads.length === 0 && s.leads.size > 0) {
       for (const l of s.leads.values()) espelharLead(l);
       for (const arr of s.mensagens.values()) for (const m of arr) espelharMensagem(m, s.leads.get(m.leadId));

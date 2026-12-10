@@ -153,6 +153,13 @@ export async function carregarAds(periodo: Periodo): Promise<ResultadoAds> {
     }
   }
 
+  // Os links do feed levam utm_campaign=catalogo, que não é o nome da campanha na Meta:
+  // vai para a campanha com "catálogo" no nome (havendo mais de uma, a que mais gastou).
+  const doCatalogo = [...porCampanha.values()]
+    .filter((c) => c.campanha.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes('catalogo'))
+    .sort((a, b) => b.gasto - a.gasto)[0];
+  if (doCatalogo && !porNome.has('catalogo')) porNome.set('catalogo', doCatalogo.campanhaId);
+
   let semLeads = 0;
   let semQual = 0;
   for (const l of leads) {

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { getSettings } from '../db/store';
 import type { EventoAcesso } from './tipos';
 
 /**
@@ -140,7 +141,11 @@ export function registrarEvento(novo: EventoAcesso): void {
 
 export function eventosDesde(desdeMs: number): EventoAcesso[] {
   const out: EventoAcesso[] = [];
-  for (const ev of estado().eventos.values()) if (Date.parse(ev.criado_em) >= desdeMs || Date.parse(ev.atualizado_em) >= desdeMs) out.push(ev);
+  const zerado = Date.parse(getSettings().zeradoEm ?? '') || 0;
+  for (const ev of estado().eventos.values()) {
+    if (Date.parse(ev.criado_em) < zerado) continue;
+    if (Date.parse(ev.criado_em) >= desdeMs || Date.parse(ev.atualizado_em) >= desdeMs) out.push(ev);
+  }
   return out;
 }
 

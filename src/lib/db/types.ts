@@ -205,6 +205,8 @@ export interface AjusteVeiculo {
 }
 
 export interface Settings {
+  /** Painel zerado: o que é anterior a esta data (ISO) foi apagado e não volta dos arquivos locais. */
+  zeradoEm?: string;
   /** Por urlOriginal (o id se repete em anúncios de título longo). */
   estoqueAjustes?: Record<string, AjusteVeiculo>;
   custos?: ConfigCustos;

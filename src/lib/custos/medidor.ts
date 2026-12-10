@@ -147,5 +147,6 @@ export async function lerUsos(desdeIso: string): Promise<UsoApi[]> {
     /* sem arquivo ainda */
   }
   for (const u of locais) if (u.ts >= desdeIso && !porId.has(u.id)) porId.set(u.id, u);
-  return [...porId.values()].sort((a, b) => a.ts.localeCompare(b.ts));
+  const zerado = getSettings().zeradoEm ?? '';
+  return [...porId.values()].filter((u) => Date.parse(u.ts) >= (Date.parse(zerado) || 0)).sort((a, b) => a.ts.localeCompare(b.ts));
 }
