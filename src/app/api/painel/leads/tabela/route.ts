@@ -42,7 +42,7 @@ function linha(l: Lead) {
     prazo: p.prazoCompra ?? '',
     visita: l.visita.quando ?? '',
     canal: l.origem.canal,
-    campanha: l.origem.utm_campaign || (l.origem.ad_id ? `ad ${l.origem.ad_id}` : ''),
+    campanha: l.origem.utm_campaign || (l.origem.ad_id ? `Anúncio: ${l.origem.ad_headline || l.origem.ad_id}` : ''),
     origemUtm: l.origem.utm_source,
     resumo: l.resumo,
     mensagens: l.totalMensagensLead,

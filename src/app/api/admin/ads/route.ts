@@ -11,5 +11,5 @@ export async function GET(req: NextRequest) {
   if ('erro' in a) return a.erro;
   const p = req.nextUrl.searchParams.get('periodo') as Periodo;
   const periodo: Periodo = PERIODOS.includes(p) ? p : 'last_7d';
-  return NextResponse.json(await carregarAds(periodo), { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json(await carregarAds(periodo, { comContatos: a.sessao.papel === 'admin' }), { headers: { 'Cache-Control': 'no-store' } });
 }
