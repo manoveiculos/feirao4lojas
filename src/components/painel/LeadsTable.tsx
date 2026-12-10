@@ -29,6 +29,11 @@ const PRAZO: Record<string, string> = { imediato: 'Imediato', ate_7_dias: 'Até 
 
 const FILTROS = ['q', 'status', 'temp', 'canal', 'campanha', 'loja', 'de', 'ate', 'scoreMin', 'qualificado', 'humano', 'troca', 'visita', 'semResposta'] as const;
 
+/** Nome do campo no cartão do celular (no computador o cabeçalho da tabela já diz). */
+const Rotulo = ({ children }: { children: React.ReactNode }) => (
+  <span className="block text-[10px] font-bold uppercase text-slate-400 lg:hidden">{children}</span>
+);
+
 export function LeadsTable({ admin, baseConversas }: { admin: boolean; baseConversas: string }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -82,7 +87,8 @@ export function LeadsTable({ admin, baseConversas }: { admin: boolean; baseConve
     </button>
   );
 
-  const th = 'whitespace-nowrap px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500';
+  const th = 'px-3 py-2 text-left align-bottom text-[11px] font-bold uppercase tracking-wide text-slate-500';
+  const td = 'min-w-0 break-words px-3 py-2 align-top';
   const sel = 'h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm';
 
   return (
@@ -162,56 +168,82 @@ export function LeadsTable({ admin, baseConversas }: { admin: boolean; baseConve
         </a>
       </div>
 
-      {/* Tabela */}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[1100px] text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50">
-            <tr>
-              <th className={th}><button onClick={() => ordenarPor('nome')} className="cursor-pointer font-bold uppercase">Lead{seta('nome')}</button></th>
-              {admin && <th className={th}>Loja</th>}
-              <th className={th}>Status</th>
-              <th className={th}><button onClick={() => ordenarPor('score')} className="cursor-pointer font-bold uppercase">Score{seta('score')}</button></th>
-              <th className={th}>Interesse</th>
-              <th className={th}><button onClick={() => ordenarPor('orcamento')} className="cursor-pointer font-bold uppercase">Orçamento{seta('orcamento')}</button></th>
-              <th className={th}>Troca</th>
-              <th className={th}>Prazo</th>
-              <th className={th}>Visita</th>
-              <th className={th}>Origem</th>
-              <th className={th}><button onClick={() => ordenarPor('criado')} className="cursor-pointer font-bold uppercase">Entrou{seta('criado')}</button></th>
-              <th className={th}><button onClick={() => ordenarPor('ultima')} className="cursor-pointer font-bold uppercase">Últ. msg{seta('ultima')}</button></th>
-              <th className={th} />
+      {/* Tabela: colunas agrupadas para caber na largura da tela; no celular cada lead vira um cartão */}
+      <div className="rounded-2xl border border-slate-200 bg-white">
+        <table className="block w-full text-sm lg:table lg:table-fixed">
+          <colgroup>
+            <col className="w-[18%]" />
+            <col className="w-[15.5%]" />
+            <col className="w-[17%]" />
+            <col className="w-[18%]" />
+            <col className="w-[11.5%]" />
+            <col className="w-[9%]" />
+            <col className="w-[6.5rem]" />
+          </colgroup>
+          <thead className="block rounded-t-2xl border-b border-slate-200 bg-slate-50 lg:table-header-group">
+            <tr className="flex flex-wrap lg:table-row">
+              <th className={th}>
+                <button onClick={() => ordenarPor('nome')} className="cursor-pointer font-bold uppercase">Lead{seta('nome')}</button>
+              </th>
+              <th className={th}>Status · <button onClick={() => ordenarPor('score')} className="cursor-pointer font-bold uppercase">Score{seta('score')}</button></th>
+              <th className={`${th} hidden lg:table-cell`}>Interesse</th>
+              <th className={th}><button onClick={() => ordenarPor('orcamento')} className="cursor-pointer font-bold uppercase">Orçamento{seta('orcamento')}</button><span className="hidden lg:inline"> · Troca</span></th>
+              <th className={`${th} hidden lg:table-cell`}>Origem</th>
+              <th className={th}>
+                <button onClick={() => ordenarPor('criado')} className="cursor-pointer whitespace-nowrap font-bold uppercase">Entrou{seta('criado')}</button>
+              </th>
+              <th className={th}>
+                <button onClick={() => ordenarPor('ultima')} className="cursor-pointer font-bold uppercase lg:sr-only">Últ. msg{seta('ultima')}</button>
+              </th>
             </tr>
           </thead>
-          <tbody>
-            {carregando && !data && <tr><td colSpan={13} className="p-6 text-center text-slate-400">Carregando…</td></tr>}
-            {data?.leads.length === 0 && <tr><td colSpan={13} className="p-8 text-center text-slate-400">Nenhum lead com esses filtros.</td></tr>}
+          <tbody className="block lg:table-row-group">
+            {carregando && !data && <tr className="block lg:table-row"><td colSpan={7} className="block p-6 text-center text-slate-400 lg:table-cell">Carregando…</td></tr>}
+            {data?.leads.length === 0 && <tr className="block lg:table-row"><td colSpan={7} className="block p-8 text-center text-slate-400 lg:table-cell">Nenhum lead com esses filtros.</td></tr>}
             {data?.leads.map((l) => (
-              <tr key={l.id} className="border-t border-slate-100 align-top hover:bg-slate-50">
-                <td className="px-3 py-2">
+              <tr key={l.id} className="grid grid-cols-2 border-t border-slate-100 py-1 align-top first:border-t-0 hover:bg-slate-50 lg:table-row lg:py-0">
+                <td className={td}>
                   <Link href={`${baseConversas}?lead=${l.id}`} className="font-bold text-slate-900 hover:text-orange-600">
                     {l.naoLidas > 0 && <i className="mr-1.5 inline-block h-2 w-2 rounded-full bg-orange-500" aria-label="mensagem nova" />}
                     {l.nome || 'Sem nome'}
                   </Link>
                   <div className="text-xs text-slate-500">+{l.telefone}</div>
+                  {admin && l.lojaNome && <div className="text-xs font-semibold text-slate-700">{l.lojaNome}</div>}
                   {l.humano && <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 text-[10px] font-bold text-amber-800">humano</span>}
                 </td>
-                {admin && <td className="px-3 py-2 text-xs">{l.lojaNome || <span className="text-slate-400">—</span>}</td>}
-                <td className="px-3 py-2">
+                <td className={td}>
                   <select value={l.status} onChange={(e) => trocarStatus(l.id, e.target.value)} aria-label={`Status de ${l.nome || l.telefone}`}
-                    className="h-8 rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold">
+                    className="h-8 w-full max-w-[11rem] rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold">
                     {Object.entries(STATUS_LABEL).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                   </select>
+                  <div className="mt-1"><TempBadge t={l.temperatura} score={l.score} />{l.qualificado && <span className="ml-1 text-emerald-600" title="Qualificado">✓</span>}</div>
                 </td>
-                <td className="px-3 py-2"><TempBadge t={l.temperatura} score={l.score} />{l.qualificado && <span className="ml-1 text-emerald-600" title="Qualificado">✓</span>}</td>
-                <td className="max-w-[14rem] px-3 py-2 text-xs text-slate-700" title={l.resumo || l.interesse}>{l.interesse || '—'}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-xs">{l.orcamento ? brl(l.orcamento) : '—'}{l.entrada ? <div className="text-slate-500">entrada {brl(l.entrada)}</div> : null}</td>
-                <td className="px-3 py-2 text-xs">{l.troca || '—'}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-xs">{PRAZO[l.prazo] ?? '—'}</td>
-                <td className="px-3 py-2 text-xs">{l.visita || '—'}</td>
-                <td className="max-w-[11rem] px-3 py-2 text-xs"><div>{CANAL[l.canal] ?? l.canal}</div>{l.campanha && <div className="truncate text-slate-500" title={l.campanha}>{l.campanha}</div>}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-600">{hora(l.criadoEm)}</td>
-                <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-600">{l.ultimaMensagemEm ? hora(l.ultimaMensagemEm) : '—'}</td>
-                <td className="px-3 py-2"><Link href={`${baseConversas}?lead=${l.id}`} className="rounded-lg bg-orange-500 px-2.5 py-1 text-xs font-bold text-white hover:bg-orange-600">Conversa</Link></td>
+                <td className={`${td} text-xs text-slate-700`} title={l.resumo || l.interesse}>
+                  <Rotulo>Interesse</Rotulo>
+                  {l.interesse || '—'}
+                </td>
+                <td className={`${td} text-xs`}>
+                  <Rotulo>Negociação</Rotulo>
+                  {!l.orcamento && !l.entrada && !l.troca && !PRAZO[l.prazo] && !l.visita && '—'}
+                  {l.orcamento ? <div className="font-semibold">{brl(l.orcamento)}</div> : null}
+                  {l.entrada ? <div className="text-slate-500">Entrada {brl(l.entrada)}</div> : null}
+                  {l.troca && <div className="line-clamp-3" title={l.troca}><b>Troca:</b> {l.troca}</div>}
+                  {PRAZO[l.prazo] && <div><b>Prazo:</b> {PRAZO[l.prazo]}</div>}
+                  {l.visita && <div><b>Visita:</b> {l.visita}</div>}
+                </td>
+                <td className={`${td} text-xs`}>
+                  <Rotulo>Origem</Rotulo>
+                  <div>{CANAL[l.canal] ?? l.canal}</div>
+                  {l.campanha && <div className="text-slate-500">{l.campanha}</div>}
+                </td>
+                <td className={`${td} text-xs text-slate-600`}>
+                  <Rotulo>Entrou · Últ. msg</Rotulo>
+                  <div title="Entrou">{hora(l.criadoEm)}</div>
+                  <div className="text-slate-400" title="Última mensagem">{l.ultimaMensagemEm ? hora(l.ultimaMensagemEm) : '—'}</div>
+                </td>
+                <td className={`${td} col-span-2 lg:px-2 lg:text-right`}>
+                  <Link href={`${baseConversas}?lead=${l.id}`} className="block rounded-lg bg-orange-500 py-2 text-center text-xs font-bold text-white hover:bg-orange-600 lg:inline-block lg:px-2 lg:py-1">Conversa</Link>
+                </td>
               </tr>
             ))}
           </tbody>
