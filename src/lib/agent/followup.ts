@@ -24,7 +24,7 @@ function interesse(lead: Lead): string {
   const cod = cods[cods.length - 1];
   if (cod) {
     const v = loadEstoque().veiculos.find((x) => x.codigo === cod);
-    if (v) return `o ${v.marca} ${v.modelo} ${v.anoTexto}`.replace(/s{2,}/g, ' ');
+    if (v) return `o ${v.marca} ${v.modelo} ${v.anoTexto}`.replace(/\s{2,}/g, ' ');
   }
   return lead.perfil.marca_modelo || (lead.perfil.categoria ? `um ${lead.perfil.categoria}` : '');
 }
@@ -50,8 +50,11 @@ export function textoFollowup(lead: Lead, etapa: number): string {
     lead.perfil.formaPagamento === 'financiamento' ? 'a 1ª parcela fica só depois do Carnaval' : 'avaliamos seu usado na hora';
 
   if (etapa === 0) return carro ? `${oi} Ainda quer ver ${carro}? Te mando mais fotos 😉` : `${oi} Ficou alguma dúvida? Posso te ajudar por aqui 🙂`;
-  if (etapa === 1) return (carro ? `${oi} ${evento} E ${beneficio}. Quer reservar um horário pra ver ${carro}?` : `${oi} ${evento} E ${beneficio}. Quer que eu reserve um horário pra você?`).replace(/s{2,}/g, ' ');
-  return `${oi} Vou pausar por aqui. Quando quiser retomar, é só me chamar 🙏`;
+  if (etapa === 1) return (carro ? `${oi} ${evento} E ${beneficio}. Quer reservar um horário pra ver ${carro}?` : `${oi} ${evento} E ${beneficio}. Quer que eu reserve um horário pra você?`).replace(/\s{2,}/g, ' ');
+  // da 3ª em diante: alterna o assunto para não repetir a mesma frase
+  return etapa % 2 === 0
+    ? `${oi} Ainda está procurando carro? Posso separar opções novas pra você 🙂`
+    : `${oi} Quer que a gente avalie seu usado? É só me dizer o modelo e o ano 🙂`;
 }
 
 /**
@@ -67,19 +70,25 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
   for (const lead of listLeads()) {
     if (lead.teste || lead.humano || lead.arquivadoEm || lead.status === 'optout' || !lead.agenteAtivo) continue;
 
-    // ── Follow-up ──
+    // ── Rede de segurança: lead elegível, parado há mais de 1 h e sem agendamento volta para a fila ──
     if (
       s.followupsAtivos &&
-      lead.proximoFollowupEm &&
-      Date.parse(lead.proximoFollowupEm) <= agora.getTime() &&
-      lead.followupsEnviados < s.maxFollowups &&
-      !['comprou', 'perdido', 'visitou'].includes(lead.status)
+      !lead.proximoFollowupEm &&
+      lead.ultimaMensagemEm &&
+      agora.getTime() - Date.parse(lead.ultimaMensagemEm) > 3600_000 &&
+      podeReceberFollowup(lead).ok
     ) {
+      marcarProximoFollowup(lead);
+      continue;
+    }
+
+    // ── Follow-up ──
+    if (s.followupsAtivos && lead.proximoFollowupEm && Date.parse(lead.proximoFollowupEm) <= agora.getTime()) {
       // o cliente pode ter respondido (ou um humano assumido) em outra instância
       await sincronizarLead(lead.id);
       const fresco = getLead(lead.id);
       if (!fresco || fresco.humano || fresco.arquivadoEm || fresco.status === 'optout' || !fresco.proximoFollowupEm || Date.parse(fresco.proximoFollowupEm) > agora.getTime() || fresco.followupsEnviados !== lead.followupsEnviados) continue;
-      // regras de respeito: quem recusou, pediu espaço, está na lista de espera ou já tem consultor não recebe
+      // só para se a loja está atendendo ou o cliente não quer contato
       const pode = podeReceberFollowup(fresco);
       if (!pode.ok) {
         updateLead(lead.id, { proximoFollowupEm: null });
@@ -88,16 +97,11 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
       const etapa = lead.followupsEnviados;
       // a Val escreve lendo a conversa; sem IA disponível, usa o texto de reserva
       const ia = await gerarFollowupIA(fresco, etapa);
-      if (ia === '') {
-        // a IA concluiu que não há nada útil a dizer: melhor silêncio que insistência
-        updateLead(lead.id, { proximoFollowupEm: null });
-        continue;
-      }
       const r = await enviarTexto(lead, ia ?? textoFollowup(fresco, etapa), { autor: 'agente' });
       if (r.ok) {
         updateLead(lead.id, { followupsEnviados: etapa + 1, ultimoFollowupEm: agora.toISOString(), followupsTotal: (lead.followupsTotal ?? 0) + 1 });
         addEvento({ tipo: 'followup', leadId: lead.id, lojaSlug: lead.lojaSlug, meta: { etapa } });
-        marcarProximoFollowup(lead);
+        marcarProximoFollowup(getLead(lead.id)!);
         followups++;
       } else {
         // evita martelar um número com erro: tenta de novo em 1h

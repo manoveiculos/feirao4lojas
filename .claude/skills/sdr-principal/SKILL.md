@@ -59,9 +59,26 @@ Rede de segurança: se o lead atingir a qualificação forte (score ≥ `scoreQu
 - Agrupamento: espera `AGENT_DEBOUNCE_MS` (padrão 8000) depois da última mensagem; se chegar mensagem durante a geração, a resposta é descartada e o agente roda de novo com tudo (`rodarAgenteAgrupado` em `inbound.ts`).
 - Foto do cliente: baixada (Evolution `getBase64FromMediaMessage`, como no CRM da Manos), reduzida e entregue ao Claude como imagem (últimas 3). Áudio: transcrito pela OpenAI (`OPENAI_API_KEY`, modelo `gpt-4o-mini-transcribe`) — sem a chave, o agente pede para escrever. Ver `src/lib/whatsapp/midia.ts`.
 - Pedido de pessoa: `transferir_para_humano` pausa o agente, roteia/avisa a loja e **sempre** avisa o admin (`gerenteTelefone`).
-- Follow-up automático: 2 h / 24 h / 72 h sem resposta, 8h–20h, textos de 1–2 linhas (`followup.ts`).
+- Follow-up automático: persistente (ver a seção **Follow-up persistente** abaixo).
 - Opt-out ("parar") é tratado no `inbound.ts` antes do agente.
 - Teste com rede simulada: `npm run test:agente`.
+
+## Follow-up persistente
+
+O follow-up **não desiste**. Cadência: 2 h / 24 h / 72 h sem resposta e, daí em diante, **a cada 72 h** (o último valor de `followupHoras` se repete). Só entre 8h e 20h, nunca dois em menos de 20 h, textos de 1–2 linhas. Quando o cliente responde, a cadência recomeça.
+
+Só existem **dois motivos** para parar (`podeReceberFollowup()` em `src/lib/agent/respeito.ts`):
+
+| Motivo | Como o sistema sabe |
+|---|---|
+| **A loja está atendendo** | atendimento humano (`humano`), loja já avisada pelo roteador (`roteadoEm` + `lojaNotificadaEm`), ou status `visitou` / `comprou` |
+| **O cliente não quer contato** | opt-out ("parar"), `naoPerturbar` (pediu espaço), ou a equipe marcou `perdido` / arquivou a conversa |
+
+**Não** são motivo para parar: "vou pensar", "vou falar com meu marido/esposa", "depois te retorno", estar na lista de espera, nunca ter respondido, ou quantos follow-ups já saíram.
+
+- A IA sempre escreve uma mensagem, com um ângulo diferente a cada tentativa (`gerarFollowupIA()`); se não conseguir, sai o texto de reserva (`textoFollowup()`).
+- Lead elegível que ficou sem agendamento é reagendado pelo próprio tick (`followup.ts`).
+- Leads com `teste` ou com o agente desativado não recebem nada.
 
 ## Como testar sem disparar WhatsApp real
 

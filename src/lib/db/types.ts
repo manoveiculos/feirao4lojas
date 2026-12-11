@@ -215,7 +215,7 @@ export interface Settings {
   boasVindasProativas: boolean;
   followupsAtivos: boolean;
   maxFollowups: number;
-  /** Horas de espera para cada follow-up */
+  /** Horas de espera para cada follow-up; o último valor se repete até a loja atender ou o cliente não querer contato */
   followupHoras: number[];
   modelo: string;
   /** Nome da consultora virtual (ex.: "Val") */

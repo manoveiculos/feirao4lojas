@@ -2,7 +2,7 @@ import { FEIRAO_CONFIG } from '../config';
 import { addMensagem, getLead, getSettings, marcarWaIdProcessado, updateLead } from '../db/store';
 import type { Lead, MensagemAutor } from '../db/types';
 import { digitandoWa, enviarImagemWa, enviarTextoWa } from './provider';
-import { INTERVALO_MIN_FOLLOWUP_MS, MAX_FOLLOWUPS_TOTAL } from '../agent/respeito';
+import { INTERVALO_MIN_FOLLOWUP_MS, podeReceberFollowup } from '../agent/respeito';
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -150,14 +150,9 @@ export async function enviarAvisoInterno(telefone: string, texto: string): Promi
 
 export function marcarProximoFollowup(lead: Lead): void {
   const s = getSettings();
-  if (!s.followupsAtivos || lead.humano || lead.arquivadoEm || lead.status === 'optout') {
-    updateLead(lead.id, { proximoFollowupEm: null });
-    return;
-  }
-  const idx = lead.followupsEnviados;
-  const horas = s.followupHoras[idx];
-  // sem follow-up para quem pediu espaço, nunca respondeu ou já esgotou o limite (respeito.ts)
-  if (idx >= s.maxFollowups || horas === undefined || lead.naoPerturbar || (lead.followupsTotal ?? 0) >= MAX_FOLLOWUPS_TOTAL || lead.totalMensagensLead < 1) {
+  // passou do fim da lista: o último intervalo se repete (o follow-up não desiste)
+  const horas = s.followupHoras[Math.min(lead.followupsEnviados, s.followupHoras.length - 1)];
+  if (!s.followupsAtivos || horas === undefined || !podeReceberFollowup(lead).ok) {
     updateLead(lead.id, { proximoFollowupEm: null });
     return;
   }
