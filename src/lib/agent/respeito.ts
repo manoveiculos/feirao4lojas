@@ -1,4 +1,4 @@
-import { getLead, listEspera, updateLead } from '../db/store';
+import { getLead, updateLead } from '../db/store';
 import type { Lead } from '../db/types';
 
 /**
@@ -7,8 +7,6 @@ import type { Lead } from '../db/types';
  * descartar_veiculo e nao_perturbar, e esta camada pega o que escapar.
  */
 
-/** Máximo de follow-ups automáticos por lead (vida inteira da conversa). */
-export const MAX_FOLLOWUPS_TOTAL = 2;
 /** Intervalo mínimo entre dois follow-ups do mesmo lead. */
 export const INTERVALO_MIN_FOLLOWUP_MS = 20 * 3600_000;
 
@@ -21,7 +19,7 @@ const norm = (s: string) =>
 const RE_DESCARTE =
   /\bnao (quero|gostei|me interessa)\b.{0,25}\b(essa|esse|ela|ele|este|esta|aquela|aquele|o carro|a kicks)\b|\bja (te )?(disse|falei) que nao\b|\bnao (me )?interessa\b|\bpode (tirar|esquecer|descartar)\b/;
 const RE_ESPACO =
-  /\bja (te )?(disse|falei)\b|\bso me (chame|chama|avise|avisa|procure)\b|\b(para|pare|chega) de (insistir|me (mandar|chamar|perturbar))\b|\bnao (me )?(chame|chama|procure|mande|perturbe|insista)\b|\bnao precisa (me )?(chamar|insistir|mandar)\b|\bsem insistir\b/;
+  /\bja (te )?(disse|falei)\b(?! (com|pra|para|pro|ao|a minha|a meu)\b)|\bso me (chame|chama|avise|avisa|procure)\b|\b(para|pare|chega) de (insistir|me (mandar|chamar|perturbar))\b|\bnao (me )?(chame|chama|procure|mande|perturbe|insista)\b|\bnao precisa (me )?(chamar|insistir|mandar)\b|\bsem insistir\b/;
 
 export interface Recusa {
   descartarUltimoCarro: boolean;
@@ -65,26 +63,24 @@ export function aplicarRecusa(leadId: string, texto: string): Recusa {
   return r;
 }
 
-/** Tem pedido ativo na lista de espera? Então o combinado é "chamo quando entrar": nada de follow-up. */
-export function temEsperaAtiva(leadId: string): boolean {
-  return listEspera().some((e) => e.leadId === leadId && (e.status === 'aguardando' || e.status === 'notificado'));
-}
-
 /**
- * Este lead pode receber um follow-up automático agora?
- * Nunca para: quem nunca respondeu, quem pediu espaço, quem está na lista de espera,
- * quem já tem um consultor da loja avisado, atendimento humano, opt-out e leads encerrados.
+ * Este lead pode receber um follow-up automático?
+ * O follow-up é persistente: só para quando a loja está atendendo ou o cliente não quer contato.
+ * (Regra documentada em .claude/skills/sdr-principal.)
  */
 export function podeReceberFollowup(lead: Lead): { ok: boolean; motivo?: string } {
   if (lead.teste || !lead.agenteAtivo) return { ok: false, motivo: 'agente inativo' };
-  if (lead.humano) return { ok: false, motivo: 'atendimento humano' };
+
+  // não quer contato
   if (lead.status === 'optout') return { ok: false, motivo: 'opt-out' };
-  if (['comprou', 'perdido', 'visitou'].includes(lead.status)) return { ok: false, motivo: `status ${lead.status}` };
   if (lead.naoPerturbar) return { ok: false, motivo: 'pediu para não ser incomodado' };
-  if (lead.totalMensagensLead < 1) return { ok: false, motivo: 'nunca respondeu' };
+  if (lead.status === 'perdido' || lead.arquivadoEm) return { ok: false, motivo: 'marcado sem interesse pela equipe' };
+
+  // a loja está atendendo
+  if (lead.humano) return { ok: false, motivo: 'atendimento humano' };
   if (lead.roteadoEm && lead.lojaNotificadaEm) return { ok: false, motivo: 'já está com um consultor da loja' };
-  if (temEsperaAtiva(lead.id)) return { ok: false, motivo: 'na lista de espera' };
-  if ((lead.followupsTotal ?? 0) >= MAX_FOLLOWUPS_TOTAL) return { ok: false, motivo: 'limite de follow-ups' };
+  if (lead.status === 'visitou' || lead.status === 'comprou') return { ok: false, motivo: `status ${lead.status}` };
+
   return { ok: true };
 }
 

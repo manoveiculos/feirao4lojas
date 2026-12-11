@@ -309,26 +309,18 @@ async function main() {
     await executarTick(agoraTick);
     ok(!enviadosWa.slice(antes1).some((x) => x.numero === t1), 'NENHUM follow-up para quem pediu espaço');
 
-    // b) lista de espera ativa: sem follow-up
+    // b) lista de espera ativa: o follow-up continua
     const t2 = tel();
     respostasClaude = [textoClaude('Anotado!')];
     await (await chegar({ telefone: t2, texto: 'tem corolla cross?' }))();
     const l2 = store.findLeadByTelefone(t2)!;
     store.addEspera({ leadId: l2.id, telefone: t2, nome: 'X', marca: null, modelo: 'Corolla Cross', categoria: 'suv', anoMinimo: null, precoMaximo: null, cambio: null, temTroca: null, observacoes: '' });
-    aguardarTodos();
-    store.updateLead(l2.id, { proximoFollowupEm: vencido, followupsEnviados: 0 });
-    const antes2 = enviadosWa.length;
-    await executarTick(agoraTick);
-    ok(!enviadosWa.slice(antes2).some((x) => x.numero === t2), 'sem follow-up para quem está na lista de espera');
+    ok(podeReceberFollowup(store.getLead(l2.id)!).ok, 'lista de espera não interrompe o follow-up');
 
-    // c) quem nunca respondeu não recebe follow-up
+    // c) quem nunca respondeu também recebe
     const t3 = tel();
     const { lead: l3 } = (await import('../src/lib/agent/inbound')).obterOuCriarLead(t3, { nome: 'Geraldo' });
-    aguardarTodos();
-    store.updateLead(l3.id, { proximoFollowupEm: vencido, followupsEnviados: 0 });
-    const antes3 = enviadosWa.length;
-    await executarTick(agoraTick);
-    ok(!enviadosWa.slice(antes3).some((x) => x.numero === t3), 'sem follow-up para quem nunca respondeu');
+    ok(podeReceberFollowup(l3).ok, 'quem ainda não respondeu continua na fila');
 
     // d) lead normal: follow-up escrito pela IA, cadência de 20 h e contagem
     const t4 = tel();
@@ -346,20 +338,43 @@ async function main() {
     ok(a4.followupsTotal === 1 && Boolean(a4.ultimoFollowupEm), 'follow-up contado e registrado');
     ok(!a4.proximoFollowupEm || Date.parse(a4.proximoFollowupEm) >= agoraTick.getTime() + 19 * 3600_000, 'próximo follow-up só depois de 20 h (acabou o ciclo de 2 em 2 h)');
 
-    // e) a IA pode decidir pelo silêncio
+    // e) "vou falar com meu marido" não encerra; mesmo se a IA responder NADA, sai o texto de reserva
     const t5 = tel();
     respostasClaude = [textoClaude('Show!')];
-    await (await chegar({ telefone: t5, texto: 'vou pensar com calma' }))();
+    await (await chegar({ telefone: t5, texto: 'ja falei com meu marido, vou pensar' }))();
     const l5 = store.findLeadByTelefone(t5)!;
+    ok(!store.getLead(l5.id)!.naoPerturbar, '"já falei com meu marido" não vira "não perturbar"');
     aguardarTodos();
     store.updateLead(l5.id, { proximoFollowupEm: vencido, followupsEnviados: 0 });
     respostasClaude = [textoClaude('NADA')];
     const antes5 = enviadosWa.length;
     await executarTick(agoraTick);
-    ok(!enviadosWa.slice(antes5).some((x) => x.numero === t5) && !store.getLead(l5.id)!.proximoFollowupEm, 'IA responde NADA: silêncio em vez de insistir');
+    const fu5 = enviadosWa.slice(antes5).filter((x) => x.numero === t5);
+    ok(fu5.length === 1 && !fu5[0].texto.includes('NADA') && Boolean(store.getLead(l5.id)!.proximoFollowupEm), 'IA sem texto: sai o de reserva e o próximo fica agendado');
 
-    // f) limite de 2 follow-ups
-    ok(!podeReceberFollowup({ ...a4, followupsTotal: 2, naoPerturbar: null, humano: false, roteadoEm: null }).ok, 'no máximo 2 follow-ups por lead');
+    // f) sem limite: depois de muitos follow-ups ainda agenda, repetindo o último intervalo
+    aguardarTodos();
+    store.updateLead(l5.id, { proximoFollowupEm: vencido, followupsEnviados: 9, followupsTotal: 9, ultimoFollowupEm: null });
+    respostasClaude = [textoClaude('Ainda procurando? Posso te mandar fotos.')];
+    const antesF = Date.now();
+    const enviadosF = enviadosWa.length;
+    await executarTick(agoraTick);
+    const a5 = store.getLead(l5.id)!;
+    ok(enviadosWa.slice(enviadosF).some((x) => x.numero === t5) && a5.followupsEnviados === 10, '10º follow-up sai normalmente');
+    ok(Boolean(a5.proximoFollowupEm) && Date.parse(a5.proximoFollowupEm!) >= antesF + 71 * 3600_000, 'próximo repete o intervalo de 72 h');
+
+    // f2) só param: loja atendendo ou não quer contato
+    const base = { ...a5, humano: false, naoPerturbar: null, roteadoEm: null, lojaNotificadaEm: null, arquivadoEm: null, status: 'em_atendimento' as const };
+    ok(podeReceberFollowup(base).ok, 'lead em atendimento pela Val recebe');
+    ok(!podeReceberFollowup({ ...base, humano: true }).ok, 'para com atendimento humano');
+    ok(!podeReceberFollowup({ ...base, roteadoEm: vencido, lojaNotificadaEm: vencido }).ok, 'para quando a loja já foi avisada');
+    ok(!podeReceberFollowup({ ...base, status: 'optout' }).ok, 'para no opt-out');
+    ok(!podeReceberFollowup({ ...base, status: 'perdido' }).ok, 'para quando a equipe marca como perdido');
+
+    // f3) lead elegível sem agendamento volta para a fila
+    aguardarTodos();
+    await executarTick(agoraTick);
+    ok(Boolean(store.getLead(l5.id)!.proximoFollowupEm), 'lead parado é reagendado pelo tick');
 
     // g) texto de reserva nunca cita carro recusado; nome preferido
     const lx = { ...store.getLead(l4.id)!, perfil: { ...store.getLead(l4.id)!.perfil, veiculosInteresse: [carro.codigo] }, veiculosDescartados: [carro.codigo] };

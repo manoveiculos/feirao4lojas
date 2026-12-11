@@ -127,7 +127,7 @@ const TOOLS = [
   {
     name: 'nao_perturbar',
     description:
-      'Registra que o cliente pediu espaço: "só me chame se…", "para de insistir", "já te disse", "não me chame". O sistema para TODOS os follow-ups dele (avisos que ele mesmo pediu, como a lista de espera, continuam). Chame e responda curto e com respeito, sem tentar reverter.',
+      'Registra que o cliente NÃO QUER CONTATO: "só me chame se…", "para de insistir", "já te disse que não", "não me chame", "não tenho interesse". NÃO use para "vou pensar", "vou falar com meu marido/esposa" ou "depois te retorno": nesses casos o acompanhamento continua. O sistema para TODOS os follow-ups dele (avisos que ele mesmo pediu, como a lista de espera, continuam). Chame e responda curto e com respeito, sem tentar reverter.',
     input_schema: { type: 'object', properties: { motivo: { type: 'string', description: 'O que o cliente disse, em uma frase' } }, required: ['motivo'] },
   },
   {
@@ -660,7 +660,7 @@ export const MAX_BALOES = 2;
 
 /**
  * Follow-up escrito pela Val lendo a conversa (sem ferramentas, 1 chamada curta).
- * Devolve o texto; '' = não há nada útil a dizer (melhor silêncio); null = IA indisponível (usa o texto de reserva).
+ * Devolve o texto, ou null quando a IA não conseguiu escrever (usa o texto de reserva).
  */
 export async function gerarFollowupIA(lead: Lead, etapa: number): Promise<string | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
@@ -672,12 +672,14 @@ export async function gerarFollowupIA(lead: Lead, etapa: number): Promise<string
     const instrucao: Bloco = {
       type: 'text',
       text:
-        `[instrução interna — não responda a isto como se o cliente tivesse dito] O cliente ficou sem responder. Escreva UMA mensagem de follow-up (etapa ${etapa + 1} de 2), de 1 a 2 linhas, no máximo 220 caracteres, ` +
+        `[instrução interna — não responda a isto como se o cliente tivesse dito] O cliente ficou sem responder. Escreva UMA mensagem de follow-up (tentativa ${etapa + 1}), de 1 a 2 linhas, no máximo 220 caracteres, ` +
         'retomando EXATAMENTE de onde a conversa parou: se você tinha feito uma pergunta (ano/km da troca, entrada, nome, qual carro), retome essa pergunta; se o cliente estava vendo um carro, pergunte se quer fotos ou reservar um horário. ' +
         (nome ? `Trate-o por "${nome}". ` : 'Não use nome. ') +
         `Carros que ele RECUSOU (nunca cite): ${descartados}. ` +
-        'Regras: sem códigos de carro; não comente preço nem diga que passa do orçamento; não presuma financiamento; não repita o que você já disse; um emoji no máximo; não cobre nem insista. ' +
-        'Se NÃO houver nada útil e respeitoso a dizer (cliente recusou, já combinou o próximo passo, pediu para ser chamado só depois), responda apenas: NADA',
+        'Se ele disse que ia pensar, falar com alguém ou dar retorno depois, pergunte com leveza o que decidiram e ofereça um próximo passo. ' +
+        'Nas tentativas seguintes, mude o ângulo (fotos, outra opção parecida, avaliação do usado, horário para visitar). ' +
+        'Regras: sem códigos de carro; não comente preço nem diga que passa do orçamento; não presuma financiamento; não repita o que você já disse; um emoji no máximo; seja persistente sem cobrar nem pressionar. ' +
+        'Sempre escreva a mensagem.',
     };
     const messages: MsgApi[] = [...historico];
     const ultima = messages[messages.length - 1];
@@ -694,7 +696,7 @@ export async function gerarFollowupIA(lead: Lead, etapa: number): Promise<string
         .join(' ')
         .trim()
     );
-    if (!texto || /^\W*NADA\W*$/i.test(texto)) return '';
+    if (!texto || /^\W*NADA\W*$/i.test(texto)) return null;
     const primeira = quebrarEmBaloes(texto, 1)[0] ?? '';
     return primeira.length > 320 ? primeira.slice(0, 320).replace(/\s+\S*$/, '…') : primeira;
   } catch (e) {

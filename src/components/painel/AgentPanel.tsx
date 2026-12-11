@@ -78,13 +78,11 @@ export function AgentPanel() {
             <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">Para <b>ligar ou desligar o agente</b>, use o botão no topo da página (vale na hora, para todas as lojas).</p>
             <Toggle v={cfg.boasVindasProativas} on={(v) => set('boasVindasProativas', v)} l="Mandar boas-vindas + convite a quem se cadastra no site" />
             <Toggle v={cfg.followupsAtivos} on={(v) => set('followupsAtivos', v)} l="Follow-ups automáticos (8h–20h)" />
-            <label className="block text-xs font-bold uppercase text-slate-500">Horas até cada follow-up (separadas por vírgula)
+            <label className="block text-xs font-bold uppercase text-slate-500">Horas até cada follow-up (separadas por vírgula; a última se repete)
               <input value={cfg.followupHoras.join(', ')} onChange={(e) => set('followupHoras', e.target.value.split(',').map((x) => Number(x.trim())).filter((n) => n > 0))}
                 className="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2 text-sm normal-case" />
             </label>
-            <label className="block text-xs font-bold uppercase text-slate-500">Máx. follow-ups
-              <input type="number" min={0} max={5} value={cfg.maxFollowups} onChange={(e) => set('maxFollowups', Number(e.target.value))} className="mt-1 h-9 w-24 rounded-lg border border-slate-300 px-2 text-sm" />
-            </label>
+            <p className="text-xs text-slate-500">O follow-up só para quando a loja está atendendo o cliente ou ele não quer contato.</p>
             <label className="block text-xs font-bold uppercase text-slate-500">Score mínimo para “qualificado” (0–100)
               <input type="number" min={20} max={95} value={cfg.scoreQualificado} onChange={(e) => set('scoreQualificado', Number(e.target.value))} className="mt-1 h-9 w-24 rounded-lg border border-slate-300 px-2 text-sm" />
             </label>
