@@ -110,8 +110,8 @@ export function AcessosPanel() {
           <Kpi label="Navegaram no site" valor={visitantesDeAnuncio} sub="visitantes que o site acompanhou" />
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Os dois primeiros números são os mesmos do Gerenciador de Anúncios. Os outros dois são medidos aqui e não incluem robôs de fora do Brasil;
-          “Abriram o site” começou a ser contado em 11/12.
+          Os dois primeiros números são os mesmos do Gerenciador de Anúncios: a Meta conta a visita pelo navegador de dentro do próprio Facebook ou Instagram
+          e pode estimar parte dela. Os outros dois são medidos aqui e não incluem robôs de fora do Brasil; “Abriram o site” começou a ser contado em 11/12.
         </p>
       </Card>
 
@@ -149,7 +149,10 @@ export function AcessosPanel() {
         {/* Canais */}
         <Card titulo="De onde vêm (clique para filtrar as jornadas)">
           <ul className="space-y-2">
-            {r.canais.map((c) => (
+            {r.canais.map((c) => {
+              // no Facebook/Instagram vale o número da campanha; o que o site acompanhou aparece embaixo
+              const daMeta = c.canal === 'meta_ads' ? r.anuncios.meta : null;
+              return (
               <li key={c.canal}>
                 <button
                   onClick={() => setFiltroCanal(filtroCanal === c.canal ? 'todos' : c.canal)}
@@ -158,17 +161,23 @@ export function AcessosPanel() {
                 >
                   <span>
                     <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${COR_CANAL[c.canal]}`}>{c.label}</span>
+                    {daMeta && (
+                      <span className="mt-1 block text-[11px] font-semibold text-slate-600">
+                        O site acompanhou {c.visitantes} {c.visitantes === 1 ? 'visitante' : 'visitantes'}
+                      </span>
+                    )}
                     <span className="mt-1 block text-[11px] text-slate-500">
                       {c.whatsapp} WhatsApp · {c.leads} contatos · {c.qualificados} qualif.
                     </span>
                   </span>
                   <span className="text-right">
-                    <span className="block text-lg font-extrabold tabular-nums text-slate-900">{c.visitantes}</span>
-                    <span className="text-[11px] text-slate-500">{pct(c.taxa)} contato</span>
+                    <span className="block text-lg font-extrabold tabular-nums text-slate-900">{daMeta ? daMeta.visitas : c.visitantes}</span>
+                    <span className="text-[11px] text-slate-500">{daMeta ? 'visitas segundo a Meta' : `${pct(c.taxa)} contato`}</span>
                   </span>
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </Card>
 
