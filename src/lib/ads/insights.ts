@@ -1,4 +1,5 @@
 import { listEventos, listLeads } from '../db/store';
+import { ligarPorHorario, type ConversasNaHora } from './provavel';
 
 export type Periodo = 'today' | 'yesterday' | 'last_7d' | 'last_14d' | 'last_30d' | 'maximum';
 export const PERIODOS: Periodo[] = ['today', 'yesterday', 'last_7d', 'last_14d', 'last_30d', 'maximum'];
@@ -52,8 +53,21 @@ export interface ResultadoAds {
     cpq: number | null;
   };
   semAtribuicao: { leads: number; qualificados: number };
+  /**
+   * Conversas de WhatsApp pelos anúncios: quantas a Meta conta, quantas chegaram com o anúncio identificado
+   * e quantas ligamos só pelo horário (palpite, fora dos totais até o admin confirmar).
+   */
+  conversas: { meta: number; identificadas: number; provaveis: number };
   /** Quem veio de anúncio no período (só para o admin). */
-  contatos: Array<{ id: string; nome: string; telefone: string; campanha: string; anuncio: string; temperatura: string; score: number; qualificado: boolean; criadoEm: string }>;
+  contatos: Contato[];
+  /** Leads sem origem que chegaram na mesma hora de uma conversa do anúncio (só para o admin). */
+  provaveis: Array<Contato & { adId: string }>;
+}
+
+export interface Contato {
+  id: string; nome: string; telefone: string; campanha: string; anuncio: string; temperatura: string; score: number; qualificado: boolean; criadoEm: string;
+  /** o admin ligou ao anúncio no painel (o WhatsApp não mandou os dados) */
+  manual?: boolean;
 }
 
 interface AnuncioMeta {
@@ -132,6 +146,69 @@ async function buscarAnuncios(): Promise<AnuncioMeta[]> {
   return cacheAnuncios.data;
 }
 
+const ehConversa = (tipo: string) => tipo.startsWith('onsite_conversion.messaging_conversation_started');
+
+let cacheFuso: { ts: number; horas: number } | null = null;
+
+/** Fuso da conta de anúncios (a quebra por hora da Meta vem nesse horário). Padrão: Brasília. */
+async function fusoDaConta(): Promise<number> {
+  if (cacheFuso && Date.now() - cacheFuso.ts < 3600_000) return cacheFuso.horas;
+  const conta = (process.env.META_AD_ACCOUNT_ID || '').replace(/^act_/, '');
+  const qs = new URLSearchParams({ fields: 'timezone_offset_hours_utc', access_token: process.env.META_ADS_TOKEN || '' });
+  let horas = -3;
+  try {
+    const r = (await (await fetch(`https://graph.facebook.com/v21.0/act_${conta}?${qs}`, { signal: AbortSignal.timeout(20_000) })).json()) as {
+      timezone_offset_hours_utc?: number;
+    };
+    if (typeof r.timezone_offset_hours_utc === 'number') horas = r.timezone_offset_hours_utc;
+  } catch {
+    /* fica Brasília */
+  }
+  cacheFuso = { ts: Date.now(), horas };
+  return horas;
+}
+
+const cacheHoras = new Map<string, { ts: number; data: ConversasNaHora[] }>();
+
+/**
+ * Conversas de WhatsApp iniciadas por anúncio, hora a hora, contadas na hora da conversa (não da impressão).
+ * Até 30 dias para trás: a Meta não guarda a quebra por hora por muito mais que isso.
+ */
+export async function buscarConversasPorHora(periodo: Periodo): Promise<ConversasNaHora[]> {
+  const hit = cacheHoras.get(periodo);
+  if (hit && Date.now() - hit.ts < 60_000) return hit.data;
+  const { ini, fim } = janela(periodo);
+  const desde = Math.max(ini, fim - 30 * DIA);
+  const conta = (process.env.META_AD_ACCOUNT_ID || '').replace(/^act_/, '');
+  const fuso = await fusoDaConta();
+  const saida: ConversasNaHora[] = [];
+  let after = '';
+  for (let i = 0; i < 20; i++) {
+    const r = await graph<LinhaMeta & { date_start?: string; hourly_stats_aggregated_by_advertiser_time_zone?: string }>(`act_${conta}/insights`, {
+      level: 'ad',
+      fields: 'ad_id,actions',
+      breakdowns: 'hourly_stats_aggregated_by_advertiser_time_zone',
+      action_report_time: 'conversion',
+      time_increment: '1',
+      time_range: JSON.stringify({ since: diaBrasilia(desde), until: diaBrasilia(fim - 1) }),
+      limit: '500',
+      ...(after ? { after } : {}),
+    });
+    if (r.error) throw new Error(r.error.message);
+    for (const m of r.data ?? []) {
+      const conversas = Number(m.actions?.find((a) => ehConversa(a.action_type))?.value || 0);
+      const hh = (m.hourly_stats_aggregated_by_advertiser_time_zone || '').slice(0, 2);
+      if (!conversas || !m.ad_id || !m.date_start || !/^\d\d$/.test(hh)) continue;
+      saida.push({ adId: m.ad_id, inicio: Date.parse(`${m.date_start}T${hh}:00:00Z`) - fuso * 3600_000, conversas });
+    }
+    const paging = (r as { paging?: { cursors?: { after?: string }; next?: string } }).paging;
+    if (!paging?.next) break;
+    after = paging.cursors?.after ?? '';
+  }
+  cacheHoras.set(periodo, { ts: Date.now(), data: saida });
+  return saida;
+}
+
 export interface NumerosDaMeta {
   cliques: number;
   visitas: number;
@@ -160,7 +237,9 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
     campanhas: [],
     totais: { gasto: 0, leads: 0, qualificados: 0, visitas: 0, cpl: null, cpq: null },
     semAtribuicao: { leads: 0, qualificados: 0 },
+    conversas: { meta: 0, identificadas: 0, provaveis: 0 },
     contatos: [],
+    provaveis: [],
   };
 
   // leads do período (para cruzar com a Meta)
@@ -172,9 +251,17 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
 
   let meta: LinhaMeta[] = [];
   let anuncios: AnuncioMeta[] = [];
+  let horas: ConversasNaHora[] = [];
   if (base.configurado) {
     try {
-      [meta, anuncios] = await Promise.all([buscarMeta(periodo), buscarAnuncios().catch(() => [])]);
+      [meta, anuncios, horas] = await Promise.all([
+        buscarMeta(periodo),
+        buscarAnuncios().catch(() => []),
+        buscarConversasPorHora(periodo).catch((e) => {
+          console.error('[ads] conversas por hora indisponíveis:', e instanceof Error ? e.message : e);
+          return [];
+        }),
+      ]);
     } catch (e) {
       base.erro = e instanceof Error ? e.message : String(e);
     }
@@ -216,9 +303,7 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
     c.cliques += Number(m.clicks || 0);
     c.cliquesLink += Number(m.inline_link_clicks || 0);
     c.visitasSite += Number(m.actions?.find((a) => a.action_type === 'landing_page_view')?.value || 0);
-    c.conversasMeta += Number(
-      m.actions?.find((a) => a.action_type.startsWith('onsite_conversion.messaging_conversation_started'))?.value || 0
-    );
+    c.conversasMeta += Number(m.actions?.find((a) => ehConversa(a.action_type))?.value || 0);
     if (m.ad_id) {
       const ad = c.anuncios.find((a) => a.adId === m.ad_id);
       if (ad) ad.gasto += gasto;
@@ -234,6 +319,13 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
     .sort((a, b) => b.gasto - a.gasto)[0];
   if (doCatalogo && !porNome.has('catalogo')) porNome.set('catalogo', doCatalogo.campanhaId);
 
+  // Conversas que a Meta conta e o WhatsApp não identificou: liga pelo horário (só sugestão)
+  const provaveis = new Map(ligarPorHorario(horas, leads).map((p) => [p.leadId, p.adId]));
+  const nomeDoAnuncio = (adId: string) => {
+    const c = porCampanha.get(porAd.get(adId) || '');
+    return { campanha: c?.campanha || 'Campanha não identificada', anuncio: c?.anuncios.find((a) => a.adId === adId)?.nome || adId };
+  };
+
   // os totais do topo contam só quem veio de anúncio; o resto fica separado
   const t = base.totais;
   let semLeads = 0;
@@ -246,6 +338,14 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
       '';
     const c = idCampanha ? porCampanha.get(idCampanha) : undefined;
     const veioDeAnuncio = Boolean(c || l.origem.ad_id || l.origem.utm_campaign || l.origem.canal === 'anuncio_ctwa');
+    if (l.origem.canal === 'anuncio_ctwa') base.conversas.identificadas++;
+    const adProvavel = provaveis.get(l.id);
+    if (adProvavel && opcoes.comContatos) {
+      base.provaveis.push({
+        id: l.id, nome: l.nome, telefone: l.telefone, ...nomeDoAnuncio(adProvavel), adId: adProvavel,
+        temperatura: l.temperatura, score: l.score, qualificado: qual, criadoEm: l.criadoEm,
+      });
+    }
     if (veioDeAnuncio) {
       t.leads++;
       if (qual) t.qualificados++;
@@ -265,6 +365,7 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
         score: l.score,
         qualificado: qual,
         criadoEm: l.criadoEm,
+        manual: l.origem.atribuicao === 'manual',
       });
     }
     if (!c) continue;
@@ -287,10 +388,15 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
   }
 
   base.contatos.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
+  base.provaveis.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
+  base.conversas.provaveis = provaveis.size;
   base.campanhas = [...porCampanha.values()]
     .filter((c) => c.ativa || c.gasto > 0 || c.leads > 0)
     .sort((a, b) => b.gasto - a.gasto);
-  for (const c of base.campanhas) t.gasto += c.gasto;
+  for (const c of base.campanhas) {
+    t.gasto += c.gasto;
+    base.conversas.meta += c.conversasMeta;
+  }
   t.cpl = t.leads ? t.gasto / t.leads : null;
   t.cpq = t.qualificados ? t.gasto / t.qualificados : null;
   base.semAtribuicao = { leads: semLeads, qualificados: semQual };
