@@ -6,6 +6,12 @@ import { TrackingScripts } from '@/components/TrackingScripts';
 import { FEIRAO_CONFIG } from '@/lib/config';
 import './globals.css';
 
+const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.replace(/\D/g, '') || '';
+
+// Pixel da Meta direto no <head>: o PageView é registrado enquanto a página ainda está chegando,
+// sem esperar o JavaScript do site (quem sai rápido também conta).
+const META_PIXEL_SCRIPT = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');fbq('track','PageView');`;
+
 // Fontes dentro do projeto: o build não depende do Google Fonts (já derrubou uma publicação).
 const plusJakarta = localFont({
   src: [
@@ -63,6 +69,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className={plusJakarta.variable}>
+      {META_PIXEL_ID && (
+        <head>
+          <script id="meta-pixel" dangerouslySetInnerHTML={{ __html: META_PIXEL_SCRIPT }} />
+        </head>
+      )}
       <body className="font-[family-name:var(--font-jakarta)] antialiased selection:bg-orange-500/20 selection:text-slate-950">
         {children}
         <Toaster position="top-center" richColors closeButton />

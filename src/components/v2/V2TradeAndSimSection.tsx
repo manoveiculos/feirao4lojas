@@ -79,11 +79,11 @@ export function V2TradeAndSimSection() {
       return;
     }
 
-    const baseMsg = buildTradeInWhatsappMessage({
+    const fullMsg = buildTradeInWhatsappMessage({
       modelo: modelo.trim(),
       ano: ano.trim(),
+      km: km.trim(),
     });
-    const fullMsg = `${baseMsg} Quilometragem aproximada: ${km.trim()} km.`;
 
     abrirCaptura({
       titulo: 'Avaliar seu Usado na Troca',

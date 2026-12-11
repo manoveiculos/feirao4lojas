@@ -40,11 +40,12 @@ export function TradeInSection() {
     const message = buildTradeInWhatsappMessage({
       modelo: data.modelo,
       ano: data.ano,
+      km: data.km,
     });
 
     abrirCaptura({
       titulo: 'Avaliar meu carro',
-      descricao: `${data.modelo} ${data.ano}. Deixe seu contato e avaliamos seu usado na hora pelo WhatsApp.`,
+      descricao: `${data.modelo} ${data.ano}, ${data.km} km. Deixe seu contato e avaliamos seu usado na hora pelo WhatsApp.`,
       cta: 'Avaliar meu carro',
       message,
       tipo: 'troca',

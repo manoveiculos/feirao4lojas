@@ -145,6 +145,8 @@ export function sendLeadWebhook(input: {
   mensagem?: string;
   abre_whatsapp?: boolean;
   simulacao?: SimulacaoExtra;
+  /** Avisa se o cadastro foi mesmo gravado no nosso servidor (para mostrar a confirmação na tela). */
+  aoResponder?: (ok: boolean) => void;
 }): WebhookLeadPayload {
   const utms = getStoredTrackingParams();
   const payload: WebhookLeadPayload = {
@@ -182,9 +184,12 @@ export function sendLeadWebhook(input: {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
         keepalive: true,
-      }).catch(() => {});
+      })
+        .then((r) => input.aoResponder?.(r.ok))
+        .catch(() => input.aoResponder?.(false));
     } catch {
       // nunca bloqueia a UX
+      input.aoResponder?.(false);
     }
   }
 

@@ -197,7 +197,9 @@ export function buildRefLoja(sigla: LojaSigla): string {
  */
 export function buildVehicleWhatsappMessage(v: Veiculo): string {
   // Neutra de propósito: não sabemos se o cliente vai pagar à vista ou financiar. O agente pergunta isso na conversa.
-  return `Olá! Vi o ${v.titulo} ${v.anoTexto} no Acelera V3 e tenho interesse. Ainda está disponível?`;
+  // Espaço comum no "R$ 58.900" (o formatador usa espaço não separável). Sem preço cadastrado, não escreve nada.
+  const preco = v.preco ? ` (${v.precoFormatado.replace(/\u00a0/g, ' ')})` : '';
+  return `Olá! Vi o ${v.titulo} ${v.anoTexto}${preco} no Acelera V3 e tenho interesse. Ainda está disponível?`;
 }
 
 export function buildSimulatorWhatsappMessage(params: {
@@ -211,8 +213,9 @@ export function buildSimulatorWhatsappMessage(params: {
 export function buildTradeInWhatsappMessage(params: {
   modelo: string;
   ano: string;
+  km: string;
 }): string {
-  return `Olá! Quero avaliar meu ${params.modelo} ${params.ano} no Acelera V3.`;
+  return `Olá! Quero avaliar meu ${params.modelo} ${params.ano}, com ${params.km} km, no Acelera V3.`;
 }
 
 export function buildStoreWhatsappMessage(loja: LojaInfo): string {

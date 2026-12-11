@@ -14,7 +14,18 @@ export function HeroVideo() {
   useEffect(() => {
     const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    setPermitido(!reduzir && !conn?.saveData);
+    if (reduzir || conn?.saveData) return;
+    // O vídeo é enfeite: só começa a baixar depois que a página terminou de carregar.
+    let t: ReturnType<typeof setTimeout>;
+    const liberar = () => {
+      t = setTimeout(() => setPermitido(true), 1500);
+    };
+    if (document.readyState === 'complete') liberar();
+    else window.addEventListener('load', liberar, { once: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('load', liberar);
+    };
   }, []);
 
   if (!permitido) return null;
