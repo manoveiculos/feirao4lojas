@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { CheckCircle2 } from 'lucide-react';
 import { registrarAcao } from '@/lib/acessos/cliente';
 import { buildQuickSimulatorMessage, PRECAPTURA_ATIVA } from '@/lib/config';
 import {
@@ -31,6 +32,8 @@ export interface Intencao {
   origem: LeadOrigem;
   veiculo?: { codigo?: string; modelo?: string; ano?: string; preco?: string };
   customEvent?: 'acelerav3_simulacao' | 'acelerav3_troca';
+  /** Abre o WhatsApp na hora, sem pedir nome e telefone (botão do topo e da ficha do carro). */
+  direto?: boolean;
 }
 
 export interface ContextoSimulador {
@@ -46,7 +49,7 @@ type Modo =
   | { tipo: 'vip'; origem: LeadOrigem };
 
 interface Ctx {
-  /** Pede nome + WhatsApp e abre o WhatsApp com a mensagem da intenção (direto, se o contato já foi salvo). */
+  /** Pede nome + WhatsApp e abre o WhatsApp com a mensagem da intenção (direto, se o contato já foi salvo ou a intenção for `direto`). */
   abrirCaptura: (i: Intencao) => void;
   /** Abre o simulador rápido de 3 passos em gaveta/modal. */
   abrirSimulador: (c: ContextoSimulador) => void;
@@ -115,7 +118,8 @@ export function LeadCaptureProvider({ children }: { children: React.ReactNode })
   const [modo, setModo] = useState<Modo | null>(null);
   const [aberto, setAberto] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [vipOk, setVipOk] = useState(false);
+  /** Contato confirmado na lista VIP (null = ainda não entrou). */
+  const [vipOk, setVipOk] = useState<{ nome: string; whatsapp: string } | null>(null);
 
   const fechar = useCallback((open: boolean) => {
     setAberto(open);
@@ -135,7 +139,7 @@ export function LeadCaptureProvider({ children }: { children: React.ReactNode })
 
   const abrirCaptura = useCallback((i: Intencao) => {
     const salvo = lerContatoSalvo();
-    if (!PRECAPTURA_ATIVA || salvo) {
+    if (i.direto || !PRECAPTURA_ATIVA || salvo) {
       enviarLead(i, salvo ?? { nome: '', whatsapp: '' }, { formulario: false });
       return;
     }
@@ -148,7 +152,7 @@ export function LeadCaptureProvider({ children }: { children: React.ReactNode })
   const abrirListaVip = useCallback((origem: LeadOrigem) => {
     registrarAcao('lead_formulario', { detalhe: `Abriu a lista VIP (${origem})` });
     setModo({ tipo: 'vip', origem });
-    setVipOk(false);
+    setVipOk(null);
     setEnviando(false);
     setAberto(true);
   }, []);
@@ -164,11 +168,18 @@ export function LeadCaptureProvider({ children }: { children: React.ReactNode })
       nome: c.nome,
       whatsapp: c.whatsapp,
       mensagem: 'Lista VIP do pré-lançamento',
+      // só confirma na tela depois que o servidor gravou; se falhar, o formulário continua para tentar de novo
+      aoResponder: (ok) => {
+        setEnviando(false);
+        if (!ok) {
+          toast.error('Não conseguimos salvar seu cadastro. Confira a internet e toque de novo.');
+          return;
+        }
+        trackLeadEvent({ tipo: 'lista_vip', ref: 'AV3-VIP', loja_sigla: null, origem, extra: { interesse: 'feirao' } });
+        registrarAcao('lead_formulario', { detalhe: 'Entrou na lista VIP do pré-lançamento' });
+        setVipOk(c);
+      },
     });
-    trackLeadEvent({ tipo: 'lista_vip', ref: 'AV3-VIP', loja_sigla: null, origem, extra: { interesse: 'feirao' } });
-    registrarAcao('lead_formulario', { detalhe: 'Entrou na lista VIP do pré-lançamento' });
-    setVipOk(true);
-    setEnviando(false);
   }, []);
 
   const abrirSimulador = useCallback((c: ContextoSimulador) => {
@@ -239,6 +250,15 @@ export function LeadCaptureProvider({ children }: { children: React.ReactNode })
         )}
         {modo?.tipo === 'vip' && vipOk && (
           <div className="pb-3">
+            <div role="status" className="mb-3 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <CheckCircle2 className="h-7 w-7 shrink-0 text-emerald-600" />
+              <div className="min-w-0 text-sm text-emerald-900">
+                <p className="font-extrabold">Cadastro confirmado!</p>
+                <p className="mt-1 break-words">
+                  {vipOk.nome} · {vipOk.whatsapp}
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => setAberto(false)}

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TZDate } from '@date-fns/tz';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { Drawer } from 'vaul';
 import {
   Building2,
@@ -41,6 +42,7 @@ import {
 } from '@/lib/config';
 import { filterVeiculos, formatKmDisplay } from '@/lib/filters';
 import { registrarAcao } from '@/lib/acessos/cliente';
+import { fotoLoader } from '@/lib/fotos';
 import type {
   CampaignMode,
   EstoqueMetadata,
@@ -58,8 +60,10 @@ import { ShimmerButton } from './ui/ShimmerButton';
 import { InlineSimulatorSection } from './lead/InlineSimulatorSection';
 import { TooltipHint, TooltipProviderRoot } from './TooltipHint';
 import { TradeInSection } from './TradeInSection';
-import { VehicleModal } from './VehicleModal';
 import { WhatsappIcon } from './WhatsappIcon';
+
+// A ficha do carro (galeria + zoom) só é baixada quando alguém abre um carro: a 1ª tela fica mais leve.
+const VehicleModal = dynamic(() => import('./VehicleModal').then((m) => m.VehicleModal), { ssr: false });
 
 interface FeiraoCatalogProps {
   veiculos: Veiculo[];
@@ -178,6 +182,10 @@ function FeiraoCatalogInner({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(18);
   const [selectedVehicle, setSelectedVehicle] = useState<Veiculo | null>(null);
+  const [fichaCarregada, setFichaCarregada] = useState(false);
+  useEffect(() => {
+    if (selectedVehicle) setFichaCarregada(true);
+  }, [selectedVehicle]);
 
   // Deep link dos anúncios: /?carro=NA-001 abre direto a ficha do carro
   useEffect(() => {
@@ -362,6 +370,7 @@ function FeiraoCatalogInner({
       ref: 'AV3-GERAL',
       loja_sigla: null,
       origem,
+      direto: origem === 'header',
     });
   };
 
@@ -487,6 +496,7 @@ function FeiraoCatalogInner({
             fill
             priority
             sizes="100vw"
+            quality={65}
             className="pointer-events-none object-cover object-[72%_center] sm:object-right"
           />
           <HeroVideo />
@@ -677,6 +687,7 @@ function FeiraoCatalogInner({
                     <img
                       src={l.logo}
                       alt={`Logo ${l.nome}`}
+                      loading="lazy"
                       className="max-h-7 max-w-full object-contain"
                     />
                   </div>
@@ -1018,10 +1029,9 @@ function FeiraoCatalogInner({
             <>
               {/* Vehicles Grid */}
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-                {visibleVehicles.map((v, idx) => (
+                {visibleVehicles.map((v) => (
                   <VehicleCard
                     key={v.id}
-                    priority={idx < 2}
                     veiculo={v}
                     campaignMode={campaignState.mode}
                     onOpenDetails={() => setSelectedVehicle(v)}
@@ -1534,11 +1544,13 @@ function FeiraoCatalogInner({
         </Drawer.Root>
 
         {/* Vehicle Quick Sheet + Embla Carousel + Lightbox Modal */}
-        <VehicleModal
-          veiculo={selectedVehicle}
-          campaignMode={campaignState.mode}
-          onClose={() => setSelectedVehicle(null)}
-        />
+        {fichaCarregada && (
+          <VehicleModal
+            veiculo={selectedVehicle}
+            campaignMode={campaignState.mode}
+            onClose={() => setSelectedVehicle(null)}
+          />
+        )}
       </div>
     </TooltipProviderRoot>
   );
@@ -1547,13 +1559,11 @@ function FeiraoCatalogInner({
 function VehicleCard({
   veiculo,
   campaignMode,
-  priority,
   onOpenDetails,
   onWhatsappClick,
 }: {
   veiculo: Veiculo;
   campaignMode: CampaignMode;
-  priority?: boolean;
   onOpenDetails: () => void;
   onWhatsappClick: () => void;
 }) {
@@ -1576,6 +1586,7 @@ function VehicleCard({
           <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-slate-200" />
         )}
         <Image
+          loader={fotoFalhou || !veiculo.fotoCapa ? undefined : fotoLoader}
           src={fotoFalhou || !veiculo.fotoCapa ? FOTO_EM_BREVE : veiculo.fotoCapa}
           alt={
             fotoFalhou || !veiculo.fotoCapa
@@ -1583,8 +1594,7 @@ function VehicleCard({
               : `${veiculo.titulo} ${veiculo.anoTexto} — ${veiculo.lojaNome}`
           }
           fill
-          sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
-          priority={priority}
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
           onLoad={() => setImgLoaded(true)}
           onError={() => setFotoFalhou(true)}
           className={`object-cover transition duration-500 group-hover:scale-[1.03] ${

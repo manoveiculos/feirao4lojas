@@ -30,6 +30,7 @@ import {
   usarFotoEmBreve,
 } from '@/lib/config';
 import { formatKmDisplay } from '@/lib/filters';
+import { fotoOtimizada } from '@/lib/fotos';
 import { finalizarVisaoVeiculo, iniciarVisaoVeiculo, registrarInteracaoVeiculo } from '@/lib/acessos/cliente';
 import { trackViewContent } from '@/lib/tracking';
 import { useLeadCapture } from './lead/LeadCaptureProvider';
@@ -111,6 +112,7 @@ export function VehicleModal({
       ref: buildRefCarro(veiculo.codigo),
       loja_sigla: getSiglaFromCodigo(veiculo.codigo),
       origem: 'card',
+      direto: true,
       veiculo: {
         codigo: veiculo.codigo,
         modelo: veiculo.titulo,
@@ -182,7 +184,7 @@ export function VehicleModal({
                                 >
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img
-                                    src={url}
+                                    src={fotoOtimizada(url, 828)}
                                     alt={`${veiculo.titulo} — foto ${idx + 1} de ${fotos.length}`}
                                     loading={idx === 0 ? 'eager' : 'lazy'}
                                     onClick={() => setLightboxOpen(true)}
@@ -260,7 +262,7 @@ export function VehicleModal({
                             >
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
-                                src={url}
+                                src={fotoOtimizada(url, 256)}
                                 alt={`Miniatura ${idx + 1}`}
                                 loading="lazy"
                                 onError={usarFotoEmBreve}

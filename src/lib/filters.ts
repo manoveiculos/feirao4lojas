@@ -39,6 +39,11 @@ export function formatKmDisplay(km: number | null, kmFormatado?: string): string
   return `${new Intl.NumberFormat('pt-BR').format(km)} km`;
 }
 
+/** Anúncio com pelo menos uma foto real (o placeholder "Fotos em breve" não conta). */
+export function temFotoReal(v: Veiculo): boolean {
+  return Boolean(v.fotoCapa) && !v.fotoCapa.endsWith('foto-em-breve.svg');
+}
+
 export function filterVeiculos(
   veiculos: Veiculo[],
   filtros: FiltroVeiculos
@@ -200,7 +205,8 @@ export function filterVeiculos(
       break;
   }
 
-  return list;
+  // Em qualquer ordenação, quem está sem foto vai para o fim; quando a foto chega, volta sozinho à posição normal.
+  return [...list.filter(temFotoReal), ...list.filter((v) => !temFotoReal(v))];
 }
 
 export function getEstoqueFacets(veiculos: Veiculo[]) {
