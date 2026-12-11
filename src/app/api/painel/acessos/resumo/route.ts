@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { montarResumo } from '@/lib/acessos/agregar';
-import { bancoAcessosAtivo } from '@/lib/acessos/store';
+import { atualizarAcessosDoBanco, bancoAcessosAtivo } from '@/lib/acessos/store';
 import { PERIODOS, type Periodo } from '@/lib/acessos/tipos';
 import { exigirApi, visibilidadeDeLeads } from '@/lib/painel';
 
@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   const a = await exigirApi(req);
   if ('erro' in a) return a.erro;
+  await atualizarAcessosDoBanco();
   const p = req.nextUrl.searchParams.get('periodo') as Periodo;
   const periodo: Periodo = PERIODOS.some(([v]) => v === p) ? p : 'hoje';
   return NextResponse.json(

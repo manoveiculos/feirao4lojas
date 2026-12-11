@@ -27,6 +27,7 @@ interface Estado {
   falhas: number;
   enviando: boolean;
   hidratado: boolean;
+  lidoEm?: number;
 }
 
 const g = globalThis as unknown as { __av3Acessos?: Estado };
@@ -157,6 +158,7 @@ export async function hidratarAcessos(): Promise<{ origem: 'banco' | 'arquivo'; 
   if (e.hidratado) return { origem: bancoAcessosAtivo() ? 'banco' : 'arquivo', eventos: e.eventos.size };
   e.hidratado = true;
   if (!bancoAcessosAtivo()) return { origem: 'arquivo', eventos: e.eventos.size };
+  const inicio = Date.now();
   try {
     const desde = new Date(Date.now() - 14 * 86400_000).toISOString();
     const lidos: EventoAcesso[] = [];
@@ -174,9 +176,57 @@ export async function hidratarAcessos(): Promise<{ origem: 'banco' | 'arquivo'; 
     for (const ev of lidos) {
       if (!e.eventos.has(ev.id)) e.eventos.set(ev.id, { ...ev, interacoes: ev.interacoes || {} });
     }
+    e.lidoEm = inicio;
     return { origem: 'banco', eventos: e.eventos.size };
   } catch (err) {
     console.error('[acessos] não foi possível carregar do banco; seguindo com a cópia local:', err instanceof Error ? err.message : err);
     return { origem: 'arquivo', eventos: e.eventos.size };
   }
+}
+
+const INTERVALO_LEITURA_MS = 10_000;
+/** Folga na leitura incremental: a gravação em lote (com nova tentativa) chega ao banco com atraso. */
+const FOLGA_LEITURA_MS = 3 * 60_000;
+
+/**
+ * Antes de o painel ler: traz do banco o que OUTRA instância do servidor gravou. A hospedagem roda mais de
+ * um processo e cada um só tem em memória o que ele mesmo recebeu (mais o que havia no banco quando subiu);
+ * sem isto, os números mudam conforme qual deles atende o painel.
+ */
+export async function atualizarAcessosDoBanco(): Promise<void> {
+  const e = estado();
+  const inicio = Date.now();
+  if (!bancoAcessosAtivo() || inicio - (e.lidoEm ?? 0) < INTERVALO_LEITURA_MS) return;
+  try {
+    const marco = e.lidoEm ? e.lidoEm - FOLGA_LEITURA_MS : inicio - 14 * 86400_000;
+    const filtro = `atualizado_em=gte.${encodeURIComponent(new Date(marco).toISOString())}&order=atualizado_em.asc,id.asc`;
+    for (let de = 0; de < MAX_MEMORIA; de += 1000) {
+      const r = await fetch(`${URL_BASE()}/rest/v1/av3_acessos?select=*&${filtro}`, {
+        headers: { apikey: CHAVE(), Authorization: `Bearer ${CHAVE()}`, Range: `${de}-${de + 999}`, 'Range-Unit': 'items' },
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text()).slice(0, 160)}`);
+      const lote = (await r.json()) as EventoAcesso[];
+      for (const ev of lote) incorporar(e, { ...ev, interacoes: ev.interacoes || {} });
+      if (lote.length < 1000) break;
+    }
+    e.lidoEm = inicio;
+  } catch (err) {
+    console.error('[acessos] não foi possível atualizar do banco:', err instanceof Error ? err.message : err);
+  }
+}
+
+/** Junta um evento vindo do banco com o da memória, sem perder tempo ou interações já contados aqui. */
+function incorporar(e: Estado, remoto: EventoAcesso): void {
+  const local = e.eventos.get(remoto.id);
+  if (!local) {
+    e.eventos.set(remoto.id, remoto);
+    return;
+  }
+  if (Date.parse(remoto.atualizado_em) > Date.parse(local.atualizado_em)) local.atualizado_em = remoto.atualizado_em;
+  local.tempo_segundos = Math.max(local.tempo_segundos, remoto.tempo_segundos);
+  local.fotos_vistas = Math.max(local.fotos_vistas, remoto.fotos_vistas);
+  local.scroll_max = Math.max(local.scroll_max, remoto.scroll_max);
+  local.abriu_galeria = local.abriu_galeria || remoto.abriu_galeria;
+  for (const [k, v] of Object.entries(remoto.interacoes)) local.interacoes[k] = Math.max(local.interacoes[k] || 0, v);
 }
