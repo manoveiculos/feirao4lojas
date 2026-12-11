@@ -36,6 +36,8 @@ const patchSchema = z.object({
   agenteAtivo: z.boolean().optional(),
   arquivado: z.boolean().optional(),
   lojaSlug: z.enum(['nenem-autos', 'rosa-automoveis', 'v3-automoveis', 'manos-veiculos']).nullable().optional(),
+  /** admin: confirma ou descarta o anúncio provável (lead que o WhatsApp mandou sem os dados do anúncio) */
+  anuncio: z.object({ acao: z.enum(['confirmar', 'descartar']), adId: z.string().regex(/^\d{5,30}$/), titulo: z.string().max(200).optional() }).optional(),
 });
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
@@ -55,8 +57,18 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     return NextResponse.json({ erro: 'apenas o admin pode trocar a loja' }, { status: 403 });
   }
 
-  const { lojaSlug: novaLoja, arquivado, ...resto } = d;
+  if (d.anuncio && a.sessao.papel !== 'admin') {
+    return NextResponse.json({ erro: 'apenas o admin pode ligar o lead a um anúncio' }, { status: 403 });
+  }
+
+  const { lojaSlug: novaLoja, arquivado, anuncio, ...resto } = d;
   const patch: Record<string, unknown> = { ...resto };
+  if (anuncio?.acao === 'confirmar') {
+    if (lead.origem.ad_id) return NextResponse.json({ erro: 'este lead já está ligado a um anúncio' }, { status: 409 });
+    patch.origem = { ...lead.origem, canal: 'anuncio_ctwa', ad_id: anuncio.adId, ad_headline: anuncio.titulo ?? '', atribuicao: 'manual' };
+  } else if (anuncio?.acao === 'descartar') {
+    patch.origem = { ...lead.origem, ad_descartados: [...new Set([...(lead.origem.ad_descartados ?? []), anuncio.adId])] };
+  }
   if (arquivado !== undefined) {
     patch.arquivadoEm = arquivado ? new Date().toISOString() : null;
     if (arquivado) patch.proximoFollowupEm = null;

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
-import { Card, Kpi, TempBadge, brl, hora, usePolling } from './ui';
+import { Card, Kpi, TempBadge, api, brl, hora, usePolling } from './ui';
 
 interface Ads {
   configurado: boolean; erro?: string; periodo: string; atualizadoEm: string;
@@ -12,10 +12,13 @@ interface Ads {
     ativa: boolean; cliquesLink: number; visitasSite: number;
     anuncios: Array<{ adId: string; nome: string; ativo: boolean; gasto: number; leads: number; qualificados: number }>;
   }>;
-  contatos: Array<{ id: string; nome: string; telefone: string; campanha: string; anuncio: string; temperatura: string; score: number; qualificado: boolean; criadoEm: string }>;
+  contatos: Contato[];
+  provaveis: Array<Contato & { adId: string }>;
+  conversas: { meta: number; identificadas: number; provaveis: number };
   totais: { gasto: number; leads: number; qualificados: number; visitas: number; cpl: number | null; cpq: number | null };
   semAtribuicao: { leads: number; qualificados: number };
 }
+interface Contato { id: string; nome: string; telefone: string; campanha: string; anuncio: string; temperatura: string; score: number; qualificado: boolean; criadoEm: string; manual?: boolean }
 interface Status { urls: { feedMeta: string; feedMetaVeiculos: string; feedMetaCsv: string; webhookEvolution: string; webhookMeta: string } }
 
 const PERIODOS: Array<[string, string]> = [
@@ -24,7 +27,16 @@ const PERIODOS: Array<[string, string]> = [
 
 export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
   const [periodo, setPeriodo] = useState('last_7d');
-  const { data: a, erro } = usePolling<Ads>(`/api/admin/ads?periodo=${periodo}`, 30000);
+  const { data: a, erro, recarregar } = usePolling<Ads>(`/api/admin/ads?periodo=${periodo}`, 30000);
+  const [salvando, setSalvando] = useState<string | null>(null);
+
+  async function decidir(l: Contato & { adId: string }, acao: 'confirmar' | 'descartar') {
+    setSalvando(l.id);
+    const r = await api<{ erro?: string }>(`/api/painel/leads/${l.id}`, 'PATCH', { anuncio: { acao, adId: l.adId, titulo: l.anuncio } });
+    setSalvando(null);
+    if (!r.ok) alert(r.data?.erro || 'Não foi possível salvar.');
+    await recarregar();
+  }
   const { data: st } = usePolling<Status>(admin ? '/api/admin/status' : null, 600000);
   const [aberta, setAberta] = useState<string | null>(null);
 
@@ -56,6 +68,19 @@ export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
             <Kpi label="Visitas agendadas" valor={a.totais.visitas} />
             <Kpi label="Fora dos anúncios" valor={a.semAtribuicao.leads} sub="não entram no custo" />
           </div>
+
+          {a.configurado && (a.conversas.meta > 0 || a.conversas.identificadas > 0) && (
+            <div className={`rounded-2xl border p-4 text-sm ${a.conversas.meta > a.conversas.identificadas ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+              <b>Conversas no WhatsApp pelos anúncios:</b> a Meta conta <b>{a.conversas.meta}</b> · chegaram com o anúncio identificado <b>{a.conversas.identificadas}</b>
+              {a.conversas.provaveis > 0 && <> · prováveis pelo horário <b>{a.conversas.provaveis}</b></>}
+              {a.conversas.meta > a.conversas.identificadas && (
+                <p className="mt-1 text-xs">
+                  A diferença é de quem chamou sem usar a mensagem pronta do anúncio (ou chamou depois de ver o anúncio): o WhatsApp não manda de qual anúncio veio.
+                  {admin && a.conversas.provaveis > 0 && ' Confira os prováveis em "Quem veio dos anúncios".'}
+                </p>
+              )}
+            </div>
+          )}
 
           <Card titulo="Campanhas">
             <div className="overflow-x-auto">
@@ -104,6 +129,26 @@ export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
 
           {admin && (
             <Card titulo="Quem veio dos anúncios">
+              {a.provaveis.length > 0 && (
+                <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                  <p className="text-xs font-bold uppercase text-amber-900">Prováveis — chegaram na mesma hora de uma conversa do anúncio, sem os dados do anúncio</p>
+                  <ul className="mt-1 divide-y divide-amber-100">
+                    {a.provaveis.map((l) => (
+                      <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                        <b>{l.nome || `+${l.telefone}`}</b>
+                        <TempBadge t={l.temperatura} score={l.score} />
+                        <span className="min-w-0 flex-1 text-xs text-slate-600">provável: {l.campanha} · anúncio &quot;{l.anuncio}&quot; · {hora(l.criadoEm)}</span>
+                        <button disabled={salvando === l.id} onClick={() => decidir(l, 'confirmar')}
+                          className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer">Confirmar</button>
+                        <button disabled={salvando === l.id} onClick={() => decidir(l, 'descartar')}
+                          className="rounded-lg bg-white px-3 py-1 text-xs font-bold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-100 disabled:opacity-50 cursor-pointer">Não é</button>
+                        <Link href={`/admin/conversas?lead=${l.id}`} className="rounded-lg bg-orange-500 px-3 py-1 text-xs font-bold text-white hover:bg-orange-600">Conversa</Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1 text-[11px] text-amber-800">Só entram nos números das campanhas depois de confirmados.</p>
+                </div>
+              )}
               {a.contatos.length === 0 && <p className="text-sm text-slate-400">Nenhum lead de anúncio no período.</p>}
               <ul className="divide-y divide-slate-100">
                 {a.contatos.map((l) => (
@@ -111,7 +156,7 @@ export function AdsPanel({ admin = true }: { admin?: boolean } = {}) {
                     <b>{l.nome || `+${l.telefone}`}</b>
                     <TempBadge t={l.temperatura} score={l.score} />
                     {l.qualificado && <span className="text-xs font-bold text-emerald-700">✓ qualificado</span>}
-                    <span className="min-w-0 flex-1 text-xs text-slate-500">{l.campanha}{l.anuncio && ` · anúncio "${l.anuncio}"`} · {hora(l.criadoEm)}</span>
+                    <span className="min-w-0 flex-1 text-xs text-slate-500">{l.campanha}{l.anuncio && ` · anúncio "${l.anuncio}"`} · {hora(l.criadoEm)}{l.manual && ' · confirmado no painel'}</span>
                     <Link href={`/admin/conversas?lead=${l.id}`} className="rounded-lg bg-orange-500 px-3 py-1 text-xs font-bold text-white hover:bg-orange-600">Conversa</Link>
                   </li>
                 ))}

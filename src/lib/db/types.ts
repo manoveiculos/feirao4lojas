@@ -26,6 +26,10 @@ export interface Origem {
   ad_id: string;
   ctwa_clid: string;
   ad_headline: string;
+  /** 'manual' = o admin confirmou o anúncio no painel (o WhatsApp não mandou os dados do anúncio) */
+  atribuicao?: 'manual';
+  /** anúncios que o admin disse que NÃO trouxeram este lead (não volta a sugerir) */
+  ad_descartados?: string[];
 }
 
 export interface Perfil {
