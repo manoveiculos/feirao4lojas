@@ -132,6 +132,26 @@ async function buscarAnuncios(): Promise<AnuncioMeta[]> {
   return cacheAnuncios.data;
 }
 
+export interface NumerosDaMeta {
+  cliques: number;
+  visitas: number;
+}
+
+/** Cliques no link e visitas ao site que a própria Meta informa no período. null = não deu para consultar. */
+export async function numerosDaMeta(periodo: Periodo): Promise<NumerosDaMeta | null> {
+  if (!process.env.META_ADS_TOKEN || !process.env.META_AD_ACCOUNT_ID) return null;
+  try {
+    const linhas = await buscarMeta(periodo);
+    return {
+      cliques: linhas.reduce((n, m) => n + Number(m.inline_link_clicks || 0), 0),
+      visitas: linhas.reduce((n, m) => n + Number(m.actions?.find((a) => a.action_type === 'landing_page_view')?.value || 0), 0),
+    };
+  } catch (e) {
+    console.error('[acessos] não foi possível consultar a Meta:', e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
 export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: boolean } = {}): Promise<ResultadoAds> {
   const base: ResultadoAds = {
     configurado: Boolean(process.env.META_ADS_TOKEN && process.env.META_AD_ACCOUNT_ID),

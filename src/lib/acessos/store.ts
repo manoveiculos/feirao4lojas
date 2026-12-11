@@ -141,6 +141,16 @@ export function registrarEvento(novo: EventoAcesso): void {
 // ───────────────────────── Leitura ─────────────────────────
 
 export function eventosDesde(desdeMs: number): EventoAcesso[] {
+  // "chegada" é contada à parte: não é visitante nem passo de jornada
+  return todosDesde(desdeMs).filter((e) => e.acao !== 'chegada');
+}
+
+/** Quantas vezes um anúncio da Meta abriu o site, contado pelo servidor. */
+export function chegadasDeAnuncioDesde(desdeMs: number): number {
+  return todosDesde(desdeMs).filter((e) => e.acao === 'chegada' && e.canal === 'meta_ads' && Date.parse(e.criado_em) >= desdeMs).length;
+}
+
+function todosDesde(desdeMs: number): EventoAcesso[] {
   const out: EventoAcesso[] = [];
   const zerado = Date.parse(getSettings().zeradoEm ?? '') || 0;
   for (const ev of estado().eventos.values()) {

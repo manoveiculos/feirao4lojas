@@ -1,4 +1,7 @@
+import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { FeiraoCatalog } from '@/components/FeiraoCatalog';
+import { registrarChegada } from '@/lib/acessos/chegada';
 import { resolveEffectiveDate } from '@/lib/campaign';
 import { getEstoqueFacets, loadEstoque } from '@/lib/estoque';
 
@@ -7,12 +10,14 @@ export const dynamic = 'force-dynamic';
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ modo?: string; data?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const h = await headers();
+  after(() => registrarChegada(h, params));
   const sp = new URLSearchParams();
-  if (params?.modo) sp.set('modo', params.modo);
-  if (params?.data) sp.set('data', params.data);
+  if (typeof params.modo === 'string') sp.set('modo', params.modo);
+  if (typeof params.data === 'string') sp.set('data', params.data);
 
   const initialDate = resolveEffectiveDate(sp, 0);
   const db = loadEstoque();
