@@ -19,7 +19,9 @@ export type Acao =
   | 'troca'
   | 'whatsapp_click'
   | 'popup_saida'
-  | 'lead_formulario';
+  | 'lead_formulario'
+  /** Anúncio abriu a página: anotado pelo servidor, mesmo que o navegador não rode a telemetria. Fica fora de ACOES. */
+  | 'chegada';
 
 export const ACOES: Acao[] = [
   'page_view',
@@ -41,6 +43,7 @@ export const ACAO_LABEL: Record<Acao, string> = {
   whatsapp_click: 'Clicou no WhatsApp',
   popup_saida: 'Viu o pedido de contato ao sair',
   lead_formulario: 'Formulário de contato',
+  chegada: 'Anúncio abriu o site',
 };
 
 /**

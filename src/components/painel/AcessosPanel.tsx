@@ -16,7 +16,10 @@ import {
 } from '@/lib/acessos/tipos';
 import { brl, Card, hora, Kpi, tempoRelativo, usePolling } from './ui';
 
-type Resumo = ReturnType<typeof montarResumo> & { banco: boolean };
+type Resumo = ReturnType<typeof montarResumo> & {
+  banco: boolean;
+  anuncios: { meta: { cliques: number; visitas: number } | null; chegadas: number };
+};
 
 const COR_CANAL: Record<Canal, string> = {
   meta_ads: 'bg-blue-100 text-blue-800',
@@ -62,6 +65,8 @@ export function AcessosPanel() {
 
   if (!r) return <p className="p-6 text-sm text-slate-500">{erro ? `Erro: ${erro}` : 'Carregando…'}</p>;
   const k = r.kpis;
+  const visitantesDeAnuncio = r.canais.find((c) => c.canal === 'meta_ads')?.visitantes ?? 0;
+  const semMeta = periodo === '24h' ? 'a Meta só informa por dia' : 'não deu para consultar a Meta';
   const maxFunil = Math.max(1, r.funil[0].n);
   const maxHora = Math.max(1, ...r.horas);
   const maxDia = Math.max(1, ...r.dias.map((d) => d.visitantes));
@@ -96,6 +101,19 @@ export function AcessosPanel() {
           <code>SUPABASE_SERVICE_ROLE_KEY</code> para guardar o histórico com segurança.
         </div>
       )}
+
+      <Card titulo="Anúncios do Facebook / Instagram">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Kpi label="Cliques no anúncio" valor={r.anuncios.meta?.cliques ?? '—'} sub={r.anuncios.meta ? 'informado pela Meta' : semMeta} />
+          <Kpi label="Visitas ao site" valor={r.anuncios.meta?.visitas ?? '—'} sub={r.anuncios.meta ? 'informado pela Meta' : semMeta} destaque />
+          <Kpi label="Abriram o site" valor={r.anuncios.chegadas} sub="contado pelo nosso servidor" />
+          <Kpi label="Navegaram no site" valor={visitantesDeAnuncio} sub="visitantes que o site acompanhou" />
+        </div>
+        <p className="mt-2 text-xs text-slate-500">
+          Os dois primeiros números são os mesmos do Gerenciador de Anúncios. Os outros dois são medidos aqui e não incluem robôs de fora do Brasil;
+          “Abriram o site” começou a ser contado em 11/12.
+        </p>
+      </Card>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
