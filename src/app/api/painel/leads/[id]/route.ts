@@ -67,7 +67,13 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (lead.origem.ad_id) return NextResponse.json({ erro: 'este lead já está ligado a um anúncio' }, { status: 409 });
     patch.origem = { ...lead.origem, canal: 'anuncio_ctwa', ad_id: anuncio.adId, ad_headline: anuncio.titulo ?? '', atribuicao: 'manual' };
   } else if (anuncio?.acao === 'descartar') {
-    patch.origem = { ...lead.origem, ad_descartados: [...new Set([...(lead.origem.ad_descartados ?? []), anuncio.adId])] };
+    // "Não é": desfaz a ligação pelo horário e não volta a sugerir esse anúncio para o lead
+    const desfaz = lead.origem.atribuicao === 'horario' && lead.origem.ad_id === anuncio.adId;
+    patch.origem = {
+      ...lead.origem,
+      ...(desfaz ? { canal: 'whatsapp_direto', ad_id: '', ad_headline: '', atribuicao: undefined } : {}),
+      ad_descartados: [...new Set([...(lead.origem.ad_descartados ?? []), anuncio.adId])],
+    };
   }
   if (arquivado !== undefined) {
     patch.arquivadoEm = arquivado ? new Date().toISOString() : null;

@@ -1,4 +1,5 @@
-import { listEventos, listLeads } from '../db/store';
+import { listEventos, listLeads, updateLead } from '../db/store';
+import type { Lead } from '../db/types';
 import { ligarPorHorario, type ConversasNaHora } from './provavel';
 
 export type Periodo = 'today' | 'yesterday' | 'last_7d' | 'last_14d' | 'last_30d' | 'maximum';
@@ -54,20 +55,19 @@ export interface ResultadoAds {
   };
   semAtribuicao: { leads: number; qualificados: number };
   /**
-   * Conversas de WhatsApp pelos anúncios: quantas a Meta conta, quantas chegaram com o anúncio identificado
-   * e quantas ligamos só pelo horário (palpite, fora dos totais até o admin confirmar).
+   * Conversas de WhatsApp pelos anúncios: quantas a Meta conta, quantas viraram lead de anúncio
+   * e, dessas, quantas foram ligadas pelo horário (o WhatsApp não mandou os dados do anúncio).
    */
-  conversas: { meta: number; identificadas: number; provaveis: number };
+  conversas: { meta: number; identificadas: number; peloHorario: number };
   /** Quem veio de anúncio no período (só para o admin). */
   contatos: Contato[];
-  /** Leads sem origem que chegaram na mesma hora de uma conversa do anúncio (só para o admin). */
-  provaveis: Array<Contato & { adId: string }>;
 }
 
 export interface Contato {
   id: string; nome: string; telefone: string; campanha: string; anuncio: string; temperatura: string; score: number; qualificado: boolean; criadoEm: string;
-  /** o admin ligou ao anúncio no painel (o WhatsApp não mandou os dados) */
-  manual?: boolean;
+  adId: string;
+  /** como o lead foi ligado ao anúncio quando o WhatsApp não mandou os dados: pelo horário ou pelo admin */
+  atribuicao?: 'manual' | 'horario';
 }
 
 interface AnuncioMeta {
@@ -237,14 +237,13 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
     campanhas: [],
     totais: { gasto: 0, leads: 0, qualificados: 0, visitas: 0, cpl: null, cpq: null },
     semAtribuicao: { leads: 0, qualificados: 0 },
-    conversas: { meta: 0, identificadas: 0, provaveis: 0 },
+    conversas: { meta: 0, identificadas: 0, peloHorario: 0 },
     contatos: [],
-    provaveis: [],
   };
 
   // leads do período (para cruzar com a Meta)
   const { ini, fim } = janela(periodo);
-  const leads = listLeads().filter((l) => !l.teste && Date.parse(l.criadoEm) >= ini && Date.parse(l.criadoEm) < fim);
+  let leads = listLeads().filter((l) => !l.teste && Date.parse(l.criadoEm) >= ini && Date.parse(l.criadoEm) < fim);
   const visitasPorLead = new Set(
     listEventos().filter((e) => e.tipo === 'visita_agendada' && e.leadId && Date.parse(e.ts) >= ini).map((e) => e.leadId!)
   );
@@ -319,12 +318,19 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
     .sort((a, b) => b.gasto - a.gasto)[0];
   if (doCatalogo && !porNome.has('catalogo')) porNome.set('catalogo', doCatalogo.campanhaId);
 
-  // Conversas que a Meta conta e o WhatsApp não identificou: liga pelo horário (só sugestão)
-  const provaveis = new Map(ligarPorHorario(horas, leads).map((p) => [p.leadId, p.adId]));
-  const nomeDoAnuncio = (adId: string) => {
-    const c = porCampanha.get(porAd.get(adId) || '');
-    return { campanha: c?.campanha || 'Campanha não identificada', anuncio: c?.anuncios.find((a) => a.adId === adId)?.nome || adId };
-  };
+  // Conversas que a Meta conta e o WhatsApp não identificou: o lead sem origem que chegou na mesma hora
+  // vira lead do anúncio (gravado, marcado "pelo horário"; o admin desfaz com "Não é").
+  const ligados = new Map<string, Lead>();
+  for (const p of ligarPorHorario(horas, leads)) {
+    const l = leads.find((x) => x.id === p.leadId);
+    if (!l) continue;
+    const c = porCampanha.get(porAd.get(p.adId) || '');
+    const novo = updateLead(l.id, {
+      origem: { ...l.origem, canal: 'anuncio_ctwa', ad_id: p.adId, ad_headline: c?.anuncios.find((a) => a.adId === p.adId)?.nome || '', atribuicao: 'horario' },
+    });
+    if (novo) ligados.set(novo.id, novo);
+  }
+  if (ligados.size) leads = leads.map((l) => ligados.get(l.id) ?? l);
 
   // os totais do topo contam só quem veio de anúncio; o resto fica separado
   const t = base.totais;
@@ -338,13 +344,9 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
       '';
     const c = idCampanha ? porCampanha.get(idCampanha) : undefined;
     const veioDeAnuncio = Boolean(c || l.origem.ad_id || l.origem.utm_campaign || l.origem.canal === 'anuncio_ctwa');
-    if (l.origem.canal === 'anuncio_ctwa') base.conversas.identificadas++;
-    const adProvavel = provaveis.get(l.id);
-    if (adProvavel && opcoes.comContatos) {
-      base.provaveis.push({
-        id: l.id, nome: l.nome, telefone: l.telefone, ...nomeDoAnuncio(adProvavel), adId: adProvavel,
-        temperatura: l.temperatura, score: l.score, qualificado: qual, criadoEm: l.criadoEm,
-      });
+    if (l.origem.canal === 'anuncio_ctwa') {
+      base.conversas.identificadas++;
+      if (l.origem.atribuicao === 'horario') base.conversas.peloHorario++;
     }
     if (veioDeAnuncio) {
       t.leads++;
@@ -365,7 +367,8 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
         score: l.score,
         qualificado: qual,
         criadoEm: l.criadoEm,
-        manual: l.origem.atribuicao === 'manual',
+        adId: l.origem.ad_id,
+        atribuicao: l.origem.atribuicao,
       });
     }
     if (!c) continue;
@@ -388,8 +391,6 @@ export async function carregarAds(periodo: Periodo, opcoes: { comContatos?: bool
   }
 
   base.contatos.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
-  base.provaveis.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
-  base.conversas.provaveis = provaveis.size;
   base.campanhas = [...porCampanha.values()]
     .filter((c) => c.ativa || c.gasto > 0 || c.leads > 0)
     .sort((a, b) => b.gasto - a.gasto);
