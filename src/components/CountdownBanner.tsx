@@ -7,6 +7,7 @@ function pad(n: number): string {
   return String(Math.max(0, Math.floor(n))).padStart(2, '0');
 }
 
+/** No celular só aparece quando há algo a decidir (última chamada ou encerrado): data e local já estão no topo. */
 export function CountdownBanner({ state }: { state: CampaignState }) {
   if (state.mode === 'encerrado') {
     return (
@@ -21,7 +22,7 @@ export function CountdownBanner({ state }: { state: CampaignState }) {
 
   if (state.mode === 'pre_lancamento') {
     return (
-      <div className="border-b border-orange-400/30 bg-gradient-to-r from-[#072B38] via-[#0B3C4E] to-[#072B38] px-3 py-2 text-white">
+      <div className="hidden border-b border-orange-400/30 sm:block bg-gradient-to-r from-[#072B38] via-[#0B3C4E] to-[#072B38] px-3 py-2 text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs sm:text-sm">
           <span className="inline-flex items-center gap-1.5 font-extrabold uppercase italic tracking-wide text-orange-400">
             <Sparkles className="h-3.5 w-3.5" />
@@ -64,7 +65,7 @@ export function CountdownBanner({ state }: { state: CampaignState }) {
   }
 
   return (
-    <div className="border-b border-teal-400/20 bg-[#05232E] px-3 py-2 text-white">
+    <div className="hidden border-b border-teal-400/20 sm:block bg-[#05232E] px-3 py-2 text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-xs sm:text-sm">
         <span className="inline-flex items-center gap-1.5 font-extrabold uppercase italic tracking-wide text-orange-400">
           <Clock className="h-3.5 w-3.5" />

@@ -242,6 +242,7 @@ export function buildQuickSimulatorMessage(params: {
 
 /**
  * Pré-captura (Nome + WhatsApp) antes de abrir o WhatsApp.
- * Para voltar ao WhatsApp direto, basta trocar para false.
+ * Desligada em 12/12/2026: quase ninguém passava do formulário, então todo botão abre a conversa direto.
+ * Para voltar a pedir o contato antes, basta trocar para true.
  */
-export const PRECAPTURA_ATIVA = true;
+export const PRECAPTURA_ATIVA = false;

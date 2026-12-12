@@ -19,6 +19,8 @@ export default async function HomePage({
   if (typeof params.modo === 'string') sp.set('modo', params.modo);
   if (typeof params.data === 'string') sp.set('data', params.data);
 
+  const carro = typeof params.carro === 'string' ? params.carro.trim().toLowerCase() : '';
+
   const initialDate = resolveEffectiveDate(sp, 0);
   const db = loadEstoque();
   const facets = getEstoqueFacets(db.veiculos);
@@ -27,6 +29,7 @@ export default async function HomePage({
     <FeiraoCatalog
       veiculos={db.veiculos}
       lojas={db.lojas}
+      carroDoAnuncio={(carro && db.veiculos.find((v) => v.codigo.toLowerCase() === carro)?.codigo) || null}
       metadata={db.metadata}
       facets={facets}
       initialNowIso={initialDate.nowBrt.toISOString()}

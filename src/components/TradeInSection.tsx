@@ -65,7 +65,7 @@ export function TradeInSection() {
   return (
     <section
       id="troca"
-      className="scroll-mt-20 py-10 sm:py-12"
+      className="scroll-mt-24 py-10 sm:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#062835] via-[#0B3C4E] to-[#0E4D63] p-6 text-white shadow-xl sm:p-10">
