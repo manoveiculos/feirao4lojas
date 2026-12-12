@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { marcarProximoFollowup } from '@/lib/whatsapp/outbound';
-import { rotearLead } from '@/lib/agent/roteador';
+import { avisarLojaQueSaiu, rotearLead } from '@/lib/agent/roteador';
 import { addEvento, excluirLeadDefinitivo, getLead, getMensagens, updateLead } from '@/lib/db/store';
 import { nomeVeiculo } from '@/lib/estoque';
 import { exigirApi, leadAcessivel } from '@/lib/painel';
@@ -93,6 +93,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   // null devolve o lead para a triagem.
   if (novaLoja !== undefined && novaLoja !== lead.lojaSlug) {
     if (novaLoja === null) {
+      await avisarLojaQueSaiu({ ...lead });
       novo = updateLead(id, { lojaSlug: null, roteadoEm: null, roteamentoMotivo: '', lojaNotificadaEm: null })!;
     } else {
       await rotearLead(id, { motivoAprovacao: 'atribuição manual do admin', lojaForcada: novaLoja });

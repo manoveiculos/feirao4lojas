@@ -23,7 +23,7 @@ import { descartarVeiculo, marcarNaoPerturbar, primeiroNome } from './respeito';
 import { usoDaAnthropic } from '../custos/medidor';
 import { agendarPeloAgente } from '../agenda/agenda';
 import { avisarVisita, criteriosMinimos, reavaliarLead } from './qualificacao';
-import { avisarAdminHumano, mudariaDeLoja, notificarLoja, rotearLead } from './roteador';
+import { avisarAdminHumano, avisarAdminOutraLoja, notificarLoja, querCarroDeOutraLoja, rotearLead } from './roteador';
 import { cadastrarEspera, marcarEsperaEmAtendimento } from '../espera/espera';
 import { LOJAS_BY_SLUG } from '../config';
 import { promptBase, promptLead } from './prompt';
@@ -157,13 +157,13 @@ const TOOLS = [
   {
     name: 'aprovar_para_roteamento',
     description:
-      'Aprova o lead triado e aciona o Agente Roteador, que escolhe a loja responsável e avisa o vendedor no WhatsApp. Chame SOMENTE quando o cliente respondeu ativamente E (tem interesse claro + orçamento/entrada/parcela/forma de pagamento ou troca definida) OU pediu explicitamente visita, simulação, negociação ou falar com um vendedor, OU aceitou o carro avisado pela lista de espera. Nunca chame para curioso, para quem só perguntou preço e sumiu, ou sem resposta do cliente. Antes, registre tudo com atualizar_ficha_lead.',
+      'Aprova o lead triado: a loja dona do carro é avisada no WhatsApp e fica com o cliente. Chame SOMENTE quando tiver certeza do carro que o cliente quer (ele disse que é esse, pediu visita/simulação/negociação dele ou aceitou o carro da lista de espera), passando codigo_veiculo. Carro só mostrado, fotos enviadas, categoria ou faixa de preço NÃO bastam. Nunca chame para curioso ou sem resposta do cliente. Antes, registre tudo com atualizar_ficha_lead.',
     input_schema: {
       type: 'object',
       properties: {
         motivo: { type: 'string', description: 'Por que o lead está pronto, em uma frase. Ex: "Quer o Compass 2022, entrada de 30 mil e troca Onix 2019"' },
         resumo: { type: 'string', description: 'Resumo de até 2 linhas para o vendedor: o que o cliente quer e em que ponto está.' },
-        codigo_veiculo: { type: 'string', description: 'Código do carro escolhido, se houver (ex: V3-005). Define a loja dona do carro.' },
+        codigo_veiculo: { type: 'string', description: 'Código do carro que o cliente CONFIRMOU querer (ex: V3-005). Define a loja. Sem ele nenhuma loja é avisada.' },
         pedido_explicito: { type: 'boolean', description: 'true se o cliente pediu visita, simulação, negociação ou vendedor.' },
       },
       required: ['motivo', 'resumo'],
@@ -172,12 +172,13 @@ const TOOLS = [
   {
     name: 'transferir_para_humano',
     description:
-      'Passa a conversa para um consultor humano e pausa o agente. Use quando o cliente pedir, quiser fechar/negociar, reclamar ou você não souber responder com segurança. O lead é roteado para uma loja (se ainda não foi) e a loja é avisada.',
+      'Passa a conversa para um consultor humano. Use quando o cliente pedir, quiser fechar/negociar, reclamar ou você não souber responder com segurança. Sem loja ainda, vai para a loja do carro de interesse (o último que ele viu); se ele não viu nenhum, a ferramenta manda você perguntar qual é. Quem já tem loja continua nela.',
     input_schema: {
       type: 'object',
       properties: {
         motivo: { type: 'string', description: 'Motivo em uma frase' },
-        codigo_veiculo: { type: 'string', description: 'Código do carro que o cliente quer AGORA, se houver (pegue em consultar_estoque). Garante que vá para a loja dona do carro.' },
+        codigo_veiculo: { type: 'string', description: 'Código do carro que o cliente quer AGORA, se houver (pegue em consultar_estoque). Vai para a loja dona do carro.' },
+        sem_compra: { type: 'boolean', description: 'true quando o assunto não é comprar carro (reclamação, exclusão de dados, outro assunto). Sem loja: só o admin é avisado.' },
         somente_venda: { type: 'boolean', description: 'true quando o cliente quer apenas VENDER o carro dele (não comprar). Fica sem loja, em triagem; só o admin é avisado.' },
       },
       required: ['motivo'],
@@ -445,21 +446,27 @@ export async function executarTool(
       const a = aprovarSchema.parse(input);
       const lead = lead_(ctx);
       if (a.resumo) updateLead(lead.id, { resumo: a.resumo });
-      let codigo = a.codigo_veiculo ? achar(a.codigo_veiculo)?.codigo : undefined;
-      if (!codigo && lead.roteadoEm && mudariaDeLoja(lead, codigoEmPauta(lead.id))) codigo = codigoEmPauta(lead.id);
+      const espera = lead.esperaAviso;
+      const codigo = a.codigo_veiculo ? achar(a.codigo_veiculo)?.codigo : undefined;
       if (codigo) registrarEscolha(lead.id, codigo);
       const atual = (await reavaliarLead(lead.id, getLead, { simulado: ctx.simulado }))!;
-      if (atual.roteadoEm && atual.lojaSlug && !mudariaDeLoja(atual, codigo)) {
-        return { ok: true, jaRoteado: true, loja: LOJAS_BY_SLUG[atual.lojaSlug].nome };
+      if (atual.roteadoEm && atual.lojaSlug) {
+        const loja = LOJAS_BY_SLUG[atual.lojaSlug].nome;
+        if (querCarroDeOutraLoja(atual, codigo)) {
+          if (!ctx.simulado) await avisarAdminOutraLoja(lead.id, codigo!);
+          return { ok: true, jaRoteado: true, loja, instrucao: `O cliente continua com o consultor da ${loja}. Não cite outra loja; diga que o consultor vai verificar esse carro para ele.` };
+        }
+        return { ok: true, jaRoteado: true, loja };
       }
-      const crit = criteriosMinimos(atual, Boolean(a.pedido_explicito));
-      if (!crit.ok) {
-        return { ok: false, aprovado: false, faltando: crit.faltando, instrucao: 'Ainda não roteie. Continue a triagem com UMA pergunta curta sobre o que falta.' };
+      const faltando = criteriosMinimos(atual, Boolean(a.pedido_explicito)).faltando;
+      const carro = codigo ?? espera?.codigo ?? atual.veiculoEscolhido ?? undefined;
+      if (!carro) faltando.push('o carro que o cliente escolheu (codigo_veiculo)');
+      if (faltando.length) {
+        return { ok: false, aprovado: false, faltando, instrucao: 'Ainda não roteie e não diga que avisou loja. Continue com UMA pergunta curta sobre o que falta.' };
       }
-      const espera = atual.esperaAviso;
       const r = await rotearLead(lead.id, {
         motivoAprovacao: a.motivo,
-        codigoPreferido: codigo ?? espera?.codigo,
+        codigoPreferido: carro,
         simulado: ctx.simulado,
       });
       if (r.ok && espera) {
@@ -481,7 +488,7 @@ export async function executarTool(
       const lead = lead_(ctx);
       const iso = typeof input.data_hora_iso === 'string' ? input.data_hora_iso : '';
       const valido = iso && !Number.isNaN(Date.parse(iso)) ? iso : null;
-      const lojaVisita = (input.loja as Lead['lojaSlug']) || lead.lojaSlug || null;
+      const lojaVisita = (lead.roteadoEm && lead.lojaSlug) || (input.loja as Lead['lojaSlug']) || lead.lojaSlug || null;
       updateLead(lead.id, {
         visita: { quando: String(input.descricao ?? ''), iso: valido, confirmada: Boolean(valido), lojaSlug: lojaVisita },
         status: 'visita_agendada',
@@ -491,8 +498,8 @@ export async function executarTool(
       if (!ctx.simulado) addEvento({ tipo: 'visita_agendada', leadId: lead.id, lojaSlug: lead.lojaSlug, meta: { quando: String(input.descricao ?? '') } });
       const jaNotificado = Boolean(getLead(lead.id)?.lojaNotificadaEm);
       let final = await reavaliarLead(lead.id, getLead, { simulado: ctx.simulado });
-      // pedir visita é sinal explícito de compra: aprova para roteamento
-      if (final && !final.roteadoEm && criteriosMinimos(final, true).ok) {
+      // pedir visita é sinal explícito de compra: com o carro confirmado, aprova para roteamento
+      if (final && !final.roteadoEm && final.veiculoEscolhido && criteriosMinimos(final, true).ok) {
         await rotearLead(lead.id, { motivoAprovacao: `visita agendada: ${String(input.descricao ?? '')}`, simulado: ctx.simulado });
         final = getLead(lead.id);
       } else if (final && !ctx.simulado && !final.teste && jaNotificado) {
@@ -506,16 +513,33 @@ export async function executarTool(
         if (valido && !ag && !atual.teste) aviso = 'Esse horário já passou ou não é válido: combine outro dia/horário com o cliente e chame agendar_visita de novo.';
       }
       marcarProximoFollowup(getLead(lead.id)!);
-      return { ok: true, score: final?.score, loja: final?.lojaSlug ? LOJAS_BY_SLUG[final.lojaSlug].nome : null, ...(aviso ? { aviso } : {}) };
+      const semCarro = !getLead(lead.id)!.roteadoEm;
+      return {
+        ok: true,
+        score: final?.score,
+        loja: final?.lojaSlug ? LOJAS_BY_SLUG[final.lojaSlug].nome : null,
+        ...(aviso ? { aviso } : {}),
+        ...(semCarro ? { instrucao: 'Visita anotada, mas nenhuma loja foi avisada. Pergunte qual carro separar; quando ele confirmar, chame aprovar_para_roteamento com codigo_veiculo.' } : {}),
+      };
     }
 
     case 'transferir_para_humano': {
       const lead = lead_(ctx);
       const motivo = String(input.motivo ?? '');
-      let codigo = input.codigo_veiculo ? achar(String(input.codigo_veiculo))?.codigo : undefined;
-      if (!codigo && lead.roteadoEm && mudariaDeLoja(lead, codigoEmPauta(lead.id))) codigo = codigoEmPauta(lead.id);
+      const codigo = input.codigo_veiculo ? achar(String(input.codigo_veiculo))?.codigo : undefined;
       if (codigo) registrarEscolha(lead.id, codigo);
       const somenteVenda = input.somente_venda === true && !lead.roteadoEm;
+      const semCompra = input.sem_compra === true && !lead.roteadoEm;
+      // carro de interesse: o escolhido agora, o já confirmado ou o último que ele viu
+      const carro = codigo ?? getLead(lead.id)!.veiculoEscolhido ?? codigoEmPauta(lead.id);
+
+      // pediu uma pessoa sem ter visto carro nenhum: pergunta qual é (uma vez), para a loja certa assumir
+      if (!lead.roteadoEm && !somenteVenda && !semCompra && !carro && !lead.perguntouCarroHumanoEm && lead.totalMensagensLead > 0) {
+        updateLead(lead.id, { perguntouCarroHumanoEm: new Date().toISOString() });
+        if (!ctx.simulado) await avisarAdminHumano(lead.id, motivo);
+        return { ok: true, loja: null, instrucao: 'Antes de transferir, pergunte qual é o carro de interesse dele. Quando responder, chame transferir_para_humano de novo com codigo_veiculo (ou sem, se ele não souber dizer).' };
+      }
+
       updateLead(lead.id, { humano: true, humanoMotivo: motivo, proximoFollowupEm: null, ...(somenteVenda ? { somenteVendaEm: new Date().toISOString() } : {}) });
       if (!ctx.simulado) addEvento({ tipo: 'handoff_humano', leadId: lead.id, lojaSlug: lead.lojaSlug, meta: { motivo } });
 
@@ -525,15 +549,13 @@ export async function executarTool(
         if (!atual.resumo) updateLead(lead.id, { resumo: `Quer apenas VENDER o carro: ${motivo}` });
       } else if (!atual.roteadoEm) {
         // pedir atendente é pedido explícito; o roteador escolhe a loja e já avisa
-        if (atual.totalMensagensLead > 0) {
+        if (!semCompra && atual.totalMensagensLead > 0) {
           if (!atual.resumo) updateLead(lead.id, { resumo: `Pediu atendimento humano: ${motivo}` });
-          await rotearLead(lead.id, { motivoAprovacao: `atendimento humano: ${motivo}`, codigoPreferido: codigo, simulado: ctx.simulado, semGerente: true });
+          await rotearLead(lead.id, { motivoAprovacao: `atendimento humano: ${motivo}`, codigoPreferido: carro, atendimentoHumano: true, simulado: ctx.simulado, semGerente: true });
         }
-      } else if (mudariaDeLoja(atual, codigo)) {
-        // escolheu carro de outra loja: o roteador troca e avisa a loja dona
-        await rotearLead(lead.id, { motivoAprovacao: `trocou de carro: ${motivo}`, codigoPreferido: codigo, simulado: ctx.simulado, semGerente: true });
       } else if (!ctx.simulado && !atual.teste) {
-        // já roteado: avisa a loja responsável que o cliente aguarda uma pessoa
+        // já tem loja: ela continua sendo a única; o admin fica sabendo se o carro é de outra
+        if (querCarroDeOutraLoja(atual, codigo)) await avisarAdminOutraLoja(atual.id, codigo!);
         await notificarLoja(atual.id, { veiculo: null, motivo: 'veiculo' }, {
           titulo: `🙋 *Cliente aguardando ATENDIMENTO HUMANO — Acelera V3*\nMotivo: ${motivo}`,
           forcar: true,

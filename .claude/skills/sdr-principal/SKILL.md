@@ -46,7 +46,9 @@ Pistas de origem (botão de uma loja no site, ref `AV3-NA-001`, formulário de l
 
 Tools auxiliares mantidas: `enviar_fotos`, `enviar_convite_feirao`, `agendar_visita` (pedido de visita = aprovação explícita → roteia), `transferir_para_humano` (pausa o agente e roteia/avisa a loja).
 
-Rede de segurança: se o lead atingir a qualificação forte (score ≥ `scoreQualificado` + prazo ≤ 30 dias ou visita) e já respondeu, `reavaliarLead()` aciona o roteador mesmo sem a tool.
+**A loja só é avisada com o carro confirmado (`codigo_veiculo`) ou pedido de atendimento humano**, e depois não muda sozinha (ver `agente-roteador`). Vale para todos os caminhos abaixo.
+
+Rede de segurança (só com carro confirmado): se o lead atingir a qualificação forte (score ≥ `scoreQualificado` + prazo ≤ 30 dias ou visita) e já respondeu, `reavaliarLead()` aciona o roteador mesmo sem a tool.
 
 ## Estilo no WhatsApp
 

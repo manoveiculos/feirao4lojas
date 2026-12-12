@@ -121,6 +121,10 @@ export interface Lead {
   somenteVendaEm?: string | null;
   /** Carro que o cliente ESCOLHEU de fato (pediu visita/simulação/vendedor ou veio do link do carro). Só ele decide a loja. */
   veiculoEscolhido?: string | null;
+  /** Código do carro de outra loja já avisado ao admin (evita repetir o alerta). */
+  avisoOutraLoja?: string | null;
+  /** Pediu atendimento humano sem ter visto carro: o agente já perguntou qual é (pergunta uma vez só). */
+  perguntouCarroHumanoEm?: string | null;
 }
 
 export type MensagemAutor = 'lead' | 'agente' | 'humano' | 'sistema';

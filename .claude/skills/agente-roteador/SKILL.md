@@ -5,15 +5,19 @@ description: Agente 2 (Agente Roteador) do Acelera V3 — decide qual das 4 loja
 
 # Agente 2 — Agente Roteador
 
-Serviço interno **determinístico** (sem LLM: regra auditável). Só roda depois que o Agente 1 aprova o lead
-(`aprovar_para_roteamento`), e também quando: o cliente pede visita/atendente, a rede de segurança de score dispara,
-o cliente aceita um carro da lista de espera, ou o admin atribui a loja manualmente.
+Serviço interno **determinístico** (sem LLM: regra auditável). **Regra central: um cliente, uma loja, um aviso.**
+A loja só é escolhida e avisada em três casos: o cliente **confirmou um carro** (`codigo_veiculo` / `veiculoEscolhido`,
+inclusive vindo da lista de espera ou do link do carro), **pediu atendimento humano**, ou o **admin** atribuiu.
+Categoria, faixa de preço, fotos vistas, score ou visita sem carro não avisam ninguém. `rotearLead()` recusa o resto.
 
 Código: `src/lib/agent/roteador.ts` → `decidirLoja()`, `rotearLead()`, `notificarLoja()`, `textoAvisoLoja()`.
 
 ## Lógica de decisão (`decidirLoja`)
 
-1. **Veículo específico** — o código mais recente em `perfil.veiculosInteresse` (ou o `codigo_veiculo` passado pelo SDR / o carro avisado pela lista de espera) define a loja pela sigla (`MV`, `NA`, `RA`, `V3`). Motivo `veiculo` ou `lista_espera`.
+Atendimento humano sem carro confirmado usa o último carro visto; sem nenhum carro visto, o agente pergunta qual é
+(uma vez) e só então cai nos critérios 2 e 3. Assunto que não é compra (`sem_compra`) fica sem loja.
+
+1. **Veículo específico** — o carro confirmado (ou o `codigo_veiculo` passado pelo SDR / o carro avisado pela lista de espera) define a loja pela sigla (`MV`, `NA`, `RA`, `V3`). Motivo `veiculo` ou `lista_espera`.
 2. **Loja escolhida pelo cliente** — sem carro específico, mas o cliente veio pelo botão/formulário de uma loja (`lojaSugerida`). Motivo `loja_escolhida`.
 3. **Interesse genérico** — `lojasCompativeis()` filtra as lojas com pelo menos um carro compatível (categoria, marca/modelo, orçamento × 1,1); sem nenhuma compatível, entram as 4. Entre as candidatas, **rodízio balanceado**: menor nº de leads roteados nos últimos 7 dias (`cargaDasLojas()`), empate → quem recebeu há mais tempo. Motivo `rodizio`.
 
@@ -22,7 +26,7 @@ Código: `src/lib/agent/roteador.ts` → `decidirLoja()`, `rotearLead()`, `notif
 - Grava `lojaSlug` (coluna `loja_slug` = *loja_responsavel*), `roteadoEm`, `roteamentoMotivo`, `qualificadoEm` (se vazio) e status `qualificado`/`visita_agendada`.
 - A partir daí o lead aparece no painel da loja (`liberadoParaLoja()` em `src/lib/stats.ts`; no banco, política RLS `av3_leads_leitura`).
 - Eventos `roteado` e `qualificado` (+ Conversions API da Meta).
-- **Idempotente**: lead já roteado só troca de loja pelo admin (`lojaForcada`) ou quando o cliente escolhe um carro de outra loja (`codigo_veiculo` em `aprovar_para_roteamento`/`transferir_para_humano` → `mudariaDeLoja()`). Atribuição do admin e leads que visitaram/compraram não mudam. A loja nova é avisada.
+- **Travado**: lead já roteado só troca de loja pelo admin (`lojaForcada`). Se o cliente quer um carro de outra loja (`querCarroDeOutraLoja()`), só o admin é avisado, uma vez por carro. Quando o admin transfere, a loja nova é avisada e a antiga recebe "não chame mais" (`avisarLojaQueSaiu()`).
 
 ## Aviso no WhatsApp da loja (`notificarLoja`)
 

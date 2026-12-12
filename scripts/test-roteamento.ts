@@ -38,7 +38,7 @@ async function main() {
   const store = await import('../src/lib/db/store');
   const { perfilVazio } = await import('../src/lib/db/types');
   const { executarTool } = await import('../src/lib/agent/engine');
-  const { decidirLoja, lojasCompativeis } = await import('../src/lib/agent/roteador');
+  const { decidirLoja, lojasCompativeis, rotearLead } = await import('../src/lib/agent/roteador');
   const { leadsVisiveis } = await import('../src/lib/stats');
   const { veiculoAtende, rodarMatchEspera, TOLERANCIA_PRECO } = await import('../src/lib/espera/espera');
   const { loadEstoque } = await import('../src/lib/estoque');
@@ -98,7 +98,7 @@ async function main() {
     ok(avisosPara(tel) === antes + 1, 'segunda aprovação não duplica o aviso');
   }
 
-  logOriginal('\n4) Interesse genérico → rodízio entre lojas com estoque compatível');
+  logOriginal('\n4) Interesse genérico: nenhuma loja até confirmar um carro; atendimento humano pergunta o carro');
   {
     const l = novoLead();
     falar(l.id, 'procuro um SUV até 200 mil, financiado');
@@ -107,7 +107,26 @@ async function main() {
     const d = decidirLoja(store.getLead(l.id)!);
     ok(d.motivo === 'rodizio' && cand.includes(d.loja), `rodízio escolheu ${d.loja} entre [${cand.join(', ')}]`);
     const r = (await executarTool('aprovar_para_roteamento', { motivo: 'suv + orçamento', resumo: 'SUV até 200 mil' }, ctx(l.id))) as { ok: boolean };
-    ok(r.ok && store.getLead(l.id)!.lojaSlug === d.loja, 'gravou a loja escolhida pelo rodízio');
+    const antes = enviados.length;
+    ok(!r.ok && !store.getLead(l.id)!.lojaSlug, 'sem carro confirmado → nenhuma loja');
+    await executarTool('agendar_visita', { descricao: 'terça às 16h' }, ctx(l.id));
+    ok(!store.getLead(l.id)!.lojaSlug && enviados.length === antes, 'visita sem carro → nenhuma loja avisada');
+    const t1 = (await executarTool('transferir_para_humano', { motivo: 'quer vendedor' }, ctx(l.id))) as { instrucao?: string };
+    ok(Boolean(t1.instrucao) && !store.getLead(l.id)!.lojaSlug && !store.getLead(l.id)!.humano, 'pede humano sem ter visto carro → pergunta qual é, sem pausar');
+    await executarTool('transferir_para_humano', { motivo: 'não sabe o carro' }, ctx(l.id));
+    ok(Boolean(store.getLead(l.id)!.lojaSlug) && store.getLead(l.id)!.humano, 'continua sem carro → rodízio, para alguém atender');
+
+    const h = novoLead();
+    falar(h.id, 'quero falar com um vendedor');
+    const visto = estoque[estoque.length - 1];
+    await executarTool('atualizar_ficha_lead', { veiculos_interesse: [estoque[0].codigo, visto.codigo] }, ctx(h.id));
+    await executarTool('transferir_para_humano', { motivo: 'quer vendedor' }, ctx(h.id));
+    ok(store.getLead(h.id)!.lojaSlug === visto.lojaSlug, 'pede humano → loja do último carro visto');
+
+    const s = novoLead();
+    falar(s.id, 'apaguem meus dados');
+    await executarTool('transferir_para_humano', { motivo: 'LGPD', sem_compra: true }, ctx(s.id));
+    ok(!store.getLead(s.id)!.lojaSlug && store.getLead(s.id)!.humano, 'assunto que não é compra → sem loja');
   }
 
   logOriginal('\n5) Lista de espera: regra de match');
@@ -154,25 +173,31 @@ async function main() {
     ok(destinoAviso('(47) 99999-0000') === '47999990000', 'número só com dígitos');
   }
 
-  logOriginal('\n8)Cliente roteado escolhe carro de outra loja → troca e avisa a dona do carro');
+  logOriginal('\n8) Um cliente, uma loja: carro de outra loja não troca; só o admin é avisado');
   {
+    store.saveSettings({ gerenteTelefone: '5500000000099' });
     const yaris = estoque[0];
     const palio = estoque.find((v) => v.lojaSlug !== yaris.lojaSlug)!;
+    const telYaris = store.getSettings().lojaTelefones[yaris.lojaSlug]!;
+    const telPalio = store.getSettings().lojaTelefones[palio.lojaSlug]!;
     const l = novoLead();
     falar(l.id, 'financiamento');
     await executarTool('aprovar_para_roteamento', { motivo: 'teste', resumo: 'x', codigo_veiculo: yaris.codigo, pedido_explicito: true }, ctx(l.id));
-    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug, 'primeiro vai para a loja do 1º carro');
-    await executarTool('atualizar_ficha_lead', { veiculos_interesse: [palio.codigo] }, ctx(l.id));
-    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug, 'só olhar outro carro não troca de loja');
-    const antes = enviados.length;
+    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug, 'vai para a loja do carro confirmado');
+    const lojaAntes = avisosPara(telPalio);
+    const adminAntes = avisosPara('5500000000099');
+    await executarTool('aprovar_para_roteamento', { motivo: 'outro carro', resumo: 'x', codigo_veiculo: palio.codigo }, ctx(l.id));
+    await executarTool('aprovar_para_roteamento', { motivo: 'outro carro', resumo: 'x', codigo_veiculo: palio.codigo }, ctx(l.id));
+    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug && avisosPara(telPalio) === lojaAntes, 'loja não muda e a outra não é avisada');
+    ok(avisosPara('5500000000099') === adminAntes + 1, 'admin avisado uma única vez');
     await executarTool('transferir_para_humano', { motivo: 'quer simulação', codigo_veiculo: palio.codigo }, ctx(l.id));
-    ok(store.getLead(l.id)!.lojaSlug === palio.lojaSlug, 'pediu simulação do outro carro → loja dona');
-    ok(enviados.length > antes && Boolean(store.getLead(l.id)!.lojaNotificadaEm), 'loja nova avisada');
-    ok(enviados.slice(antes).some((e) => e.includes(palio.titulo)), 'aviso traz o nome do carro');
+    ok(store.getLead(l.id)!.lojaSlug === yaris.lojaSlug && avisosPara(telPalio) === lojaAntes, 'pedido de humano vai para a loja que já tem o cliente');
 
-    store.updateLead(l.id, { roteamentoMotivo: 'admin' });
-    await executarTool('aprovar_para_roteamento', { motivo: 'teste', resumo: 'x', codigo_veiculo: yaris.codigo }, ctx(l.id));
-    ok(store.getLead(l.id)!.lojaSlug === palio.lojaSlug, 'atribuição do admin não é desfeita');
+    const antigaAntes = avisosPara(telYaris);
+    await rotearLead(l.id, { motivoAprovacao: 'atribuição manual do admin', lojaForcada: palio.lojaSlug });
+    ok(store.getLead(l.id)!.lojaSlug === palio.lojaSlug && avisosPara(telPalio) === lojaAntes + 1, 'admin transfere → loja nova avisada');
+    ok(avisosPara(telYaris) === antigaAntes + 1, 'loja antiga avisada para não chamar mais');
+    store.saveSettings({ gerenteTelefone: '' });
   }
 
   logOriginal('\n9)Código do carro não muda quando o estoque é atualizado');

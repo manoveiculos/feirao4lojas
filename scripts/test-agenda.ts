@@ -225,7 +225,11 @@ async function main() {
     const r = (await executarTool('agendar_visita', { data_hora_iso: new Date(agora - 3600_000).toISOString(), descricao: 'ontem' }, ctx)) as { aviso?: string };
     ok(Boolean(r.aviso), 'horário no passado: a tool devolve aviso para o agente combinar outro');
 
-    // marcar visita é sinal de compra: o agente aprova o lead para o roteador, que libera para a loja escolhida
+    // visita sem carro escolhido não avisa loja; confirmado o carro, o roteador libera para a dona dele
+    ok(!store.getLead(lead.id)!.roteadoEm, 'visita sem carro confirmado: nenhuma loja escolhida');
+    const { loadEstoque } = await import('../src/lib/estoque');
+    const carroRosa = loadEstoque().veiculos.find((v) => v.lojaSlug === 'rosa-automoveis')!;
+    await executarTool('aprovar_para_roteamento', { motivo: 'carro confirmado', resumo: 'x', codigo_veiculo: carroRosa.codigo }, ctx);
     const painelRosa = ag.listarParaPainel({ escopo: 'rosa-automoveis', periodo: 'semana', agora });
     ok(store.getLead(lead.id)!.roteadoEm && painelRosa.itens.some((i) => i.leadId === lead.id), 'lead roteado pela visita: a Rosa passa a ver a visita');
     ok(!ag.listarParaPainel({ escopo: 'nenem-autos', periodo: 'semana', agora }).itens.some((i) => i.leadId === lead.id), 'e a Neném continua sem ver');

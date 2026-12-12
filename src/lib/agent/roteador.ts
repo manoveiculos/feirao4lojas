@@ -277,7 +277,7 @@ export async function avisarAdminHumano(leadId: string, motivo: string): Promise
     `📝 ${resumoDuasLinhas(lead)}`,
     '',
     `👉 ${linkConversa(lead.id)}`,
-    '_O agente está pausado nesta conversa até alguém assumir ou devolver._',
+    lead.humano ? '_O agente está pausado nesta conversa até alguém assumir ou devolver._' : '_O agente está perguntando qual carro interessa; a loja dele será avisada._',
   ].join('\n');
   return enviarAvisoInterno(admin, texto);
 }
@@ -294,14 +294,54 @@ export interface ResultadoRoteamento {
 }
 
 /**
- * Lead já roteado deve ir para outra loja? Só com um carro do estoque, de outra loja, escolhido agora.
- * Nunca desfaz atribuição manual do admin nem mexe em quem já visitou/comprou.
+ * Lead já com loja que agora quer um carro de OUTRA loja. A loja NÃO muda sozinha (um cliente,
+ * uma loja): só o admin é avisado e decide se transfere.
  */
-export function mudariaDeLoja(lead: Lead, codigo: string | undefined): boolean {
-  if (!codigo || !lead.roteadoEm || !lead.lojaSlug) return false;
-  if (lead.roteamentoMotivo === 'admin' || ['visitou', 'comprou'].includes(lead.status)) return false;
+export function querCarroDeOutraLoja(lead: Lead, codigo: string | undefined): boolean {
+  if (!codigo || !lead.roteadoEm || !lead.lojaSlug || lead.status === 'comprou') return false;
   const v = veiculoPorCodigo(codigo);
   return Boolean(v && v.lojaSlug !== lead.lojaSlug);
+}
+
+/** Avisa o admin (uma vez por carro) que um cliente travado numa loja quer o carro de outra. */
+export async function avisarAdminOutraLoja(leadId: string, codigo: string): Promise<boolean> {
+  const lead = getLead(leadId);
+  const admin = getSettings().gerenteTelefone;
+  const v = veiculoPorCodigo(codigo);
+  if (!lead?.lojaSlug || !v || lead.teste || lead.avisoOutraLoja === v.codigo) return false;
+  if (!admin) {
+    console.warn('[roteador] cliente quer carro de outra loja, mas não há telefone do admin configurado (Agente & Config).');
+    return false;
+  }
+  updateLead(lead.id, { avisoOutraLoja: v.codigo });
+  const texto = [
+    '🔀 *Cliente quer um carro de OUTRA loja — Acelera V3*',
+    '',
+    `👤 *${lead.nome || 'Cliente'}* — wa.me/${lead.telefone}`,
+    `🏪 Está com: ${LOJAS_BY_SLUG[lead.lojaSlug].nome}`,
+    `🚗 Quer: ${v.titulo} ${v.anoTexto} (cód. ${v.codigo}, ${v.lojaNome})`,
+    '',
+    '_Nenhuma outra loja foi avisada. Para transferir, troque a loja no painel._',
+    `👉 ${linkConversa(lead.id)}`,
+  ].join('\n');
+  return enviarAvisoInterno(admin, texto);
+}
+
+/** O lead saiu de uma loja que já tinha sido avisada: ela precisa parar de chamar o cliente. */
+export async function avisarLojaQueSaiu(lead: Lead): Promise<boolean> {
+  if (lead.teste || !lead.lojaSlug || !lead.lojaNotificadaEm) return false;
+  const tel = getSettings().lojaTelefones[lead.lojaSlug];
+  if (!tel) return false;
+  return enviarAvisoInterno(
+    tel,
+    `⛔ *Não chame mais este cliente — Acelera V3*\n\n👤 ${lead.nome || 'Cliente'} — ${lead.telefone}\n\nO atendimento foi transferido pelo admin.`
+  );
+}
+
+/** Carro que o cliente confirmou querer (passado agora pelo SDR ou já registrado e não recusado). */
+function carroConfirmado(lead: Lead, codigoPreferido?: string): boolean {
+  const recusados = new Set((lead.veiculosDescartados ?? []).map((c) => c.toUpperCase()));
+  return [codigoPreferido, lead.veiculoEscolhido].some((c) => c && !recusados.has(c.toUpperCase()) && lojaPorCodigo(c));
 }
 
 /**
@@ -310,16 +350,21 @@ export function mudariaDeLoja(lead: Lead, codigo: string | undefined): boolean {
  */
 export async function rotearLead(
   leadId: string,
-  opts: { motivoAprovacao: string; codigoPreferido?: string; lojaForcada?: LojaSlug; simulado?: boolean; semGerente?: boolean } = { motivoAprovacao: '' }
+  opts: { motivoAprovacao: string; codigoPreferido?: string; lojaForcada?: LojaSlug; atendimentoHumano?: boolean; simulado?: boolean; semGerente?: boolean } = { motivoAprovacao: '' }
 ): Promise<ResultadoRoteamento> {
   if (!opts.simulado) await sincronizarLead(leadId); // outra instância pode já ter roteado/avisado
   const lead = getLead(leadId);
   if (!lead) return { ok: false, erro: 'lead inexistente' };
 
-  // Idempotência: lead já roteado só muda de loja pelo admin ou quando o cliente ESCOLHE um carro de outra loja
-  if (lead.roteadoEm && lead.lojaSlug && !opts.lojaForcada && !mudariaDeLoja(lead, opts.codigoPreferido)) {
+  // Idempotência: um cliente, uma loja. Lead já roteado só muda de loja pelo admin.
+  if (lead.roteadoEm && lead.lojaSlug && !opts.lojaForcada) {
     const r = lead.lojaNotificadaEm ? null : await notificarLoja(lead.id, { veiculo: null, motivo: (lead.roteamentoMotivo as MotivoRoteamento) || 'veiculo' }, { semGerente: opts.semGerente });
     return { ok: true, jaRoteado: true, loja: lead.lojaSlug, lojaNome: LOJAS_BY_SLUG[lead.lojaSlug].nome, notificado: Boolean(lead.lojaNotificadaEm || r?.enviado) };
+  }
+
+  // Loja só é escolhida (e avisada) com o carro confirmado ou com pedido de atendimento humano.
+  if (!opts.lojaForcada && !opts.atendimentoHumano && !carroConfirmado(lead, opts.codigoPreferido)) {
+    return { ok: false, erro: 'O cliente ainda não confirmou um carro.' };
   }
 
   const d: DecisaoRoteamento = opts.lojaForcada
@@ -327,6 +372,7 @@ export async function rotearLead(
     : decidirLoja(lead, { codigoPreferido: opts.codigoPreferido });
 
   const agora = new Date().toISOString();
+  const antes = { ...lead };
   updateLead(lead.id, {
     lojaSlug: d.loja,
     roteadoEm: agora,
@@ -353,6 +399,7 @@ export async function rotearLead(
     void enviarEventoQualificado(l);
   }
 
+  if (antes.lojaSlug && antes.lojaSlug !== d.loja) await avisarLojaQueSaiu(antes);
   const n = await notificarLoja(lead.id, d, { semGerente: opts.semGerente });
   console.log(`[roteador] lead ${lead.id} → ${d.loja} (${d.motivo}) · aviso ${n.enviado ? 'enviado' : `não enviado: ${n.motivo ?? 'falha'}`}`);
   return { ok: true, loja: d.loja, lojaNome: LOJAS_BY_SLUG[d.loja].nome, motivo: d.motivo, explicacao: d.explicacao, notificado: n.enviado };

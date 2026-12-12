@@ -95,8 +95,8 @@ export function fichaDoLead(lead: Lead): string {
 /**
  * Chamado após cada atualização do lead. Só recalcula score/temperatura e o status de triagem.
  * NÃO escolhe loja nem avisa ninguém: isso é do Agente Roteador, acionado pelo SDR
- * (aprovar_para_roteamento). Rede de segurança: se o lead atingir a qualificação forte
- * (score + prazo/visita) e já respondeu, o roteamento é disparado mesmo que o SDR esqueça.
+ * (aprovar_para_roteamento). Rede de segurança: se o lead tem carro CONFIRMADO, atingiu a qualificação
+ * forte (score + prazo/visita) e já respondeu, o roteamento é disparado mesmo que o SDR esqueça.
  */
 export async function reavaliarLead(
   leadId: string,
@@ -111,7 +111,7 @@ export async function reavaliarLead(
   if (atual.status === 'novo' && atual.totalMensagensLead > 0) patch.status = 'em_atendimento';
   const lead = updateLead(leadId, patch)!;
 
-  if (!lead.roteadoEm && !lead.somenteVendaEm && lead.totalMensagensLead > 0 && estaQualificado(lead) && criteriosMinimos(lead, false).ok) {
+  if (!lead.roteadoEm && lead.veiculoEscolhido && !lead.somenteVendaEm && lead.totalMensagensLead > 0 && estaQualificado(lead) && criteriosMinimos(lead, false).ok) {
     await rotearLead(leadId, { motivoAprovacao: `rede de segurança: score ${lead.score}`, simulado: opts.simulado });
   }
   return get(leadId);
