@@ -26,8 +26,11 @@ export interface Origem {
   ad_id: string;
   ctwa_clid: string;
   ad_headline: string;
-  /** 'manual' = o admin confirmou o anúncio no painel (o WhatsApp não mandou os dados do anúncio) */
-  atribuicao?: 'manual';
+  /**
+   * Como o lead foi ligado ao anúncio quando o WhatsApp não mandou os dados do anúncio:
+   * 'horario' = chegou na mesma hora de uma conversa que a Meta contou; 'manual' = o admin ligou no painel.
+   */
+  atribuicao?: 'manual' | 'horario';
   /** anúncios que o admin disse que NÃO trouxeram este lead (não volta a sugerir) */
   ad_descartados?: string[];
 }
