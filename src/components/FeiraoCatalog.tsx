@@ -19,7 +19,6 @@ import {
   Percent,
   RefreshCw,
   Search,
-  Star,
   SlidersHorizontal,
   X,
   Zap,
@@ -40,9 +39,10 @@ import {
   getSiglaFromCodigo,
   FOTO_EM_BREVE,
 } from '@/lib/config';
-import { filterVeiculos, formatKmDisplay } from '@/lib/filters';
+import { filterVeiculos, formatKmDisplay, isMoto } from '@/lib/filters';
 import { registrarAcao } from '@/lib/acessos/cliente';
 import { fotoLoader } from '@/lib/fotos';
+import { useVoltarFecha } from '@/lib/useVoltarFecha';
 import type {
   CampaignMode,
   EstoqueMetadata,
@@ -50,13 +50,14 @@ import type {
   LojaInfo,
   Veiculo,
 } from '@/lib/types';
+import { BotaoWhatsapp } from './BotaoWhatsapp';
+import { CarroDoAnuncio } from './CarroDoAnuncio';
 import { CountdownBanner } from './CountdownBanner';
 import { ExitIntentModal } from './ExitIntentModal';
 import { HeroCountdown } from './HeroCountdown';
 import { HeroVideo } from './HeroVideo';
 import { HeroVitrine } from './HeroVitrine';
 import { LeadCaptureProvider, useLeadCapture } from './lead/LeadCaptureProvider';
-import { ShimmerButton } from './ui/ShimmerButton';
 import { InlineSimulatorSection } from './lead/InlineSimulatorSection';
 import { TooltipHint, TooltipProviderRoot } from './TooltipHint';
 import { TradeInSection } from './TradeInSection';
@@ -68,6 +69,8 @@ const VehicleModal = dynamic(() => import('./VehicleModal').then((m) => m.Vehicl
 interface FeiraoCatalogProps {
   veiculos: Veiculo[];
   lojas: LojaInfo[];
+  /** Código do carro do anúncio (/?carro=NA-001): a página abre direto nele. */
+  carroDoAnuncio?: string | null;
   metadata: EstoqueMetadata;
   facets: {
     marcas: { nome: string; quantidade: number }[];
@@ -115,6 +118,7 @@ export function FeiraoCatalog(props: FeiraoCatalogProps) {
 function FeiraoCatalogInner({
   veiculos,
   lojas,
+  carroDoAnuncio,
   metadata,
   facets,
   initialNowIso,
@@ -122,18 +126,16 @@ function FeiraoCatalogInner({
   initialSimulationLabel,
 }: FeiraoCatalogProps) {
   // Date-driven campaign mode (America/Sao_Paulo) hydrated deterministically from SSR (zero mismatch)
-  const { abrirCaptura, abrirSimulador, abrirListaVip } = useLeadCapture();
-  const heroRef = useRef<HTMLElement | null>(null);
-  const [heroVisivel, setHeroVisivel] = useState(true);
+  const { abrirCaptura } = useLeadCapture();
+  const ctaRef = useRef<HTMLDivElement | null>(null);
+  const [ctaVisivel, setCtaVisivel] = useState(true);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
-  // A barra fixa só aparece depois que o CTA do hero sai da tela (evita dois botões iguais ao mesmo tempo)
+  // A barra fixa só aparece quando o botão de WhatsApp da primeira tela sai da tela (evita dois botões iguais ao mesmo tempo)
   useEffect(() => {
-    const el = heroRef.current;
+    const el = ctaRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setHeroVisivel(e.intersectionRatio > 0.6), {
-      threshold: [0, 0.6, 1],
-    });
+    const io = new IntersectionObserver(([e]) => setCtaVisivel(e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -187,13 +189,28 @@ function FeiraoCatalogInner({
     if (selectedVehicle) setFichaCarregada(true);
   }, [selectedVehicle]);
 
-  // Deep link dos anúncios: /?carro=NA-001 abre direto a ficha do carro
+  useVoltarFecha(Boolean(selectedVehicle), () => setSelectedVehicle(null));
+
+  // Baixa a ficha com a página já parada, para o 1º toque num carro abrir na hora
   useEffect(() => {
-    const codigo = new URLSearchParams(window.location.search).get('carro');
-    if (!codigo) return;
-    const alvo = veiculos.find((v) => v.codigo.toLowerCase() === codigo.toLowerCase());
-    if (alvo) setSelectedVehicle(alvo);
-  }, [veiculos]);
+    const t = setTimeout(() => void import('./VehicleModal'), 4000);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Deep link dos anúncios: /?carro=NA-001 troca a capa pelo carro em que a pessoa clicou
+  const carroAnuncio = useMemo(
+    () => veiculos.find((v) => v.codigo === carroDoAnuncio) ?? null,
+    [veiculos, carroDoAnuncio]
+  );
+  const parecidos = useMemo(() => {
+    if (!carroAnuncio) return [];
+    const distancia = (v: Veiculo) =>
+      Math.abs((v.preco ?? 0) - (carroAnuncio.preco ?? 0)) + (v.categoria === carroAnuncio.categoria ? 0 : 40_000);
+    return veiculos
+      .filter((v) => v.codigo !== carroAnuncio.codigo && v.preco && isMoto(v) === isMoto(carroAnuncio))
+      .sort((a, b) => distancia(a) - distancia(b))
+      .slice(0, 8);
+  }, [veiculos, carroAnuncio]);
 
   // Telemetria de acessos: o que a pessoa filtrou no estoque (espera 1,5 s para não registrar cada tecla)
   const primeiroFiltro = useRef(true);
@@ -370,16 +387,8 @@ function FeiraoCatalogInner({
       ref: 'AV3-GERAL',
       loja_sigla: null,
       origem,
-      direto: origem === 'header',
+      direto: true,
     });
-  };
-
-  const handleSimular = (origem: 'hero' | 'flutuante' | 'header') => {
-    abrirSimulador({ origem });
-  };
-
-  const handleListaVip = (origem: 'hero' | 'flutuante') => {
-    abrirListaVip(origem);
   };
 
   const handleStoreWhatsapp = (store: LojaInfo) => {
@@ -485,10 +494,43 @@ function FeiraoCatalogInner({
               <span>WhatsApp</span>
             </button>
           </div>
+
+          {/* Atalhos no celular: sem eles, chegar ao simulador ou às lojas exige passar por todo o estoque */}
+          <nav
+            aria-label="Atalhos"
+            className="no-scrollbar flex justify-between gap-1 overflow-x-auto border-t border-white/10 px-2 md:hidden"
+          >
+            {[
+              ['#estoque', 'Carros'],
+              ...(isClosed ? [] : [['#simulador', 'Simular'], ['#troca', 'Meu usado']]),
+              ['#lojas', 'Lojas e endereço'],
+            ].map(([href, rotulo]) => (
+              <a
+                key={href}
+                href={href}
+                className="flex min-h-[44px] shrink-0 items-center px-2.5 text-[13px] font-bold text-slate-100 active:text-orange-300"
+              >
+                {rotulo}
+              </a>
+            ))}
+          </nav>
         </header>
 
+        {/* Quem veio do anúncio de um carro vê o carro; os demais, a capa da campanha */}
+        {carroAnuncio && (
+          <CarroDoAnuncio
+            veiculo={carroAnuncio}
+            parecidos={parecidos}
+            encerrado={isClosed}
+            ctaRef={ctaRef}
+            onWhatsapp={() => handleCarWhatsapp(carroAnuncio)}
+            onAbrirFicha={setSelectedVehicle}
+          />
+        )}
+
         {/* 2) HERO */}
-        <section ref={heroRef} className="relative overflow-hidden bg-[#062835] text-white">
+        {!carroAnuncio && (
+        <section className="relative overflow-hidden bg-[#062835] text-white">
           {/* Campaign cinematic background (clean right-weighted artwork, clear left space for text) */}
           <Image
             src={FEIRAO_CONFIG.campaignImage}
@@ -540,20 +582,16 @@ function FeiraoCatalogInner({
               {/* Contador discreto; o grande só aparece nos últimos 3 dias */}
               <HeroCountdown state={campaignState} compacto />
 
-              {/* CTAs: pré-lançamento capta a Lista VIP; com o feirão aberto, simula em 3 toques */}
+              {/* CTA único: WhatsApp direto. O simulador tem bloco próprio na página e atalho no menu */}
               {!isClosed ? (
-                <div className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row lg:justify-start">
-                  <ShimmerButton
-                    onClick={() => (isPreLaunch ? handleListaVip('hero') : handleSimular('hero'))}
+                <div ref={ctaRef} className="mt-5 flex flex-col gap-3 sm:mt-7 sm:flex-row lg:justify-start">
+                  <BotaoWhatsapp
+                    mensagem={buildGeneralWhatsappMessage()}
+                    aoClicar={() => handleGeneralWhatsapp('hero')}
                     className="min-h-[56px] flex-1 whitespace-nowrap px-5 py-3.5 text-base sm:flex-none sm:px-7"
                   >
-                    {isPreLaunch ? (
-                      <Star className="h-5 w-5 shrink-0" />
-                    ) : (
-                      <WhatsappIcon className="h-6 w-6 shrink-0" />
-                    )}
-                    {isPreLaunch ? 'Quero entrar na lista VIP' : CAMPAIGN_COPY.ctaPrincipal}
-                  </ShimmerButton>
+                    Falar no WhatsApp
+                  </BotaoWhatsapp>
                   <a
                     href="#estoque"
                     className="inline-flex min-h-[56px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-3.5 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-[0.98] sm:flex-none sm:px-7"
@@ -563,7 +601,7 @@ function FeiraoCatalogInner({
                   </a>
                 </div>
               ) : (
-                <div className="mt-6">
+                <div ref={ctaRef} className="mt-6">
                   <a
                     href="#estoque"
                     className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/20"
@@ -602,11 +640,12 @@ function FeiraoCatalogInner({
             </p>
           </div>
         </section>
+        )}
 
         {/* 6) ESTOQUE (FILTROS + CARDS) */}
         <main
           id="estoque"
-          className="mx-auto max-w-7xl scroll-mt-16 px-3.5 py-8 sm:px-6 sm:py-12"
+          className="mx-auto max-w-7xl scroll-mt-24 px-3.5 py-5 md:scroll-mt-16 sm:px-6 sm:py-12"
         >
           {/* Section Header + Carros / Motos Tabs */}
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -662,7 +701,7 @@ function FeiraoCatalogInner({
           </div>
 
           {/* Clickable Store Filter Chips (preserved) */}
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="no-scrollbar -mx-3.5 mt-4 flex gap-2 overflow-x-auto px-3.5 sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-4 sm:gap-2.5 sm:overflow-visible sm:px-0">
             {lojas.map((l) => {
               const isSelected = loja === l.slug;
               return (
@@ -670,14 +709,14 @@ function FeiraoCatalogInner({
                   key={l.slug}
                   type="button"
                   onClick={() => handleSelectStore(l.slug)}
-                  className={`group flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition active:scale-[0.98] cursor-pointer sm:p-3 ${
+                  className={`group flex shrink-0 items-center gap-2 rounded-xl border p-1.5 pr-3 text-left sm:shrink sm:gap-2.5 transition active:scale-[0.98] cursor-pointer sm:p-3 ${
                     isSelected
                       ? 'border-orange-500 bg-[#062835] text-white ring-2 ring-orange-500/30'
                       : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:shadow-xs'
                   }`}
                 >
                   <div
-                    className={`flex h-10 w-16 shrink-0 items-center justify-center rounded-lg px-1.5 py-1 ${
+                    className={`flex h-9 w-14 shrink-0 sm:h-10 sm:w-16 items-center justify-center rounded-lg px-1.5 py-1 ${
                       l.logoTheme === 'light'
                         ? 'bg-white ring-1 ring-slate-200'
                         : 'bg-slate-950'
@@ -700,7 +739,7 @@ function FeiraoCatalogInner({
                       {l.nome}
                     </p>
                     <p
-                      className={`text-[11px] font-semibold ${
+                      className={`hidden text-[11px] font-semibold sm:block ${
                         isSelected ? 'text-orange-300' : 'text-slate-500'
                       }`}
                     >
@@ -726,7 +765,7 @@ function FeiraoCatalogInner({
                     setQ(e.target.value);
                     setVisibleCount(18);
                   }}
-                  placeholder="Buscar por marca, modelo ou versão (ex: Corolla, Nivus, Haval, Onix)..."
+                  placeholder="Buscar marca ou modelo"
                   aria-label="Buscar carros por marca, modelo ou versão"
                   className="h-12 w-full rounded-xl border border-slate-300 bg-slate-50 pl-11 pr-10 text-base text-slate-900 placeholder-slate-400 transition focus:border-[#0B3C4E] focus:bg-white focus:outline-none sm:text-sm"
                 />
@@ -1142,7 +1181,7 @@ function FeiraoCatalogInner({
         {/* 8) LOCAL PRESENCIAL + CARDS DAS 4 LOJAS */}
         <section
           id="lojas"
-          className="scroll-mt-20 border-t border-slate-200 bg-white py-10 sm:py-14"
+          className="scroll-mt-24 border-t border-slate-200 bg-white py-10 sm:py-14"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             {/* Endereço Único do Feirão Presencial */}
@@ -1329,8 +1368,8 @@ function FeiraoCatalogInner({
 
         <ExitIntentModal encerrado={isClosed} />
 
-        {/* Mobile Fixed Bottom Bar (Filtros + CTA principal com shimmer + WhatsApp) */}
-        <div className={`safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-3.5 pt-2.5 transition-transform duration-300 ${heroVisivel ? 'translate-y-full' : 'translate-y-0'} shadow-[0_-8px_24px_rgba(6,40,53,0.14)] backdrop-blur-xl md:hidden`}>
+        {/* Barra fixa do celular: filtros + WhatsApp direto */}
+        <div className={`safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-3.5 pt-2.5 transition-transform duration-300 ${ctaVisivel ? 'translate-y-full' : 'translate-y-0'} shadow-[0_-8px_24px_rgba(6,40,53,0.14)] backdrop-blur-xl md:hidden`}>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -1346,28 +1385,13 @@ function FeiraoCatalogInner({
               )}
             </button>
 
-            {!isClosed && (
-              <ShimmerButton
-                onClick={() => (isPreLaunch ? handleListaVip('flutuante') : handleSimular('flutuante'))}
-                className="h-12 flex-1 px-4 text-sm"
-              >
-                {isPreLaunch ? 'Entrar na lista VIP' : CAMPAIGN_COPY.ctaPrincipal}
-              </ShimmerButton>
-            )}
-
-            <button
-              type="button"
-              onClick={() => handleGeneralWhatsapp('flutuante')}
-              aria-label="Falar no WhatsApp"
-              className={`flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-extrabold active:scale-[0.98] cursor-pointer ${
-                isClosed
-                  ? 'flex-1 bg-orange-500 px-4 text-white shadow-lg shadow-orange-600/30'
-                  : 'w-12 shrink-0 bg-[#25D366] text-white'
-              }`}
+            <BotaoWhatsapp
+              mensagem={buildGeneralWhatsappMessage()}
+              aoClicar={() => handleGeneralWhatsapp('flutuante')}
+              className="h-12 flex-1 px-4 text-sm"
             >
-              <WhatsappIcon className="h-6 w-6 shrink-0" />
-              {isClosed && 'Falar no WhatsApp'}
-            </button>
+              Falar no WhatsApp
+            </BotaoWhatsapp>
           </div>
         </div>
 

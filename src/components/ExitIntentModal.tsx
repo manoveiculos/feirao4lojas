@@ -43,7 +43,7 @@ function suprimido(): boolean {
 /**
  * Captura de saída: quando a pessoa vai embora, oferece aviso do feirão ou do carro procurado.
  * - Desktop: mouse sai pelo topo da janela.
- * - Celular: rolagem rápida para cima (sinal de "voltar") ou retorno à aba depois de sair.
+ * - Celular: só no retorno à aba depois de sair. Rolar para cima não conta: é como se volta aos filtros e ao topo.
  * Aparece no máximo uma vez por sessão e nunca para quem já chamou no WhatsApp ou já se cadastrou.
  */
 export function ExitIntentModal({ encerrado }: { encerrado: boolean }) {
@@ -96,21 +96,6 @@ export function ExitIntentModal({ encerrado }: { encerrado: boolean }) {
       if (e.clientY <= 0 && !e.relatedTarget && maduro()) abrir();
     };
 
-    let ultimoY = window.scrollY;
-    let ultimoT = Date.now();
-    let maxY = 0;
-    const aoRolar = () => {
-      const y = window.scrollY;
-      const t = Date.now();
-      maxY = Math.max(maxY, y);
-      const dy = ultimoY - y;
-      const dt = t - ultimoT;
-      // subida rápida e longa depois de ter lido a página: intenção de sair/voltar
-      if (dy > 220 && dt < 350 && maxY > 900 && maduro() && window.matchMedia('(pointer: coarse)').matches) abrir();
-      ultimoY = y;
-      ultimoT = t;
-    };
-
     let saiuEm = 0;
     const aoMudarVisibilidade = () => {
       if (document.visibilityState === 'hidden') saiuEm = Date.now();
@@ -118,11 +103,9 @@ export function ExitIntentModal({ encerrado }: { encerrado: boolean }) {
     };
 
     document.addEventListener('mouseout', aoSairPeloTopo);
-    window.addEventListener('scroll', aoRolar, { passive: true });
     document.addEventListener('visibilitychange', aoMudarVisibilidade);
     return () => {
       document.removeEventListener('mouseout', aoSairPeloTopo);
-      window.removeEventListener('scroll', aoRolar);
       document.removeEventListener('visibilitychange', aoMudarVisibilidade);
     };
   }, [abrir]);

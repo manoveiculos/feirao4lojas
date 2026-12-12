@@ -326,6 +326,15 @@ export function trackContactEvent(params: {
 }
 
 /**
+ * Abre o WhatsApp. No navegador de dentro do Instagram/Facebook, janela nova pode ser bloqueada sem aviso:
+ * ali a própria página vai para o link, que chama o aplicativo.
+ */
+function abrirConversa(url: string): void {
+  if (/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent)) window.location.href = url;
+  else window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/**
  * Helper unificado: dispara Webhook (fire-and-forget) + Tracking (Pixel/GA4) + abre WhatsApp.
  */
 export function triggerWhatsappLead(params: {
@@ -397,7 +406,7 @@ export function triggerWhatsappLead(params: {
   // Mensagem limpa (sem códigos): a atribuição é feita no backend casando este texto com o clique registrado acima.
   const url = buildWhatsappUrl(params.message);
   if (params.openWindow !== false && typeof window !== 'undefined') {
-    window.open(url, '_blank', 'noopener,noreferrer');
+    abrirConversa(url);
   }
   return url;
 }

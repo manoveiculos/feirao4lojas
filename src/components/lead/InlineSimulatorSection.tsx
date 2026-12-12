@@ -20,7 +20,7 @@ export function InlineSimulatorSection() {
   return (
     <section
       id="simulador"
-      className="scroll-mt-20 bg-gradient-to-br from-[#062835] via-[#0B3C4E] to-[#062430] py-10 text-white sm:py-14"
+      className="scroll-mt-24 bg-gradient-to-br from-[#062835] via-[#0B3C4E] to-[#062430] py-10 text-white sm:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12">
