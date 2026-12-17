@@ -3,6 +3,7 @@ import { FEIRAO_CONFIG, HORARIO_FEIRAO, LOJAS, LOJAS_BY_SLUG } from '../config';
 import { getMensagens, getSettings, listEspera } from '../db/store';
 import type { Lead } from '../db/types';
 import { loadEstoque } from '../estoque';
+import { ehReativacao } from './respeito';
 
 function horarioConhecido(): string | null {
   return HORARIO_FEIRAO.startsWith('TODO') ? null : HORARIO_FEIRAO;
@@ -143,7 +144,14 @@ export function promptLead(lead: Lead): string {
 - Convite do feirão já enviado: ${lead.conviteEnviadoEm ? 'sim' : 'não'}
 - Score atual: ${lead.score}/100
 - Triagem: ${lead.roteadoEm && lead.lojaSlug ? `APROVADO e roteado para ${LOJAS_BY_SLUG[lead.lojaSlug].nome} (a loja não muda; se ele confirmar um carro de OUTRA loja, chame aprovar_para_roteamento com codigo_veiculo para o admin ser avisado)` : 'em andamento (nenhuma loja avisada ainda)'}
-- Lista de espera: ${esperaAtiva(lead)}${avisoEspera(lead)}`;
+- Lista de espera: ${esperaAtiva(lead)}${avisoEspera(lead)}${contextoReativacao(lead)}`;
+}
+
+/** Cliente antigo da Manos convidado pelo CRM dela: ele não conhece este número. */
+function contextoReativacao(lead: Lead): string {
+  if (!ehReativacao(lead)) return '';
+  const carro = lead.reativacao?.carro ? ` sobre "${lead.reativacao.carro}"` : '';
+  return `\n- REATIVAÇÃO: este cliente conversou antes com a Manos Veículos${carro}, não com o feirão. Você mandou o convite do feirão; ele pode não reconhecer este número. Se perguntar quem é, explique que é o WhatsApp do feirão onde a Manos Veículos está até 23/12. Quando houver carros parecidos, prefira os da Manos Veículos. O atendimento dele fica com a Manos. Se ele disser que não quer ou já comprou, agradeça e encerre sem insistir.`;
 }
 
 function esperaAtiva(lead: Lead): string {

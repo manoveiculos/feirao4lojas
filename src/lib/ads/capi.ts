@@ -15,6 +15,8 @@ export function capiConfigurado(): boolean {
  */
 export async function enviarEventoQualificado(lead: Lead): Promise<void> {
   if (!capiConfigurado()) return;
+  // cliente antigo da Manos convidado pelo CRM: não veio de anúncio, não ensina a campanha
+  if (lead.origem.canal === 'reativacao') return;
   try {
     const userData: Record<string, unknown> = { ph: [sha(lead.telefone)], country: [sha('br')] };
     const primeiroNome = lead.nome.split(/\s+/)[0];

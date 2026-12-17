@@ -10,6 +10,21 @@ import type { Lead } from '../db/types';
 /** Intervalo mínimo entre dois follow-ups do mesmo lead. */
 export const INTERVALO_MIN_FOLLOWUP_MS = 20 * 3600_000;
 
+/** Cliente antigo da Manos convidado pelo CRM (canal "reativacao"). */
+export function ehReativacao(lead: Pick<Lead, 'origem'>): boolean {
+  return lead.origem?.canal === 'reativacao';
+}
+
+/**
+ * Reativação que o cliente ainda não respondeu. Este número é novo para ele: um único lembrete,
+ * 24 h depois do convite. Quando ele responde, vira uma conversa normal.
+ */
+export function reativacaoSemResposta(lead: Pick<Lead, 'origem' | 'ultimaMensagemLeadEm'>): boolean {
+  return ehReativacao(lead) && !lead.ultimaMensagemLeadEm;
+}
+export const REATIVACAO_LEMBRETE_HORAS = 24;
+export const REATIVACAO_MAX_LEMBRETES = 1;
+
 const norm = (s: string) =>
   s
     .normalize('NFD')
@@ -75,6 +90,9 @@ export function podeReceberFollowup(lead: Lead): { ok: boolean; motivo?: string 
   if (lead.status === 'optout') return { ok: false, motivo: 'opt-out' };
   if (lead.naoPerturbar) return { ok: false, motivo: 'pediu para não ser incomodado' };
   if (lead.status === 'perdido' || lead.arquivadoEm) return { ok: false, motivo: 'marcado sem interesse pela equipe' };
+  if (reativacaoSemResposta(lead) && lead.followupsEnviados >= REATIVACAO_MAX_LEMBRETES) {
+    return { ok: false, motivo: 'reativação sem resposta: só 1 lembrete' };
+  }
 
   // a loja está atendendo
   if (lead.humano) return { ok: false, motivo: 'atendimento humano' };

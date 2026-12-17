@@ -14,7 +14,7 @@ export type Temperatura = 'frio' | 'morno' | 'quente';
 
 export interface Origem {
   /** Canal que trouxe o lead */
-  canal: 'site' | 'whatsapp_direto' | 'anuncio_ctwa' | 'lista_vip' | 'saida_site' | 'outro';
+  canal: 'site' | 'whatsapp_direto' | 'anuncio_ctwa' | 'lista_vip' | 'saida_site' | 'reativacao' | 'outro';
   ref: string;
   sid: string;
   utm_source: string;
@@ -125,6 +125,11 @@ export interface Lead {
   avisoOutraLoja?: string | null;
   /** Pediu atendimento humano sem ter visto carro: o agente já perguntou qual é (pergunta uma vez só). */
   perguntouCarroHumanoEm?: string | null;
+  /**
+   * Cliente antigo da Manos Veículos convidado para o feirão pelo CRM da Manos (canal "reativacao").
+   * Fica sempre com a Manos e, sem resposta, recebe um único lembrete.
+   */
+  reativacao?: { filaId: string; crmLeadUid: string; carro: string; enviadaEm: string | null } | null;
 }
 
 export type MensagemAutor = 'lead' | 'agente' | 'humano' | 'sistema';
@@ -157,7 +162,8 @@ export type EventoTipo =
   | 'roteado'
   | 'espera_cadastro'
   | 'espera_match'
-  | 'agenda_status';
+  | 'agenda_status'
+  | 'reativacao_enviada';
 
 export interface Evento {
   id: string;

@@ -7,6 +7,7 @@ import { loadEstoque, nomeVeiculo } from '../estoque';
 import { filterVeiculos } from '../filters';
 import type { LojaSlug, Veiculo } from '../types';
 import { enviarAvisoInterno } from '../whatsapp/outbound';
+import { ehReativacao } from './respeito';
 
 /**
  * ═══ Agente 2 — Agente Roteador ═══
@@ -16,7 +17,7 @@ import { enviarAvisoInterno } from '../whatsapp/outbound';
  * Especificação: .claude/skills/agente-roteador/SKILL.md
  */
 
-export type MotivoRoteamento = 'veiculo' | 'loja_escolhida' | 'rodizio' | 'admin' | 'lista_espera';
+export type MotivoRoteamento = 'veiculo' | 'loja_escolhida' | 'rodizio' | 'admin' | 'lista_espera' | 'reativacao';
 
 export interface DecisaoRoteamento {
   loja: LojaSlug;
@@ -91,6 +92,18 @@ function interessesAtivos(lead: Lead): string[] {
 
 /** Decide a loja (não grava nada). */
 export function decidirLoja(lead: Lead, opts: { codigoPreferido?: string } = {}): DecisaoRoteamento {
+  // 0) Cliente antigo da Manos convidado pelo CRM dela: fica SEMPRE com a Manos, mesmo que escolha carro de outra loja.
+  if (ehReativacao(lead)) {
+    const codigo = opts.codigoPreferido || lead.veiculoEscolhido || '';
+    const v = codigo ? veiculoPorCodigo(codigo) ?? null : null;
+    return {
+      loja: 'manos-veiculos',
+      motivo: 'reativacao',
+      veiculo: v && v.lojaSlug === 'manos-veiculos' ? v : null,
+      candidatas: ['manos-veiculos'],
+      explicacao: `Cliente da Manos Veículos convidado pelo CRM da Manos${v && v.lojaSlug !== 'manos-veiculos' ? ` (quer ${v.titulo}, da ${v.lojaNome})` : ''}.`,
+    };
+  }
   // 1) Carro ESCOLHIDO de fato (passado agora pelo agente, ou escolha registrada): a loja dona dele.
   //    Carro só visto/oferecido (fotos, alerta da lista de espera) NÃO decide a loja.
   const ativos = interessesAtivos(lead);

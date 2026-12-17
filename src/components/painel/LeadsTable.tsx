@@ -23,7 +23,7 @@ const LOJAS: Array<[string, string]> = [
 ];
 const CANAL: Record<string, string> = {
   site: 'Site (WhatsApp)', whatsapp_direto: 'WhatsApp direto', anuncio_ctwa: 'Anúncio click-to-WhatsApp',
-  lista_vip: 'Lista VIP', saida_site: 'Captura de saída', outro: 'Outro',
+  lista_vip: 'Lista VIP', saida_site: 'Captura de saída', reativacao: 'Reativação Manos', outro: 'Outro',
 };
 const PRAZO: Record<string, string> = { imediato: 'Imediato', ate_7_dias: 'Até 7 dias', ate_30_dias: 'Até 30 dias', mais_30_dias: '+30 dias' };
 

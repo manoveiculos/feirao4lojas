@@ -2,7 +2,7 @@ import { FEIRAO_CONFIG } from '../config';
 import { addMensagem, getLead, getSettings, marcarWaIdProcessado, updateLead } from '../db/store';
 import type { Lead, MensagemAutor } from '../db/types';
 import { digitandoWa, enviarImagemWa, enviarTextoWa } from './provider';
-import { INTERVALO_MIN_FOLLOWUP_MS, podeReceberFollowup } from '../agent/respeito';
+import { INTERVALO_MIN_FOLLOWUP_MS, REATIVACAO_LEMBRETE_HORAS, podeReceberFollowup, reativacaoSemResposta } from '../agent/respeito';
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -151,7 +151,10 @@ export async function enviarAvisoInterno(telefone: string, texto: string): Promi
 export function marcarProximoFollowup(lead: Lead): void {
   const s = getSettings();
   // passou do fim da lista: o último intervalo se repete (o follow-up não desiste)
-  const horas = s.followupHoras[Math.min(lead.followupsEnviados, s.followupHoras.length - 1)];
+  // reativação sem resposta: um único lembrete, 24 h depois do convite (podeReceberFollowup barra o 2º)
+  const horas = reativacaoSemResposta(lead)
+    ? REATIVACAO_LEMBRETE_HORAS
+    : s.followupHoras[Math.min(lead.followupsEnviados, s.followupHoras.length - 1)];
   if (!s.followupsAtivos || horas === undefined || !podeReceberFollowup(lead).ok) {
     updateLead(lead.id, { proximoFollowupEm: null });
     return;
