@@ -56,12 +56,19 @@ interface State {
   timers: Record<string, NodeJS.Timeout | undefined>;
 }
 
+/** Em 16/12/2026 a loja mudou o título destes anúncios e eles ganharam outro código; a ficha do cliente segue o carro. */
+const CODIGOS_TROCADOS: Record<string, string> = { 'RA-001': 'RA-011', 'RA-004': 'RA-012' };
+
 /**
  * Leads gravados antes do Agente Roteador recebiam loja logo no 1º contato.
  * Regra nova: loja só depois da triagem. Lead já qualificado/notificado é considerado roteado;
  * os demais voltam para a triagem e a loja vira apenas uma sugestão. Idempotente.
  */
 export function normalizarLeadLegado(l: Lead): Lead {
+  const atual = (c: string) => CODIGOS_TROCADOS[c] ?? c;
+  if (l.veiculoEscolhido) l.veiculoEscolhido = atual(l.veiculoEscolhido);
+  if (l.perfil?.veiculosInteresse) l.perfil.veiculosInteresse = [...new Set(l.perfil.veiculosInteresse.map(atual))];
+  if (l.veiculosDescartados) l.veiculosDescartados = [...new Set(l.veiculosDescartados.map(atual))];
   if (l.roteadoEm === undefined) {
     const jaPassou = Boolean(l.qualificadoEm || l.lojaNotificadaEm);
     if (l.lojaSlug && jaPassou) {

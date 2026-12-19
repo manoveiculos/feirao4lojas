@@ -65,6 +65,8 @@ async function main() {
   {
     const l = store.normalizarLeadLegado({ ...novoLead(), lojaSlug: 'v3-automoveis', roteadoEm: undefined, qualificadoEm: null, lojaNotificadaEm: null });
     ok(l.lojaSlug === null && l.lojaSugerida === 'v3-automoveis', 'loja vira lojaSugerida e lojaSlug fica null');
+    const trocado = store.normalizarLeadLegado({ ...novoLead(), veiculoEscolhido: 'RA-004', perfil: { ...perfilVazio(), veiculosInteresse: ['RA-004', 'RA-012', 'NA-013'] } });
+    ok(trocado.veiculoEscolhido === 'RA-012' && trocado.perfil.veiculosInteresse.join() === 'RA-012,NA-013', 'código antigo da Strada passa a apontar para o carro certo');
   }
 
   logOriginal('\n2) Curioso / sem resposta não é roteado');

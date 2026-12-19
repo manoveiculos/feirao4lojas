@@ -82,6 +82,38 @@ async function main() {
   r = await sincronizarEstoque(async () => montar({ 'v3-automoveis': 0, 'manos-veiculos': 0, 'nenem-autos': 0, 'rosa-automoveis': 0 }, [quedaV3]));
   ok(r.status === 'ignorado' && loadEstoqueBruto().veiculos.length === 77, 'nada muda');
 
+  console.log('\n6) Cada carro mantém o mesmo código');
+  const { store, aplicar } = { store: await import('../src/lib/db/store'), aplicar: await import('../src/lib/estoque') };
+  const base = montar({ 'v3-automoveis': 0, 'manos-veiculos': 0, 'nenem-autos': 0, 'rosa-automoveis': 1 }).veiculos[0];
+  const carro = (c: Partial<typeof base>) => ({ ...base, entradaEm: undefined, ...c });
+  const nivus = (cor: string, anos: string) => carro({ id: 'manos-veiculos-nivus-aut-b', lojaSlug: 'manos-veiculos', codigo: 'MV-001', urlOriginal: `https://manos.invalid/veiculos/nivus-aut-${cor}-${anos}/` });
+  const strada = (titulo: string) => carro({ id: `rosa-automoveis-${titulo.slice(-4)}-rio-do-sul-176469`, codigo: 'RA-009', titulo, urlOriginal: `https://portal.invalid/carros/${titulo}-rio-do-sul-176469` });
+  const dbDe = (veiculos: ReturnType<typeof carro>[]) => ({ ...montar({}), metadata: { ...montar({}).metadata }, veiculos: veiculos.map((v) => ({ ...v })) }) as Db;
+  const arquivo = path.join(pasta, 'data', 'estoque.json');
+  const [branco23, branco20] = [nivus('branca', '2023-2024'), nivus('branca', '2020-2021')];
+  // como está hoje no arquivo: dois carros com o MESMO id
+  fs.writeFileSync(arquivo, JSON.stringify(dbDe([{ ...branco23, codigo: 'MV-072', entradaEm: '2000-01-01T00:00:00.000Z' }, { ...branco20, codigo: 'MV-073', entradaEm: '2000-01-01T00:00:00.000Z' }, { ...strada('strada-cd-volcano-2022'), codigo: 'RA-004', entradaEm: '2000-01-01T00:00:00.000Z' }])));
+  const ler = () => new Map(loadEstoqueBruto().veiculos.map((v) => [v.urlOriginal, v]));
+  for (let i = 0; i < 3; i++) saveEstoque(dbDe(i % 2 ? [branco20, branco23, strada('strada-cd-volcano-2022')] : [branco23, branco20, strada('strada-cd-volcano-2022')]));
+  ok(ler().get(branco23.urlOriginal)!.codigo === 'MV-072' && ler().get(branco20.urlOriginal)!.codigo === 'MV-073', 'dois Nivus brancos: cada um com o seu código em 3 leituras, em qualquer ordem');
+  ok(new Set(loadEstoqueBruto().veiculos.map((v) => v.id)).size === 3, 'nenhuma identificação repetida');
+
+  store.saveSettings({ estoqueAjustes: { [strada('strada-cd-volcano-2022').urlOriginal]: { preco: 99000 } } });
+  const idAntes = ler().get(strada('strada-cd-volcano-2022').urlOriginal)!.id;
+  saveEstoque(dbDe([branco23, branco20, strada('strada-volcano-flex-cd-2022')]));
+  const nova = ler().get(strada('strada-volcano-flex-cd-2022').urlOriginal)!;
+  ok(nova.codigo === 'RA-004' && nova.id === idAntes && nova.entradaEm!.startsWith('2000'), 'loja mudou o título: mesmo código e não vira carro novo');
+  ok(aplicar.loadEstoque().veiculos.find((v) => v.codigo === 'RA-004')!.preco === 99000, 'a correção feita no painel continua valendo');
+  store.saveSettings({ estoqueAjustes: { [strada('strada-cd-volcano-2022').urlOriginal]: { excluido: true } } });
+  ok(!aplicar.loadEstoque().veiculos.some((v) => v.codigo === 'RA-004'), 'carro excluído no painel não volta quando o título muda');
+  store.saveSettings({ estoqueAjustes: {} });
+
+  const branco25 = nivus('branca', '2025-2026');
+  saveEstoque(dbDe([branco25, branco20, strada('strada-volcano-flex-cd-2022')]));
+  const b25 = ler().get(branco25.urlOriginal)!;
+  ok(b25.codigo === 'MV-074' && b25.id !== 'manos-veiculos-nivus-aut-b' && !b25.entradaEm!.startsWith('2000'), 'carro novo parecido com um vendido é tratado como novo, com código novo');
+  ok(ler().get(branco20.urlOriginal)!.codigo === 'MV-073', 'e não mexe no código do outro');
+
   console.log(falhas ? `\n❌ ${falhas} falha(s)` : '\n✅ Tudo certo');
   process.exit(falhas ? 1 : 0);
 }

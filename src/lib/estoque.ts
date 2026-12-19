@@ -16,55 +16,67 @@ export {
 
 export const DATA_FILE_PATH = path.join(process.cwd(), 'data', 'estoque.json');
 
+/**
+ * O que identifica um anúncio mesmo quando a loja muda o título: os portais trocam o texto do endereço,
+ * mas mantêm o número do anúncio no fim ("…-2022-rio-do-sul-176469"). Sem número, vale o endereço inteiro.
+ */
+export function chaveAnuncio(url: string): string {
+  const u = url.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+  const numero = u.match(/-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\d{5,})$/)?.[1];
+  return numero ? `${u.split('/')[0]}|${numero}` : u;
+}
+
+/** Endereço em que a correção manual deste carro foi guardada (pode ser o de antes de a loja mudar o título). */
+export function urlDoAjuste(v: Veiculo, ajustes: Record<string, AjusteVeiculo>): string {
+  if (ajustes[v.urlOriginal]) return v.urlOriginal;
+  const chave = chaveAnuncio(v.urlOriginal);
+  return Object.keys(ajustes).find((url) => chaveAnuncio(url) === chave) ?? v.urlOriginal;
+}
+
 /** Data-sentinela: veículo que já estava no estoque antes de existir o carimbo de entrada (data real desconhecida). */
 export const ENTRADA_LEGADO = '2000-01-01T00:00:00.000Z';
 
 /**
- * Carimba `entradaEm` (1ª vez que o veículo apareceu). Quem já estava no estoque anterior mantém a data;
+ * Carimba `entradaEm` (1ª vez que o veículo apareceu). Quem já estava no estoque mantém a data (fixarCodigos);
  * veículo inédito recebe agora; estoque antigo sem data recebe ENTRADA_LEGADO (não dispara aviso retroativo).
  */
-function carimbarEntrada(db: EstoqueDatabase): void {
-  let anterior: EstoqueDatabase | null = null;
-  try {
-    if (fs.existsSync(DATA_FILE_PATH)) anterior = JSON.parse(fs.readFileSync(DATA_FILE_PATH, 'utf8')) as EstoqueDatabase;
-  } catch {
-    anterior = null;
-  }
-  const porId = new Map<string, string>();
-  const porUrl = new Map<string, string>();
-  for (const v of anterior?.veiculos ?? []) {
-    const t = v.entradaEm || ENTRADA_LEGADO;
-    porId.set(v.id, t);
-    if (v.urlOriginal) porUrl.set(v.urlOriginal, t);
-  }
+function carimbarEntrada(db: EstoqueDatabase, anterior: EstoqueDatabase | null): void {
   const agora = new Date().toISOString();
-  for (const v of db.veiculos) {
-    v.entradaEm = v.entradaEm || porId.get(v.id) || (v.urlOriginal && porUrl.get(v.urlOriginal)) || (anterior ? agora : ENTRADA_LEGADO);
-  }
+  for (const v of db.veiculos) v.entradaEm ||= anterior ? agora : ENTRADA_LEGADO;
 }
 
 /**
- * Código FIXO por carro: o scraper numera pela posição na lista, que muda quando entra/sai carro,
- * e o código fica gravado na ficha dos leads. Quem já existia mantém o código; carro novo recebe o
- * próximo número da loja (`metadata.ultimoCodigo` impede reaproveitar o de um carro vendido).
+ * Identidade FIXA por carro: o scraper numera pela posição na lista, que muda quando entra/sai carro,
+ * e o código fica gravado na ficha dos leads. O mesmo anúncio mantém código, id e data de entrada, mesmo
+ * com título novo; carro novo recebe o próximo número da loja (`metadata.ultimoCodigo` impede reaproveitar
+ * o de um carro vendido). O id do scraper é cortado e pode se repetir: o 2º carro usa o endereço inteiro.
  */
 export function fixarCodigos(db: EstoqueDatabase, anterior: EstoqueDatabase | null): void {
   if (!anterior?.veiculos?.length) return;
-  const porId = new Map(anterior.veiculos.map((v) => [v.id, v.codigo]));
-  const porUrl = new Map(anterior.veiculos.filter((v) => v.urlOriginal).map((v) => [v.urlOriginal, v.codigo]));
+  const chave = (v: Veiculo) => `${v.lojaSlug}|${chaveAnuncio(v.urlOriginal) || v.id}`;
+  const antes = new Map(anterior.veiculos.map((v) => [chave(v), v]));
   const ultimo: Record<string, number> = { ...anterior.metadata?.ultimoCodigo };
   for (const v of anterior.veiculos) {
     const [sigla, n] = v.codigo.split('-');
     ultimo[sigla] = Math.max(ultimo[sigla] ?? 0, Number(n) || 0);
   }
-  const usados = new Set<string>();
-  const novos = db.veiculos.filter((v) => {
-    const antigo = porId.get(v.id) ?? porUrl.get(v.urlOriginal);
-    if (!antigo || usados.has(antigo)) return true;
-    v.codigo = antigo;
-    usados.add(antigo);
-    return false;
-  });
+  const novos: Veiculo[] = [];
+  for (const v of db.veiculos) {
+    const antigo = antes.get(chave(v));
+    if (antigo) {
+      antes.delete(chave(v));
+      v.codigo = antigo.codigo;
+      v.id = antigo.id;
+      v.entradaEm = antigo.entradaEm || ENTRADA_LEGADO;
+    } else novos.push(v);
+  }
+  // carro novo não toma o id de outro, nem de um que acabou de sair; entre os antigos, o 1º fica com o id
+  const ids = new Set<string>();
+  const idsAntigos = new Set(anterior.veiculos.map((v) => v.id));
+  for (const v of db.veiculos) {
+    if (ids.has(v.id) || (novos.includes(v) && idsAntigos.has(v.id))) v.id = `${v.lojaSlug}-${v.urlOriginal.split('/').filter(Boolean).pop()}`;
+    ids.add(v.id);
+  }
   for (const v of novos) {
     const sigla = v.codigo.split('-')[0];
     ultimo[sigla] = (ultimo[sigla] ?? 0) + 1;
@@ -87,7 +99,7 @@ export function saveEstoque(db: EstoqueDatabase): void {
     anterior = null;
   }
   fixarCodigos(db, anterior);
-  carimbarEntrada(db);
+  carimbarEntrada(db, anterior);
   fs.mkdirSync(path.dirname(DATA_FILE_PATH), { recursive: true });
   fs.writeFileSync(DATA_FILE_PATH, JSON.stringify(db, null, 2), 'utf8');
 }
@@ -116,7 +128,10 @@ export function loadEstoque(): EstoqueDatabase {
   const db = loadEstoqueBruto();
   const ajustes = getSettings().estoqueAjustes ?? {};
   if (!Object.keys(ajustes).length) return db;
-  const veiculos = db.veiculos.filter((v) => !ajustes[v.urlOriginal]?.excluido).map((v) => aplicarAjuste(v, ajustes[v.urlOriginal]));
+  const veiculos = db.veiculos
+    .map((v) => ({ v, ajuste: ajustes[urlDoAjuste(v, ajustes)] }))
+    .filter(({ ajuste }) => !ajuste?.excluido)
+    .map(({ v, ajuste }) => aplicarAjuste(v, ajuste));
   const porLoja = { ...db.metadata.porLoja };
   for (const slug of Object.keys(porLoja) as Array<keyof typeof porLoja>) {
     porLoja[slug] = veiculos.filter((v) => v.lojaSlug === slug).length;

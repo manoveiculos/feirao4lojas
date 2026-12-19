@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getSettings, saveSettings } from '@/lib/db/store';
-import { loadEstoqueBruto } from '@/lib/estoque';
+import { loadEstoqueBruto, urlDoAjuste } from '@/lib/estoque';
 import { exigirApi } from '@/lib/painel';
 
 export const runtime = 'nodejs';
@@ -32,8 +32,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if ('erro' in a) return a.erro;
   // o parâmetro é o código do carro (NA-001), único e fixo entre sincronizações
   const { id: codigo } = await params;
-  const chave = loadEstoqueBruto().veiculos.find((v) => v.codigo === codigo)?.urlOriginal;
-  if (!chave) {
+  const veiculo = loadEstoqueBruto().veiculos.find((v) => v.codigo === codigo);
+  if (!veiculo) {
     return NextResponse.json({ erro: 'veículo não encontrado' }, { status: 404 });
   }
   const parsed = schema.safeParse(await req.json().catch(() => null));
@@ -41,6 +41,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   const { restaurarOriginal, ...patch } = parsed.data;
   const ajustes = { ...getSettings().estoqueAjustes };
+  const chave = urlDoAjuste(veiculo, ajustes);
   const atual = restaurarOriginal ? { excluido: ajustes[chave]?.excluido } : ajustes[chave];
   const novo = { ...atual, ...patch };
   if (!novo.excluido) delete novo.excluido;
