@@ -87,6 +87,13 @@ function cambioDe(v: Veiculo): 'automatico' | 'manual' {
   return /autom|cvt|dsg|dct|tiptronic|aut\b/i.test(`${v.cambio} ${v.versao}`) ? 'automatico' : 'manual';
 }
 
+/** "Uno ou Palio", "Cruze / Corolla", "Gol, Fox e Up" → um item por modelo aceito. Motor solto ("Golf 1.4/2.0") não é modelo. */
+function modelosAceitos(modelo: string): string[] {
+  return norm(modelo)
+    .split(/\s+(?:ou|e)\s+|\s*[/;|]\s*|,\s+/)
+    .filter((m) => m && !/^\d[.,]\d\b/.test(m));
+}
+
 /** O veículo atende ao desejo? (regra pura, testável) */
 export function veiculoAtende(item: Pick<EsperaItem, 'marca' | 'modelo' | 'categoria' | 'anoMinimo' | 'precoMaximo' | 'cambio'>, v: Veiculo): boolean {
   if (!v.preco) return false; // preço sob consulta: não dá para garantir o teto do cliente
@@ -102,10 +109,12 @@ export function veiculoAtende(item: Pick<EsperaItem, 'marca' | 'modelo' | 'categ
   if (item.marca && !texto.includes(norm(item.marca))) return false;
 
   if (item.modelo) {
-    // todas as palavras do modelo pedido precisam aparecer (ex.: "hb20s" / "t-cross" / "onix plus")
-    const tokens = norm(item.modelo).replace(/-/g, ' ').split(' ').filter((t) => t.length > 1);
+    // basta UM dos modelos aceitos; dentro dele, todas as palavras precisam aparecer (ex.: "hb20s" / "t-cross" / "onix plus")
     const alvo = texto.replace(/-/g, ' ');
-    return tokens.length > 0 && tokens.every((t) => alvo.includes(t));
+    return modelosAceitos(item.modelo).some((m) => {
+      const tokens = m.replace(/-/g, ' ').split(' ').filter((t) => t.length > 1);
+      return tokens.length > 0 && tokens.every((t) => alvo.includes(t));
+    });
   }
   return Boolean(categoria) && norm(v.categoria) === categoria;
 }

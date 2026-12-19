@@ -144,7 +144,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         marca: { type: 'string', description: 'Ex: "Toyota"' },
-        modelo: { type: 'string', description: 'Modelo desejado, ex: "Corolla Cross", "HB20S"' },
+        modelo: { type: 'string', description: 'Modelo desejado, ex: "Corolla Cross", "HB20S". Se aceitar mais de um, separe com "ou": "Uno ou Palio" (e deixe marca vazia se forem de marcas diferentes).' },
         categoria: { type: 'string', enum: ['suv', 'sedan', 'hatch', 'picape', 'moto', 'utilitario'] },
         ano_minimo: { type: 'number', description: 'Ano mínimo aceito' },
         preco_maximo: { type: 'number', description: 'Valor máximo em reais que o cliente pagaria PARA ESTE carro. Só informe se ele disse esse teto agora; nunca reaproveite o valor de outro carro que ele já tinha pedido (se mudou de carro, deixe vazio).' },

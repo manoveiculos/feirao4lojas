@@ -139,6 +139,16 @@ async function main() {
     const ano = carro.anoModelo ?? carro.anoFabricacao ?? 2000;
     ok(!veiculoAtende({ ...base, anoMinimo: ano + 1 }, carro), 'ano abaixo do mínimo → não casa');
     ok(veiculoAtende({ ...base, modelo: null, categoria: carro.categoria.toLowerCase() }, carro), 'categoria casa sem modelo');
+
+    const ficha = (marca: string, modelo: string) => ({ ...carro, marca, modelo, titulo: `${marca} ${modelo}`, versao: '1.0' });
+    const quer = (modelo: string, marca: string | null = null) => ({ ...base, modelo, marca });
+    ok(veiculoAtende(quer('Uno ou Palio', 'Fiat'), ficha('Fiat', 'Palio')) && veiculoAtende(quer('Uno ou Palio', 'Fiat'), ficha('Fiat', 'Uno')), '"Uno ou Palio" → casa com qualquer um dos dois');
+    ok(!veiculoAtende(quer('Uno ou Palio', 'Fiat'), ficha('Fiat', 'Argo')), '"Uno ou Palio" → Argo não casa');
+    ok(['Cruze / Corolla / Tracker', 'Cruze, Corolla e Tracker', 'Cruze/Corolla'].every((m) => veiculoAtende(quer(m), ficha('Toyota', 'Corolla'))), 'separadores "/", "," e "e" também valem');
+    ok(!veiculoAtende(quer('Onix Plus ou Voyage'), ficha('Chevrolet', 'Onix')) && veiculoAtende(quer('Onix Plus ou Voyage'), ficha('Chevrolet', 'Onix Plus')), 'nome composto continua exigindo todas as palavras');
+    ok(!veiculoAtende(quer('Golf 1.4/2.0'), ficha('Honda', 'Civic 2.0')), 'motor depois da barra não vira modelo');
+    ok(veiculoAtende(quer('208'), ficha('Peugeot', '208')) && veiculoAtende(quer('208 ou 2008'), ficha('Peugeot', '2008')), 'modelo só com número (Peugeot 208/2008) continua valendo');
+    ok(!veiculoAtende(quer('Mille ou similar'), ficha('Fiat', 'Argo')), '"ou similar" não casa com tudo');
   }
 
   logOriginal('\n6) Lista de espera → veículo novo → aviso ao cliente → roteamento direto');
