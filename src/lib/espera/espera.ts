@@ -41,13 +41,20 @@ export interface DesejoEspera {
   cambio?: 'automatico' | 'manual' | null;
   temTroca?: boolean | null;
   observacoes?: string;
+  /** Cliente disse que também quer ser avisado de carro parecido (mesma categoria, dentro do preço dele). */
+  aceitaParecidos?: boolean;
 }
 
 const norm = (s: string | null | undefined) => normalizeSearch(s ?? '').replace(/\s+/g, ' ');
 
+/** "ou parecido" fica gravado no próprio modelo ("Uno ou Palio ou parecido"): aparece no painel sem campo novo no banco. */
+const SUFIXO_PARECIDO = /\s+ou\s+(?:parecid|similar)[a-z]*\s*$/i;
+const semParecido = (modelo: string | null) => modelo?.replace(SUFIXO_PARECIDO, '') || null;
+
 /** Cadastra (ou atualiza o registro ativo equivalente do mesmo lead) e volta para "aguardando". */
 export function cadastrarEspera(lead: Lead, d: DesejoEspera): { item: EsperaItem; atualizado: boolean } {
-  const modelo = d.modelo?.trim() || null;
+  const pedido = semParecido(d.modelo?.trim() || null);
+  const modelo = pedido && d.aceitaParecidos ? `${pedido} ou parecido` : pedido;
   const categoria = d.categoria?.trim().toLowerCase() || null;
   if (!modelo && !categoria) throw new Error('Informe pelo menos o modelo ou a categoria desejada.');
 
@@ -66,7 +73,7 @@ export function cadastrarEspera(lead: Lead, d: DesejoEspera): { item: EsperaItem
     (e) =>
       e.leadId === lead.id &&
       e.status !== 'encerrado' &&
-      norm(e.modelo) === norm(modelo) &&
+      norm(semParecido(e.modelo)) === norm(pedido) &&
       (modelo ? true : norm(e.categoria) === norm(categoria))
   );
   if (ativo) {
@@ -119,6 +126,27 @@ export function veiculoAtende(item: Pick<EsperaItem, 'marca' | 'modelo' | 'categ
   return Boolean(categoria) && norm(v.categoria) === categoria;
 }
 
+/** O cliente pediu para ser avisado também de carro parecido? (o 2º teste cobre pedidos gravados antes do campo existir) */
+export function aceitaParecidos(item: Pick<EsperaItem, 'modelo' | 'observacoes'>): boolean {
+  return SUFIXO_PARECIDO.test(item.modelo ?? '') || /\bavis\w*\s+tamb[eé]m\b[^.]*\b(?:parecid|similar)/i.test(item.observacoes ?? '');
+}
+
+/** Valor financiado por real de parcela: 60x a ~1,9% ao mês. Só serve para escolher carros; quem simula é a loja. */
+const PRECO_POR_PARCELA = 36;
+
+/** Até quanto o cliente pode pagar num carro parecido; null = não sabemos (aí não se avisa de parecido). */
+export function tetoParecido(item: Pick<EsperaItem, 'precoMaximo'>, perfil: Pick<Lead['perfil'], 'orcamento' | 'parcelaDesejada' | 'entrada'>): number | null {
+  if (item.precoMaximo) return item.precoMaximo;
+  if (perfil.orcamento) return perfil.orcamento;
+  return perfil.parcelaDesejada ? perfil.parcelaDesejada * PRECO_POR_PARCELA + (perfil.entrada ?? 0) : null;
+}
+
+/** Carro parecido: mesma categoria, ano e câmbio pedidos, de qualquer marca/modelo, dentro do preço do cliente. */
+export function parecidoAtende(item: EsperaItem, perfil: Lead['perfil'], v: Veiculo): boolean {
+  const precoMaximo = tetoParecido(item, perfil);
+  return Boolean(item.categoria && precoMaximo) && aceitaParecidos(item) && veiculoAtende({ ...item, marca: null, modelo: null, precoMaximo }, v);
+}
+
 // ───────────────────────── Aviso ao cliente ─────────────────────────
 
 function legendaVeiculo(v: Veiculo): string {
@@ -131,8 +159,10 @@ function legendaVeiculo(v: Veiculo): string {
 }
 
 async function avisarMatch(item: EsperaItem, v: Veiculo, lead: Lead): Promise<boolean> {
+  const modelo = semParecido(item.modelo);
+  const parecido = !veiculoAtende(item, v);
   const agora = new Date().toISOString();
-  const nome = lead.nome ? lead.nome.split(/\s+/)[0] : '';
+  const nome = /\p{L}{2}/u.test(lead.nome) ? lead.nome.trim().split(/\s+/)[0] : ''; // nome do WhatsApp pode ser só número ou "."
   let ok = false;
 
   if (lead.humano) {
@@ -142,13 +172,16 @@ async function avisarMatch(item: EsperaItem, v: Veiculo, lead: Lead): Promise<bo
     ok = destino
       ? await enviarAvisoInterno(
           destino,
-          `🎯 *Lista de espera — carro compatível chegou*\n\n👤 ${lead.nome || 'Cliente'} — wa.me/${lead.telefone}\nPediu: ${item.modelo || item.categoria}${item.precoMaximo ? ` até R$ ${item.precoMaximo.toLocaleString('pt-BR')}` : ''}\n\n${legendaVeiculo(v)}\n\n👉 ${FEIRAO_CONFIG.siteUrl}/admin/conversas?lead=${lead.id}`
+          `🎯 *Lista de espera — carro compatível chegou*\n\n👤 ${lead.nome || 'Cliente'} — wa.me/${lead.telefone}\nPediu: ${modelo || item.categoria}${parecido ? ' (aceita parecido)' : ''}${item.precoMaximo ? ` até R$ ${item.precoMaximo.toLocaleString('pt-BR')}` : ''}\n\n${legendaVeiculo(v)}\n\n👉 ${FEIRAO_CONFIG.siteUrl}/admin/conversas?lead=${lead.id}`
         )
       : false;
   } else {
-    const abertura = item.veiculosAvisados.length
-      ? `${nome ? `Oi, ${nome}!` : 'Oi!'} Entrou mais um ${item.modelo ? `*${item.modelo}*` : item.categoria} que combina com o que você procura 🚗`
-      : `${nome ? `Oi, ${nome}!` : 'Oi!'} Lembra que você pediu pra eu te avisar quando entrasse ${item.modelo ? `um *${item.modelo}*` : `um ${item.categoria}`} no estoque? Acabou de chegar 🚗`;
+    const oi = nome ? `Oi, ${nome}!` : 'Oi!';
+    const abertura = parecido
+      ? `${oi} Ainda não é ${modelo ? `um *${modelo}*` : 'o carro que você pediu'}, mas acabou de entrar um ${item.categoria} parecido, perto da faixa de valor que você me passou 🚗`
+      : item.veiculosAvisados.length
+        ? `${oi} Entrou mais um ${modelo ? `*${modelo}*` : item.categoria} que combina com o que você procura 🚗`
+        : `${oi} Lembra que você pediu pra eu te avisar quando entrasse ${modelo ? `um *${modelo}*` : `um ${item.categoria}`} no estoque? Acabou de chegar 🚗`;
     const r1 = await enviarTexto(lead, abertura);
     if (!r1.ok) return false;
     const foto = v.fotos[0];
@@ -280,8 +313,9 @@ async function executar(opts: { forcarTodos?: boolean; veiculoIds?: string[]; ig
     );
     for (const v of recentesUteis) if (v.entradaEm! > item.createdAt) doItem.set(v.id, v);
     const match = [...doItem.values()]
-      .filter((v) => !jaAvisadosDoLead.has(v.id) && veiculoAtende(item, v))
-      .sort((a, b) => (a.preco ?? Infinity) - (b.preco ?? Infinity))[0];
+      .filter((v) => !jaAvisadosDoLead.has(v.id) && (veiculoAtende(item, v) || parecidoAtende(item, lead.perfil, v)))
+      // o modelo pedido vem antes do parecido; depois, o mais barato
+      .sort((a, b) => Number(veiculoAtende(item, b)) - Number(veiculoAtende(item, a)) || (a.preco ?? Infinity) - (b.preco ?? Infinity))[0];
     if (!match) continue;
     const ok = await avisarMatch(item, match, lead).catch((e) => {
       console.error('[espera] falha ao avisar', item.id, e);

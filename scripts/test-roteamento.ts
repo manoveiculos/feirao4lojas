@@ -40,7 +40,7 @@ async function main() {
   const { executarTool } = await import('../src/lib/agent/engine');
   const { decidirLoja, lojasCompativeis, rotearLead } = await import('../src/lib/agent/roteador');
   const { leadsVisiveis } = await import('../src/lib/stats');
-  const { veiculoAtende, rodarMatchEspera, TOLERANCIA_PRECO } = await import('../src/lib/espera/espera');
+  const { veiculoAtende, rodarMatchEspera, aceitaParecidos, TOLERANCIA_PRECO } = await import('../src/lib/espera/espera');
   const { loadEstoque } = await import('../src/lib/estoque');
 
   const estoque = loadEstoque().veiculos.filter((v) => v.preco && v.categoria !== 'Moto');
@@ -184,6 +184,37 @@ async function main() {
     const final = store.getLead(l.id)!;
     ok(ap.ok && final.lojaSlug === carro.lojaSlug && final.roteamentoMotivo === 'lista_espera', `roteado direto para ${carro.lojaNome} (motivo lista_espera)`);
     ok(store.listEspera().find((e) => e.leadId === l.id)!.status === 'em_atendimento', 'registro da espera → "em_atendimento"');
+  }
+
+  logOriginal('\n6b) Lista de espera: carro parecido');
+  {
+    const obs = (observacoes: string, modelo = 'Uno ou Palio') => aceitaParecidos({ modelo, observacoes });
+    ok(obs('Parcela R$ 600, sem entrada. Avisar também de outros hatches parecidos. Prefere fotos.') && obs('', 'Uno ou Palio ou parecido'), 'reconhece quem aceitou parecido');
+    ok(!obs('Cliente quer comprar Fiat Mille 2013 ou similar') && !obs('Quer motor 1.6, parecido com o Gol que já teve') && !obs(''), 'não inventa parecido para quem não aceitou');
+
+    const hatch = estoque.find((v) => v.categoria.toLowerCase() === 'hatch' && v.id !== carro.id)!;
+    const entra = async (preco: number) => {
+      store.saveSettings({ estoqueAjustes: { [hatch.urlOriginal]: { preco, entradaEm: new Date(Date.now() + 1000).toISOString() } as Record<string, unknown> } });
+      store.saveEsperaControle({ conhecidos: store.getEsperaControle().conhecidos.filter((id) => id !== hatch.id) });
+      const antes = enviados.length;
+      const r = await rodarMatchEspera({ ignorarHorario: true });
+      return { r, msgs: enviados.slice(antes) };
+    };
+    const l = novoLead();
+    falar(l.id, 'tem DKW Vemag?');
+    const t1 = (await executarTool('cadastrar_lista_espera', { modelo: 'DKW Vemag', categoria: 'hatch', aceita_parecidos: true }, ctx(l.id))) as { instrucao: string };
+    ok(t1.instrucao.includes('até quanto ele quer pagar'), 'sem preço nem parcela → a Val é orientada a perguntar');
+    ok(!(await entra(20000)).r.notificados.length, 'sem preço conhecido → não avisa de parecido');
+
+    await executarTool('atualizar_ficha_lead', { parcela_desejada: 600, entrada: 0 }, ctx(l.id));
+    const t2 = (await executarTool('cadastrar_lista_espera', { modelo: 'DKW Vemag', categoria: 'hatch', aceita_parecidos: true }, ctx(l.id))) as { instrucao: string; atualizado: boolean };
+    ok(t2.atualizado && !t2.instrucao.includes('falta') && store.listEspera().filter((e) => e.leadId === l.id).length === 1, 'com parcela → completo, no mesmo pedido');
+    ok(!(await entra(39900)).r.notificados.length, 'parcela de R$ 600: hatch de R$ 39.900 não é oferecido');
+    const { r, msgs } = await entra(20000);
+    const texto = msgs.join('\n');
+    ok(r.notificados.some((n) => n.leadId === l.id && n.codigo === hatch.codigo), 'parcela de R$ 600: hatch de R$ 20.000 é oferecido');
+    ok(/Ainda não é um \*DKW Vemag\*/.test(texto) && /hatch parecido/.test(texto) && !/Lembra que você pediu/.test(texto), 'mensagem diz que é parecido, não que o pedido chegou');
+    store.saveSettings({ estoqueAjustes: {} });
   }
 
   logOriginal('\n7) Destino de notificação: grupo do WhatsApp');

@@ -24,7 +24,7 @@ import { usoDaAnthropic } from '../custos/medidor';
 import { agendarPeloAgente } from '../agenda/agenda';
 import { avisarVisita, criteriosMinimos, reavaliarLead } from './qualificacao';
 import { avisarAdminHumano, avisarAdminOutraLoja, notificarLoja, querCarroDeOutraLoja, rotearLead } from './roteador';
-import { cadastrarEspera, marcarEsperaEmAtendimento } from '../espera/espera';
+import { aceitaParecidos, cadastrarEspera, marcarEsperaEmAtendimento, tetoParecido } from '../espera/espera';
 import { LOJAS_BY_SLUG } from '../config';
 import { promptBase, promptLead } from './prompt';
 import type { Veiculo } from '../types';
@@ -150,6 +150,7 @@ const TOOLS = [
         preco_maximo: { type: 'number', description: 'Valor máximo em reais que o cliente pagaria PARA ESTE carro. Só informe se ele disse esse teto agora; nunca reaproveite o valor de outro carro que ele já tinha pedido (se mudou de carro, deixe vazio).' },
         cambio: { type: 'string', enum: ['automatico', 'manual'] },
         tem_troca: { type: 'boolean' },
+        aceita_parecidos: { type: 'boolean', description: 'true SOMENTE se o cliente disse que também quer ser avisado de carro parecido com o modelo pedido. Informe também a categoria.' },
         observacoes: { type: 'string', description: 'Detalhes extras: cor, km máximo, versão, uso' },
       },
     },
@@ -272,6 +273,7 @@ const esperaSchema = z.object({
   preco_maximo: z.number().positive().optional(),
   cambio: z.enum(['automatico', 'manual']).optional(),
   tem_troca: z.boolean().optional(),
+  aceita_parecidos: z.boolean().optional(),
   observacoes: z.string().max(500).optional(),
 });
 
@@ -430,7 +432,9 @@ export async function executarTool(
         cambio: a.cambio,
         temTroca: a.tem_troca,
         observacoes: a.observacoes,
+        aceitaParecidos: a.aceita_parecidos,
       });
+      const faltaParaParecido = aceitaParecidos(item) ? [!item.categoria && 'a categoria (chame de novo com ela)', !tetoParecido(item, lead.perfil) && 'até quanto ele quer pagar, ou parcela e entrada (pergunte e registre)'].filter(Boolean) : [];
       if (lead.esperaAviso) updateLead(lead.id, { esperaAviso: null });
       return {
         ok: true,
@@ -438,7 +442,9 @@ export async function executarTool(
         pedido: [item.marca, item.modelo, item.categoria, item.anoMinimo ? `a partir de ${item.anoMinimo}` : '', item.precoMaximo ? `até R$ ${item.precoMaximo.toLocaleString('pt-BR')}` : '']
           .filter(Boolean)
           .join(' '),
-        instrucao: 'Avise o cliente que ele está na lista prioritária e será chamado aqui no WhatsApp assim que entrar um carro compatível. Não prometa prazo.',
+        instrucao:
+          'Avise o cliente que ele está na lista prioritária e será chamado aqui no WhatsApp assim que entrar um carro compatível. Não prometa prazo.' +
+          (faltaParaParecido.length ? ` Para o aviso de carro parecido funcionar, falta: ${faltaParaParecido.join('; ')}.` : ''),
       };
     }
 
