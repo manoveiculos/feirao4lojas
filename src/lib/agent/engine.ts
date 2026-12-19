@@ -26,6 +26,7 @@ import { avisarVisita, criteriosMinimos, reavaliarLead } from './qualificacao';
 import { avisarAdminHumano, avisarAdminOutraLoja, notificarLoja, querCarroDeOutraLoja, rotearLead } from './roteador';
 import { aceitaParecidos, cadastrarEspera, marcarEsperaEmAtendimento, tetoParecido } from '../espera/espera';
 import { LOJAS_BY_SLUG } from '../config';
+import { estoqueParaVal, interesseNoEstoque } from './interesse';
 import { promptBase, promptLead } from './prompt';
 import type { Veiculo } from '../types';
 
@@ -704,6 +705,7 @@ export async function gerarFollowupIA(lead: Lead, etapa: number): Promise<string
         'retomando EXATAMENTE de onde a conversa parou: se você tinha feito uma pergunta (ano/km da troca, entrada, nome, qual carro), retome essa pergunta; se o cliente estava vendo um carro, pergunte se quer fotos ou reservar um horário. ' +
         (nome ? `Trate-o por "${nome}". ` : 'Não use nome. ') +
         `Carros que ele RECUSOU (nunca cite): ${descartados}. ` +
+        estoqueParaVal(interesseNoEstoque(lead)) +
         'Se ele disse que ia pensar, falar com alguém ou dar retorno depois, pergunte com leveza o que decidiram e ofereça um próximo passo. ' +
         'Nas tentativas seguintes, mude o ângulo (fotos, outra opção parecida, avaliação do usado, horário para visitar). ' +
         'Regras: sem códigos de carro; não comente preço nem diga que passa do orçamento; não presuma financiamento; não repita o que você já disse; um emoji no máximo; seja persistente sem cobrar nem pressionar. ' +
@@ -716,7 +718,10 @@ export async function gerarFollowupIA(lead: Lead, etapa: number): Promise<string
     } else {
       messages.push({ role: 'user', content: [instrucao] });
     }
-    const resp = await chamarClaude(promptBase(), promptLead(lead), messages, 400, lead.id, true);
+    // o raciocínio do modelo também gasta esse limite: com 400, a mensagem saía cortada no meio ou vazia
+    let resp = await chamarClaude(promptBase(), promptLead(lead), messages, MAX_TOKENS, lead.id, true);
+    if (resp.stop_reason === 'max_tokens') resp = await chamarClaude(promptBase(), promptLead(lead), messages, MAX_TOKENS * 2, lead.id, true);
+    if (resp.stop_reason === 'max_tokens') return null; // mensagem pela metade nunca vai para o cliente
     const texto = limparTextoCliente(
       resp.content
         .filter((b): b is Extract<Bloco, { type: 'text' }> => b.type === 'text')

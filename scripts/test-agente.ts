@@ -381,6 +381,29 @@ async function main() {
     ok(!textoFollowup(lx, 0).includes(carro.modelo), 'texto de reserva não cita o carro recusado');
     ok(primeiroNome({ ...lx, nome: 'Clodoaldo (Clo)', perfil: { ...lx.perfil, nomeConfirmado: true } }) === 'Clo', 'usa o apelido pedido ("Clo")');
 
+    // g2) foto e horário só de carro que está no estoque agora
+    const quer = (perfil: Record<string, unknown>) => ({ ...lx, veiculosDescartados: [], perfil: { ...lx.perfil, veiculosInteresse: [], marca_modelo: null, categoria: null, ...perfil } });
+    const semEstoque = quer({ marca_modelo: 'DKW Vemag ou Gurgel', categoria: 'hatch' });
+    ok(/procurando DKW Vemag ou Gurgel\?.*parecidas/.test(textoFollowup(semEstoque, 0)) && !/foto/.test(textoFollowup(semEstoque, 0)), 'modelo fora do estoque: não oferece fotos dele');
+    ok(!/Vemag/.test(textoFollowup(semEstoque, 1)), 'modelo fora do estoque: não oferece horário para ver');
+    const comFoto = loadEstoque().veiculos.find((v) => v.fotos.length && /^[A-Za-z]{4,}$/.test(v.modelo))!;
+    const temEstoque = textoFollowup(quer({ marca_modelo: `${comFoto.marca} ${comFoto.modelo.toUpperCase()} completo` }), 0);
+    ok(temEstoque.includes(`Temos ${comFoto.marca} ${comFoto.modelo}`) && /fotos/.test(temEstoque), 'modelo no estoque: oferece as fotos');
+    ok(!/Temos/.test(textoFollowup(quer({ marca_modelo: `${comFoto.modelo} 1962` }), 0)), 'ano diferente do pedido não conta como "temos"');
+    ok(!/Temos/.test(textoFollowup(quer({ marca_modelo: `${comFoto.modelo}zz` }), 0)), 'nome parecido não conta ("Gol" x "Golf")');
+    ok(!/Vemag|foto/.test(textoFollowup(quer({ veiculosInteresse: ['XX-999'], marca_modelo: 'Vemag' }), 1)), 'carro visto que já saiu do estoque não é oferecido');
+
+    // g3) a Val sabe o que não temos, e mensagem cortada no meio nunca sai
+    const { gerarFollowupIA } = await import('../src/lib/agent/engine');
+    const cortada = () => ({ stop_reason: 'max_tokens', content: [{ type: 'text', text: 'Oi! Quer que eu te mande' }] });
+    store.updateLead(l4.id, { perfil: { ...store.getLead(l4.id)!.perfil, veiculosInteresse: [], marca_modelo: 'DKW Vemag' } });
+    pedidosClaude = [];
+    respostasClaude = [cortada, textoClaude('Quer ver opções parecidas?')];
+    ok((await gerarFollowupIA(store.getLead(l4.id)!, 0)) === 'Quer ver opções parecidas?' && pedidosClaude.length === 2, 'mensagem cortada é refeita com mais espaço');
+    ok(JSON.stringify(pedidosClaude[0].messages).includes('NÃO foi encontrado no estoque agora'), 'a Val é avisada de que o modelo pedido não está no estoque');
+    respostasClaude = [cortada, cortada];
+    ok((await gerarFollowupIA(store.getLead(l4.id)!, 0)) === null, 'cortada de novo: usa o texto de reserva, nunca a frase pela metade');
+
     // h) álbum de fotos: uma linha só, sem mensagens vazias
     const t6 = tel();
     const { lead: l6 } = (await import('../src/lib/agent/inbound')).obterOuCriarLead(t6, { nome: 'Foto' });
