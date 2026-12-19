@@ -263,7 +263,12 @@ async function executar(opts: { forcarTodos?: boolean; veiculoIds?: string[]; ig
     const lead = getLead(item.leadId);
     if (!lead || lead.teste || lead.status === 'optout' || lead.status === 'comprou' || !lead.agenteAtivo) continue;
     const jaAvisadosDoLead = new Set(listEspera().filter((e) => e.leadId === item.leadId).flatMap((e) => e.veiculosAvisados));
-    const doItem = new Map(candidatos.map((v) => [v.id, v]));
+    // "Acabou de chegar" só vale para carro que entrou DEPOIS do pedido. Carro antigo que sumiu e voltou
+    // (site da loja fora do ar) não é novidade e não gera mensagem.
+    const automatico = !opts.forcarTodos && !opts.veiculoIds;
+    const doItem = new Map(
+      candidatos.filter((v) => !automatico || !v.entradaEm || v.entradaEm > item.createdAt).map((v) => [v.id, v])
+    );
     for (const v of recentesUteis) if (v.entradaEm! > item.createdAt) doItem.set(v.id, v);
     const match = [...doItem.values()]
       .filter((v) => !jaAvisadosDoLead.has(v.id) && veiculoAtende(item, v))

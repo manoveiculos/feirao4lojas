@@ -206,7 +206,7 @@ export interface SyncDiffSummary {
 
 /**
  * Mescla o resultado novo do scraper com a base anterior:
- * 1. Se alguma loja retornar 0 carros por falha temporária de rede, preserva o estoque anterior daquela loja.
+ * 1. Se alguma loja retornar 0 carros, ou menos da metade com erro de leitura, preserva o estoque anterior daquela loja.
  * 2. Preserva flags manuais (ex: pronta_entrega: true) dos carros que continuam no estoque.
  * 3. Padroniza títulos, combustíveis, categorias e anos automaticamente.
  * 4. Calcula o diff exato (novos, vendidos/removidos, alteração de preço).
@@ -238,8 +238,12 @@ export function mergeAndNormalizeSync(
     const freshForStore = freshDb.veiculos.filter((v) => v.lojaSlug === slug);
     const prevForStore = prevVehicles.filter((v) => v.lojaSlug === slug);
 
-    // Fail-safe: if scrape returned 0 vehicles while previously there were vehicles, keep previous to avoid outage wipe
-    if (freshForStore.length === 0 && prevForStore.length > 0) {
+    // Site da loja fora do ar (0 carros) ou falhando no meio da leitura (erro + menos da metade):
+    // mantém o estoque anterior DAQUELA loja, para ela não sumir do site nem da Val.
+    const nomeLoja = LOJAS.find((l) => l.slug === slug)?.nome;
+    const comErro = freshDb.metadata.erros.some((e) => e.startsWith(`[${nomeLoja}]`));
+    const sumiu = freshForStore.length === 0 || (comErro && freshForStore.length < prevForStore.length * 0.5);
+    if (sumiu && prevForStore.length > 0) {
       lojasEmFallback.push(slug);
       perStoreVehicles[slug] = prevForStore.map((v) => normalizeVeiculoData(v));
       continue;

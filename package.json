@@ -13,6 +13,7 @@
     "test:roteamento": "tsx scripts/test-roteamento.ts",
     "test:agente": "tsx scripts/test-agente.ts",
     "test:sync": "tsx scripts/test-sync.ts",
+    "test:estoque": "tsx scripts/test-estoque.ts",
     "test:agenda": "tsx scripts/test-agenda.ts",
     "test:provavel": "tsx scripts/test-provavel.ts",
     "test:reativacao": "tsx scripts/test-reativacao.ts"

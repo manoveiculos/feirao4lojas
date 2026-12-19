@@ -45,7 +45,9 @@ async function main() {
 
   const estoque = loadEstoque().veiculos.filter((v) => v.preco && v.categoria !== 'Moto');
   if (estoque.length < 3) throw new Error('Estoque vazio: rode npm run sync antes.');
-  const carro = estoque[0];
+  // modelo único no estoque: com dois iguais, o 2º seria um aviso legítimo e confundiria o teste de anti-spam
+  const soModelo = (v: (typeof estoque)[number]) => ({ marca: null, modelo: v.modelo, categoria: null, anoMinimo: null, precoMaximo: null, cambio: null });
+  const carro = estoque.find((v) => v.modelo && estoque.filter((x) => veiculoAtende(soModelo(v), x)).length === 1) ?? estoque[0];
 
   // números fictícios no formato válido (provider "none": só registra no log)
   store.saveSettings({
@@ -148,8 +150,16 @@ async function main() {
     const ini = await rodarMatchEspera({ ignorarHorario: true });
     ok(ini.status === 'inicializado', '1ª execução só memoriza o estoque (não dispara nada)');
     // simula que o carro acabou de entrar no estoque
-    store.saveEsperaControle({ conhecidos: store.getEsperaControle().conhecidos.filter((id) => id !== carro.id) });
+    const esquecer = () => store.saveEsperaControle({ conhecidos: store.getEsperaControle().conhecidos.filter((id) => id !== carro.id) });
+    const carimbo = (entradaEm: string) =>
+      store.saveSettings({ estoqueAjustes: { [carro.urlOriginal]: { entradaEm } as Record<string, unknown> } });
     const antes = enviados.length;
+    carimbo('2026-01-01T00:00:00.000Z');
+    esquecer();
+    const volta = await rodarMatchEspera({ ignorarHorario: true });
+    ok(volta.novosDetectados === 1 && !volta.notificados.length && enviados.length === antes, 'carro antigo que sumiu e voltou → ninguém recebe mensagem');
+    carimbo(new Date(Date.now() + 1000).toISOString());
+    esquecer();
     const r = await rodarMatchEspera({ ignorarHorario: true });
     const item = store.listEspera().find((e) => e.leadId === l.id)!;
     ok(r.novosDetectados === 1 && r.notificados.some((n) => n.leadId === l.id), 'veículo novo detectado e cliente avisado');

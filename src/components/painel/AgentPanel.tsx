@@ -38,8 +38,9 @@ export function AgentPanel() {
 
   async function sincronizar() {
     setSync('Sincronizando as 4 lojas… (pode levar 1–2 min)');
-    const r = await api<{ status: string; total?: number; motivo?: string }>('/api/admin/sync', 'POST');
-    setSync(r.data.status === 'sincronizado' ? `Estoque atualizado: ${r.data.total} veículos.` : `Ignorado: ${r.data.motivo ?? 'erro'}`);
+    const r = await api<{ status: string; total?: number; motivo?: string; lojasProtegidas?: string[] }>('/api/admin/sync', 'POST');
+    const fora = r.data.lojasProtegidas?.length ? ` Site fora do ar, carros anteriores mantidos: ${r.data.lojasProtegidas.join(', ')}.` : '';
+    setSync(r.data.status === 'sincronizado' ? `Estoque atualizado: ${r.data.total} veículos.${fora}` : `Ignorado: ${r.data.motivo ?? 'erro'}`);
     void recStatus();
   }
 
