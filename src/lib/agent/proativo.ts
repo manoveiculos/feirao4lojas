@@ -1,5 +1,5 @@
 import { FEIRAO_CONFIG } from '../config';
-import { getCampaignState, resolveEffectiveDate } from '../campaign';
+import { RETORNO_TEXTO, fasePosFeirao, getCampaignState, resolveEffectiveDate } from '../campaign';
 import { addEvento, getLead, getSettings, updateLead } from '../db/store';
 import { enviarImagem, enviarTexto, marcarProximoFollowup } from '../whatsapp/outbound';
 
@@ -18,7 +18,7 @@ export async function boasVindasProativas(leadId: string, interesse = ''): Promi
   const st = getCampaignState(resolveEffectiveDate(null, 0).nowBrt);
   const gancho =
     st.mode === 'encerrado'
-      ? `O ${FEIRAO_CONFIG.nome} já terminou, mas você vai ser um dos primeiros a saber do próximo feirão das 4 lojas.`
+      ? `Nosso feirão foi um sucesso e o estoque das 4 lojas continua no site. ${fasePosFeirao() === 'recesso' ? `A partir do dia ${RETORNO_TEXTO} voltamos com força total, e já dá pra adiantar tudo por aqui.` : 'Dá pra adiantar tudo por aqui.'}`
       : st.mode === 'pre_lancamento'
         ? `Você pediu para ser avisado do ${FEIRAO_CONFIG.nome}, que abre dia 14/12 em Rio do Sul, e já pode adiantar sua simulação por aqui.`
         : `O ${FEIRAO_CONFIG.nome} está rolando agora em Rio do Sul (até 23/12) e dá pra adiantar tudo por aqui.`;

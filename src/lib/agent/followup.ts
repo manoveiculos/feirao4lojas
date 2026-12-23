@@ -1,10 +1,11 @@
 import { TZDate } from '@date-fns/tz';
-import { CAMPAIGN_TIMEZONE } from '../campaign';
+import { CAMPAIGN_TIMEZONE, RETORNO_ISO, fasePosFeirao } from '../campaign';
 import { executarLembretesAgenda } from '../agenda/agenda';
 import { addEvento, getLead, getSettings, listLeads, updateLead } from '../db/store';
 import { sincronizarLead } from '../db/sync';
 import type { Lead } from '../db/types';
-import { enviarTexto, marcarProximoFollowup } from '../whatsapp/outbound';
+import { CONVERSA_RECENTE_MS, enviarTexto, marcarProximoFollowup, silencioDoCliente } from '../whatsapp/outbound';
+import { enviarProximoFimDeAno, primeiraDepoisDaVolta } from './fim-de-ano';
 import { gerarFollowupIA } from './engine';
 import { interesseNoEstoque, listarCarros } from './interesse';
 import { podeReceberFollowup, primeiroNome } from './respeito';
@@ -22,6 +23,7 @@ export function dentroDoHorarioComercial(agora = new Date()): boolean {
  * Foto e horário só para carro que está no estoque agora; nunca um que ele recusou.
  */
 function retomada(lead: Lead): { convite: string; ver: string } {
+  const onde = fasePosFeirao() ? 'no estoque' : 'aqui no feirão';
   const i = interesseNoEstoque(lead);
   const visto = i.vistos[i.vistos.length - 1];
   if (visto) {
@@ -30,7 +32,7 @@ function retomada(lead: Lead): { convite: string; ver: string } {
   }
   if (i.doModelo.length) {
     const nome = listarCarros(i.doModelo);
-    return { convite: `Temos ${nome} aqui no feirão. ${i.doModelo.some((v) => v.fotos.length) ? 'Quer ver fotos' : 'Quer saber mais'}? 😉`, ver: i.doModelo.length === 1 ? `o ${nome}` : nome };
+    return { convite: `Temos ${nome} ${onde}. ${i.doModelo.some((v) => v.fotos.length) ? 'Quer ver fotos' : 'Quer saber mais'}? 😉`, ver: i.doModelo.length === 1 ? `o ${nome}` : nome };
   }
   if (i.procura) {
     return { convite: `Ainda está procurando ${i.procura.length <= 60 ? i.procura : 'carro'}? Posso te mostrar opções parecidas 🙂`, ver: '' };
@@ -38,7 +40,7 @@ function retomada(lead: Lead): { convite: string; ver: string } {
   if (i.daCategoria.length) {
     const cat = i.daCategoria[0].categoria;
     const nome = `um ${cat === 'SUV' ? cat : cat.toLowerCase()}`.replace(/^um (picape|moto)$/, 'uma $1');
-    return { convite: `Ainda está procurando ${nome}? Temos opções aqui no feirão. Quer ver fotos? 😉`, ver: nome };
+    return { convite: `Ainda está procurando ${nome}? Temos opções ${onde}. Quer ver fotos? 😉`, ver: nome };
   }
   return { convite: 'Ficou alguma dúvida? Posso te ajudar por aqui 🙂', ver: '' };
 }
@@ -61,9 +63,13 @@ export function textoFollowup(lead: Lead, etapa: number): string {
           ? `O ${FEIRAO_CONFIG.nome} vai só até 23/12.`
           : `O ${FEIRAO_CONFIG.nome} está rolando agora.`;
   const beneficio =
-    lead.perfil.formaPagamento === 'financiamento' ? 'a 1ª parcela fica só depois do Carnaval' : 'avaliamos seu usado na hora';
+    st.mode !== 'encerrado' && lead.perfil.formaPagamento === 'financiamento' ? 'a 1ª parcela fica só depois do Carnaval' : 'avaliamos seu usado na hora';
 
+  if (primeiraDepoisDaVolta(lead)) return `${oi} Feliz Ano Novo! Voltamos com força total. ${carro.convite}`;
   if (etapa === 0) return `${oi} ${carro.convite}`;
+  // recesso: horário de visita só depois da volta, combinado com o consultor
+  if (etapa === 1 && fasePosFeirao() === 'recesso') return `${oi} ${carro.convite}`;
+  if (etapa === 1 && st.mode === 'encerrado') return carro.ver ? `${oi} Quer reservar um horário pra ver ${carro.ver}? Também avaliamos seu usado 🙂` : `${oi} Quer que eu reserve um horário pra você? Também avaliamos seu usado 🙂`;
   if (etapa === 1) return (carro.ver ? `${oi} ${evento} E ${beneficio}. Quer reservar um horário pra ver ${carro.ver}?` : `${oi} ${evento} E ${beneficio}. Quer que eu reserve um horário pra você?`).replace(/\s{2,}/g, ' ');
   // da 3ª em diante: alterna o assunto para não repetir a mesma frase
   return etapa % 2 === 0
@@ -81,8 +87,18 @@ export async function executarTick(agora = new Date()): Promise<{ followups: num
   let lembretes = 0;
   if (!s.agenteLigado || !dentroDoHorarioComercial(agora)) return { followups, lembretes };
 
+  // recesso de fim de ano: os leads parados recebem o agradecimento, um por vez
+  const recesso = fasePosFeirao(agora) === 'recesso';
+  if (recesso && s.followupsAtivos && (await enviarProximoFimDeAno(agora))) followups++;
+
   for (const lead of listLeads()) {
     if (lead.teste || lead.humano || lead.arquivadoEm || lead.status === 'optout' || !lead.agenteAtivo) continue;
+
+    // recesso: quem está parado não recebe cobrança; a próxima conversa fica para a volta
+    if (recesso && silencioDoCliente(lead, agora.getTime()) >= CONVERSA_RECENTE_MS) {
+      if (lead.proximoFollowupEm && Date.parse(lead.proximoFollowupEm) < Date.parse(RETORNO_ISO)) marcarProximoFollowup(lead);
+      continue;
+    }
 
     // ── Rede de segurança: lead elegível, parado há mais de 1 h e sem agendamento volta para a fila ──
     if (

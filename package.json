@@ -16,7 +16,8 @@
     "test:estoque": "tsx scripts/test-estoque.ts",
     "test:agenda": "tsx scripts/test-agenda.ts",
     "test:provavel": "tsx scripts/test-provavel.ts",
-    "test:reativacao": "tsx scripts/test-reativacao.ts"
+    "test:reativacao": "tsx scripts/test-reativacao.ts",
+    "test:fim-de-ano": "tsx scripts/test-fim-de-ano.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

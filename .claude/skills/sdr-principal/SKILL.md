@@ -82,6 +82,15 @@ Só existem **dois motivos** para parar (`podeReceberFollowup()` em `src/lib/age
 - Lead elegível que ficou sem agendamento é reagendado pelo próprio tick (`followup.ts`).
 - Leads com `teste` ou com o agente desativado não recebem nada.
 
+## Depois do feirão (24/12/2026 em diante)
+
+`fasePosFeirao()` em `src/lib/campaign.ts` diz a fase; tudo troca sozinho pela data.
+
+- **Recesso (24/12 a 6/1, 8h)**: a Val atende normalmente e as lojas seguem sendo avisadas dos carros confirmados. O lead sem responder há 24 h recebe UM agradecimento (`src/lib/agent/fim-de-ano.ts`, texto fixo, um a cada 6 min, 8h–20h) e só volta a ser procurado em 6/1. Quem parou há menos de 24 h ainda recebe a 1ª retomada (2 h). A Val não marca visita entre 24/12 e 5/1: oferece de 6/1 em diante ou passa para o consultor.
+- **Retorno (6/1 em diante)**: follow-up normal; a 1ª mensagem deseja feliz Ano Novo e diz que voltamos. Os envios entram em fila, um a cada 6 min.
+- Condições do feirão, convite e endereço do evento saem do prompt. Convites de reativação da Manos ficam pausados.
+- Teste: `npm run test:fim-de-ano`.
+
 ## Como testar sem disparar WhatsApp real
 
 O `.env.local` tem credenciais reais (Evolution com o número oficial, Supabase, Anthropic). **Sempre** sobrescreva no processo:

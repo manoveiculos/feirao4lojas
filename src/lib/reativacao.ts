@@ -1,3 +1,4 @@
+import { fasePosFeirao } from './campaign';
 import { obterOuCriarLead } from './agent/inbound';
 import { dentroDoHorarioComercial } from './agent/followup';
 import { addEvento, findLeadByTelefone, getLead, getSettings, listEventos, normalizarTelefone, updateLead } from './db/store';
@@ -69,6 +70,8 @@ export async function processarReativacao(
 
   // travas do próprio feirão
   if (!getSettings().agenteLigado) return { ok: false, motivo: 'agente_desligado', permanente: false };
+  // os convites da fila chamam para o Acelera V3: depois de 23/12 ficam parados (o CRM trata como "tente depois")
+  if (fasePosFeirao(agora)) return { ok: false, motivo: 'fora_do_horario', detalhe: 'feirão encerrado: convites pausados', permanente: false };
   if (!dentroDoHorarioComercial(agora)) return { ok: false, motivo: 'fora_do_horario', permanente: false };
   if (enviadosDesde(3600_000, agora.getTime()) >= LIMITE_POR_HORA) return { ok: false, motivo: 'limite_hora', permanente: false };
   if (enviadosDesde(24 * 3600_000, agora.getTime()) >= LIMITE_POR_DIA) return { ok: false, motivo: 'limite_dia', permanente: false };

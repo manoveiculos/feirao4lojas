@@ -1,5 +1,6 @@
+import { RETORNO_ISO, fasePosFeirao } from '../campaign';
 import { FEIRAO_CONFIG } from '../config';
-import { addMensagem, getLead, getSettings, marcarWaIdProcessado, updateLead } from '../db/store';
+import { addMensagem, getLead, getSettings, listLeads, marcarWaIdProcessado, updateLead } from '../db/store';
 import type { Lead, MensagemAutor } from '../db/types';
 import { digitandoWa, enviarImagemWa, enviarTextoWa } from './provider';
 import { INTERVALO_MIN_FOLLOWUP_MS, REATIVACAO_LEMBRETE_HORAS, podeReceberFollowup, reativacaoSemResposta } from '../agent/respeito';
@@ -148,6 +149,26 @@ export async function enviarAvisoInterno(telefone: string, texto: string): Promi
   return r.ok;
 }
 
+/** Espaço entre mensagens em lote (fim de ano e volta de janeiro): uma rajada pode bloquear o número. */
+export const INTERVALO_LOTE_MS = 6 * 60_000;
+
+/** Próximo horário livre a partir da volta (6/1 às 8h), um cliente a cada 6 min, só das 8h às 20h. */
+function vagaNaVolta(leadId: string): number {
+  const volta = Date.parse(RETORNO_ISO);
+  const ultima = listLeads()
+    .filter((l) => l.id !== leadId && l.proximoFollowupEm)
+    .reduce((m, l) => Math.max(m, Date.parse(l.proximoFollowupEm!)), volta - INTERVALO_LOTE_MS);
+  const vaga = ultima + INTERVALO_LOTE_MS;
+  const noDia = (vaga - volta) % 86400_000; // a volta é às 8h: 12 h depois são 20h
+  return noDia >= 12 * 3600_000 ? vaga - noDia + 86400_000 : vaga;
+}
+
+/** No recesso só se retoma quem escreveu há menos de 24 h. */
+export const CONVERSA_RECENTE_MS = 24 * 3600_000;
+export function silencioDoCliente(lead: Lead, agora = Date.now()): number {
+  return agora - Date.parse(lead.ultimaMensagemLeadEm ?? lead.criadoEm);
+}
+
 export function marcarProximoFollowup(lead: Lead): void {
   const s = getSettings();
   // passou do fim da lista: o último intervalo se repete (o follow-up não desiste)
@@ -162,5 +183,12 @@ export function marcarProximoFollowup(lead: Lead): void {
   // nunca dois follow-ups em menos de 20 h, mesmo que o cliente converse no meio (era o "ciclo de 2 em 2 horas")
   let quando = Date.now() + horas * 3600_000;
   if (lead.ultimoFollowupEm) quando = Math.max(quando, Date.parse(lead.ultimoFollowupEm) + INTERVALO_MIN_FOLLOWUP_MS);
+  // recesso de fim de ano: só a 1ª retomada de uma conversa recente; o resto espera a volta em janeiro
+  if (fasePosFeirao() === 'recesso' && quando < Date.parse(RETORNO_ISO)) {
+    if (lead.followupsEnviados > 0 || silencioDoCliente(lead, quando) >= CONVERSA_RECENTE_MS) {
+      const jaNaVolta = lead.proximoFollowupEm && Date.parse(lead.proximoFollowupEm) >= Date.parse(RETORNO_ISO);
+      quando = jaNaVolta ? Date.parse(lead.proximoFollowupEm!) : vagaNaVolta(lead.id);
+    }
+  }
   updateLead(lead.id, { proximoFollowupEm: new Date(quando).toISOString() });
 }

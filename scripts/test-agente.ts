@@ -5,6 +5,7 @@
  *
  *   npx tsx scripts/test-agente.ts
  */
+import './relogio'; // durante o feirão (16/12/2026, 14h), qualquer que seja o dia real
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

@@ -115,6 +115,8 @@ export interface Lead {
   /** Controle de cadência: quando saiu o último follow-up e quantos já saíram no total. */
   ultimoFollowupEm?: string | null;
   followupsTotal?: number;
+  /** Quando saiu o agradecimento de fim de ano (uma única vez por cliente; ver src/lib/agent/fim-de-ano.ts). */
+  fimDeAnoEm?: string | null;
   /** Conversa arquivada no painel (não interessa): fora da lista padrão, sem follow-up. Volta sozinha se o cliente escrever. */
   arquivadoEm?: string | null;
   /** Cliente quer só VENDER o carro dele: fica em triagem (sem loja) para o admin decidir. Nunca roteado automaticamente. */

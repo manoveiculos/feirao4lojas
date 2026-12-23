@@ -1,5 +1,6 @@
 import { TZDate } from '@date-fns/tz';
 import { CAMPAIGN_TIMEZONE } from '../campaign';
+import { fasePosFeirao } from '../campaign';
 import { FEIRAO_CONFIG, LOJAS_BY_SLUG } from '../config';
 import {
   addAgendamento,
@@ -431,6 +432,8 @@ function anterioresPendentes(a: Agendamento, etapa: AgendaLembrete): AgendaLembr
 
 function blocoLocal(a: Agendamento): string {
   if (a.tipo === 'externa') return `📍 Nosso consultor vai até você: ${a.endereco ?? ''}`;
+  // depois do feirão cada carro está na sua loja, e só o endereço da V3 está cadastrado
+  if (fasePosFeirao(Date.parse(a.inicioEm)) && a.lojaSlug !== 'v3-automoveis') return `📍 ${LOJAS_BY_SLUG[a.lojaSlug].nome}, em Rio do Sul (o consultor confirma o endereço)`;
   const l = FEIRAO_CONFIG.localPrincipal;
   return `📍 ${l.endereco}\n🗺️ ${l.mapsUrl}`;
 }

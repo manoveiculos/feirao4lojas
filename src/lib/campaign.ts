@@ -9,6 +9,9 @@ export const CAMPAIGN_TIMEZONE = 'America/Sao_Paulo';
  */
 export const CAMPAIGN_START_ISO = '2026-12-14T00:00:00-03:00';
 export const CAMPAIGN_END_ISO = '2026-12-23T23:59:59-03:00';
+/** Depois do feirão: recesso de fim de ano até as lojas voltarem com força total. */
+export const RETORNO_ISO = '2027-01-06T08:00:00-03:00';
+export const RETORNO_TEXTO = '6 de janeiro';
 export const LAST_CALL_HOURS = 72; // Últimos 3 dias
 
 /**
@@ -47,6 +50,16 @@ export const CAMPAIGN_COPY = {
   encerradoSubtitulo:
     'Deixe seu contato para receber em primeira mão o aviso e as ofertas do próximo feirão das 4 lojas.',
 };
+
+/**
+ * Fase depois do feirão: `recesso` (24/12 até a manhã de 6/1) e `retorno` (de 6/1 em diante).
+ * null = o feirão ainda não terminou.
+ */
+export function fasePosFeirao(agora: Date | number = Date.now()): 'recesso' | 'retorno' | null {
+  const t = Number(agora);
+  if (t <= Date.parse(CAMPAIGN_END_ISO)) return null;
+  return t < Date.parse(RETORNO_ISO) ? 'recesso' : 'retorno';
+}
 
 export function getHeroTitle(activeCarsCount: number): string {
   return activeCarsCount >= MIN_CARS_FOR_PLUS_100

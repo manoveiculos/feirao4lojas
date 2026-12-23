@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RETORNO_TEXTO, fasePosFeirao } from '../campaign';
 import { FEIRAO_CONFIG, HORARIO_FEIRAO } from '../config';
 import {
   addEvento,
@@ -26,6 +27,7 @@ import { avisarVisita, criteriosMinimos, reavaliarLead } from './qualificacao';
 import { avisarAdminHumano, avisarAdminOutraLoja, notificarLoja, querCarroDeOutraLoja, rotearLead } from './roteador';
 import { aceitaParecidos, cadastrarEspera, marcarEsperaEmAtendimento, tetoParecido } from '../espera/espera';
 import { LOJAS_BY_SLUG } from '../config';
+import { primeiraDepoisDaVolta } from './fim-de-ano';
 import { estoqueParaVal, interesseNoEstoque } from './interesse';
 import { promptBase, promptLead } from './prompt';
 import type { Veiculo } from '../types';
@@ -339,6 +341,7 @@ export async function executarTool(
     }
 
     case 'enviar_convite_feirao': {
+      if (fasePosFeirao()) return { ok: false, instrucao: 'O feirão já terminou: não há convite para enviar. Continue o atendimento do carro que ele quer.' };
       const lead = lead_(ctx);
       if (lead.conviteEnviadoEm) return { ok: true, observacao: 'Convite já enviado antes; não repita.' };
       const horario = HORARIO_FEIRAO.startsWith('TODO') ? '' : `\n🕘 ${HORARIO_FEIRAO}`;
@@ -411,6 +414,14 @@ export async function executarTool(
 
     case 'enviar_localizacao': {
       const lead = lead_(ctx);
+      if (fasePosFeirao()) {
+        // o feirão acabou: cada carro está na sua loja, e só o endereço da V3 está cadastrado
+        const carro = lead.veiculoEscolhido ?? codigoEmPauta(lead.id);
+        const loja = lead.roteadoEm ? lead.lojaSlug : carro ? achar(carro)?.lojaSlug : null;
+        if (loja !== 'v3-automoveis') return { ok: false, instrucao: 'Nada foi enviado. O feirão terminou e o carro está na loja dele, em Rio do Sul: diga que o consultor confirma o endereço certo. Não passe o endereço do feirão.' };
+        await enviarTexto(lead, `📍 V3 Automóveis\n${FEIRAO_CONFIG.localPrincipal.endereco}\n🗺️ ${FEIRAO_CONFIG.localPrincipal.mapsUrl}`, { simulado: ctx.simulado });
+        return { ok: true, instrucao: 'Endereço e mapa já enviados. Não repita o endereço no texto.' };
+      }
       const horario = HORARIO_FEIRAO.startsWith('TODO') ? '' : `\n🕘 ${HORARIO_FEIRAO}`;
       await enviarTexto(
         lead,
@@ -495,6 +506,11 @@ export async function executarTool(
       const lead = lead_(ctx);
       const iso = typeof input.data_hora_iso === 'string' ? input.data_hora_iso : '';
       const valido = iso && !Number.isNaN(Date.parse(iso)) ? iso : null;
+      // recesso (24/12 a 5/1): o horário das lojas não está confirmado, então a Val não marca sozinha
+      if (valido ? fasePosFeirao(Date.parse(valido)) === 'recesso' : fasePosFeirao() === 'recesso') {
+        if (!valido) return { ok: false, instrucao: `Visita NÃO marcada: falta data_hora_iso. Combine dia e hora exatos, a partir de ${RETORNO_TEXTO}.` };
+        return { ok: false, instrucao: `Visita NÃO marcada. Ofereça um dia e horário a partir de ${RETORNO_TEXTO}. Se ele não puder esperar, chame aprovar_para_roteamento com codigo_veiculo e pedido_explicito=true: o consultor da loja diz se consegue atender antes.` };
+      }
       const lojaVisita = (lead.roteadoEm && lead.lojaSlug) || (input.loja as Lead['lojaSlug']) || lead.lojaSlug || null;
       updateLead(lead.id, {
         visita: { quando: String(input.descricao ?? ''), iso: valido, confirmada: Boolean(valido), lojaSlug: lojaVisita },
@@ -706,6 +722,9 @@ export async function gerarFollowupIA(lead: Lead, etapa: number): Promise<string
         (nome ? `Trate-o por "${nome}". ` : 'Não use nome. ') +
         `Carros que ele RECUSOU (nunca cite): ${descartados}. ` +
         estoqueParaVal(interesseNoEstoque(lead)) +
+        (primeiraDepoisDaVolta(lead) ? 'É a primeira mensagem depois das festas: comece desejando feliz Ano Novo e diga que voltamos com força total, e então retome o carro que ele queria. ' : '') +
+        (fasePosFeirao() ? 'O feirão já terminou: não convide para ele nem use urgência de feirão. ' : '') +
+        (fasePosFeirao() === 'recesso' ? `Não ofereça visita antes de ${RETORNO_TEXTO}. ` : '') +
         'Se ele disse que ia pensar, falar com alguém ou dar retorno depois, pergunte com leveza o que decidiram e ofereça um próximo passo. ' +
         'Nas tentativas seguintes, mude o ângulo (fotos, outra opção parecida, avaliação do usado, horário para visitar). ' +
         'Regras: sem códigos de carro; não comente preço nem diga que passa do orçamento; não presuma financiamento; não repita o que você já disse; um emoji no máximo; seja persistente sem cobrar nem pressionar. ' +
